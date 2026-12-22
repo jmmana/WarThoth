@@ -15,6 +15,7 @@ Una sola estructura para integrar documentos de distintos proveedores en tu ERP.
 [![Licencia](https://img.shields.io/badge/licencia-Apache--2.0-2563EB)](LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/jmmana/WarThoth?logo=github)](https://github.com/jmmana/WarThoth/stargazers)
 [![GitHub issues](https://img.shields.io/github/issues/jmmana/WarThoth)](https://github.com/jmmana/WarThoth/issues)
+[![Patrocinar a Juan Castillo en GitHub](https://img.shields.io/badge/Patrocinar-db61a2?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/jmmana)
 
 **Español** · [English](README.en.md)
 
@@ -346,6 +347,8 @@ docs/             Arquitectura, perfiles, datos y roadmap
 - [Roadmap](docs/ROADMAP.md)
 
 ## Contribuir
+
+[Haz una pregunta](https://github.com/jmmana/WarThoth/discussions/categories/q-a) · [Propón una idea](https://github.com/jmmana/WarThoth/discussions/categories/ideas) · [Guía de ayuda](.github/SUPPORT.md) · [Patrocina a Juan Castillo](https://github.com/sponsors/jmmana)
 
 Puedes revisar el [caso de la factura](docs/ACCEPTANCE.md), proponer fuentes con licencia clara o ayudar a definir qué campos necesita cada país. Consulta las [tareas](https://github.com/jmmana/WarThoth/issues), la [guía de contribución](CONTRIBUTING.md) y las [reglas del repositorio](AGENTS.md). Si te interesa seguir el proyecto, puedes darle una estrella en GitHub.
 

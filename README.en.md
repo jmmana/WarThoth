@@ -15,6 +15,7 @@ One data structure for documents from different suppliers. WarThoth aims to pres
 [![License](https://img.shields.io/badge/license-Apache--2.0-2563EB)](LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/jmmana/WarThoth?logo=github)](https://github.com/jmmana/WarThoth/stargazers)
 [![GitHub issues](https://img.shields.io/github/issues/jmmana/WarThoth)](https://github.com/jmmana/WarThoth/issues)
+[![Sponsor Juan Castillo on GitHub](https://img.shields.io/badge/Sponsor-db61a2?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/jmmana)
 
 **English** · [Español](README.md)
 
@@ -315,6 +316,8 @@ Sizes are approximate targets. No weights have been released. The [family plan](
 - [Roadmap](docs/ROADMAP.md)
 
 ## Contributing
+
+[Ask a question](https://github.com/jmmana/WarThoth/discussions/categories/q-a) · [Share an idea](https://github.com/jmmana/WarThoth/discussions/categories/ideas) · [Get help](.github/SUPPORT.md) · [Sponsor Juan Castillo](https://github.com/sponsors/jmmana)
 
 Review the [invoice case](docs/ACCEPTANCE.md), suggest datasets with clear permissions or help define fields for a country. See the [issues](https://github.com/jmmana/WarThoth/issues), [contribution guide](CONTRIBUTING.md) and [repository rules](AGENTS.md).
 

@@ -6,6 +6,8 @@ All notable changes to WarThoth will be documented here.
 
 ### Repository presentation
 
+- Added the [social preview](art/warthoth-social.jpg) signed by Juan Castillo, [GitHub Sponsors](https://github.com/sponsors/jmmana) and [bilingual support](.github/SUPPORT.md) with separate forms for questions and ideas.
+
 - Updated the Spanish and English landing pages with the two-tax invoice, purchase order, review flow, training and [Hugging Face distribution plan](docs/HUGGING-FACE.md). The shared WarlockCode Showcase renders navigation buttons and author cards. No model release is implied.
 
 ### Product specifications

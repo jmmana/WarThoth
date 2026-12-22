@@ -1,0 +1,25 @@
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Usa solo ejemplos ficticios.** No adjuntes facturas, ZIP, datos fiscales ni credenciales.
+
+        **Use fictional examples only.** Never attach invoices, ZIP files, tax IDs or credentials.
+  - type: textarea
+    id: question
+    attributes:
+      label: Pregunta · Question
+      description: ¿Qué quieres aclarar? What would you like to understand?
+      placeholder: ¿Cómo se indica que un impuesto aparece en la cabecera pero no en cada línea?
+    validations:
+      required: true
+  - type: input
+    id: context
+    attributes:
+      label: País y tipo de documento · Country and document type
+      placeholder: Colombia, factura en PDF
+  - type: textarea
+    id: example
+    attributes:
+      label: Ejemplo ficticio · Fictional example
+      description: Indica el resultado que esperabas. Describe the result you expected.
