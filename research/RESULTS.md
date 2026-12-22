@@ -8,6 +8,7 @@
 
 | ID y ficha | Fecha UTC | Tarea y versión del protocolo | Sistema y datos | Estado | Evidencia y réplica |
 | --- | --- | --- | --- | --- | --- |
+| [001](runs/001-v0.1.md) | 2026-12-22 | Extracción de facturas, protocolo en preparación | WarThoth v0.1 (GLM-OCR con LoRA), facturas ficticias | En curso | Sin réplica |
 
 Cada intento publicable tendrá una fila y su propia ficha, incluidos fallos e interrupciones. Una repetición enlazará el intento anterior. Las correcciones se añadirán con referencia a la versión que corrigen. La información restringida permanece en el registro interno.
 

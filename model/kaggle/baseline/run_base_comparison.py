@@ -1,4 +1,4 @@
-"""Kaggle entry point: compare untrained base models on fictional invoices only."""
+"""Kaggle entry point: measure untrained base models on the validation invoices used to judge an adapter."""
 
 import json
 import os
@@ -7,12 +7,12 @@ import subprocess
 import sys
 from pathlib import Path
 
-DOCUMENT_LIMIT = 4
-MODEL_GROUPS = [["xiaomi-ocr-0", "paddleocr-vl-1.8"], ["glm-ocr"]]
+DOCUMENT_LIMIT = 40
+MODELS = ["glm-ocr"]
 
 
 def run_base_comparison() -> None:
-    """Install pinned libraries and run one group of models per GPU."""
+    """Install pinned libraries and run each model with one process per GPU."""
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "transformers==5.25.0"], check=True)
     manifest = next(Path("/kaggle/input").rglob("manifest.jsonl"))
     # Kaggle may drop the top folder of an uploaded package, so it is copied under its own name.
@@ -28,17 +28,15 @@ def run_base_comparison() -> None:
     (output / "environment.json").write_text(report + "\n")
     gpu_count = max(1, len(json.loads(report)["gpus"]))
 
-    running = []
-    for position, models in enumerate(MODEL_GROUPS):
-        environment = os.environ | {"PYTHONPATH": str(package), "CUDA_VISIBLE_DEVICES": str(position % gpu_count)}
-        script = " ; ".join(
-            f"{sys.executable} -m warthoth_lab.inference predict {name} '{manifest}' '{output}'"
-            f" --limit {DOCUMENT_LIMIT} || echo FAILED {name}" for name in models)
-        running.append(subprocess.Popen(script, shell=True, env=environment))
-        if gpu_count == 1:
-            running[-1].wait()
-    for process in running:
-        process.wait()
+    for model in MODELS:
+        running = [subprocess.Popen(
+            [sys.executable, "-m", "warthoth_lab.inference", "predict", model, str(manifest), str(output),
+             "--split", "validation", "--limit", str(DOCUMENT_LIMIT), "--tasks", "extract",
+             "--shard", str(gpu), str(gpu_count)],
+            env=os.environ | {"PYTHONPATH": str(package), "CUDA_VISIBLE_DEVICES": str(gpu)})
+            for gpu in range(gpu_count)]
+        if any([process.wait() for process in running]):
+            print(f"FAILED {model}", flush=True)
     for path in sorted(output.glob("*.jsonl")):
         print(path.name, sum(1 for _ in path.open()), flush=True)
 
