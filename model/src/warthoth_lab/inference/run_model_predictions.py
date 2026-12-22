@@ -10,8 +10,10 @@ from .list_model_settings import list_model_settings
 _TOKEN_LIMITS = {"read": 4096, "extract": 8192}
 
 
-def run_model_predictions(model_name: str, manifest_path: Path, output_directory: Path, limit: int) -> None:
-    """Run every task of a model and append raw outputs, timing and memory per document."""
+def run_model_predictions(model_name: str, manifest_path: Path, output_directory: Path, limit: int | None = None,
+                          split: str | None = None, adapter: Path | None = None, shard: tuple[int, int] = (0, 1),
+                          tasks: tuple[str, ...] = ("read", "extract")) -> None:
+    """Run the tasks of a model, optionally with a trained adapter, and save raw outputs per document."""
     import torch
     from PIL import Image
     from transformers import AutoModelForImageTextToText, AutoProcessor
@@ -20,7 +22,11 @@ def run_model_predictions(model_name: str, manifest_path: Path, output_directory
     source = {"pretrained_model_name_or_path": settings["repository"], "revision": settings["revision"]}
     processor = AutoProcessor.from_pretrained(**source)
     # Full precision: the T4 has no native bfloat16 and half precision is not verified for all three.
-    model = AutoModelForImageTextToText.from_pretrained(**source, dtype=torch.float32).to("cuda").eval()
+    model = AutoModelForImageTextToText.from_pretrained(**source, dtype=torch.float32)
+    if adapter:
+        from peft import PeftModel
+        model = PeftModel.from_pretrained(model, adapter).merge_and_unload()
+    model = model.to("cuda").eval()
 
     template_options = {}
     if settings["max_pixels"]:
@@ -32,9 +38,11 @@ def run_model_predictions(model_name: str, manifest_path: Path, output_directory
     if settings["extract_lead"]:
         prompts["extract"] = build_extraction_prompt(settings["extract_lead"])
 
-    rows = [json.loads(line) for line in manifest_path.read_text(encoding="utf-8").splitlines()][:limit]
-    for task, prompt in prompts.items():
-        with (output_directory / f"{model_name}-{task}.jsonl").open("w", encoding="utf-8") as output:
+    rows = [json.loads(line) for line in manifest_path.read_text(encoding="utf-8").splitlines()]
+    rows = [row for row in rows if split in (None, row["split"])][:limit][shard[0]::shard[1]]
+    label = f"{model_name}-tuned" if adapter else model_name
+    for task, prompt in ((name, text) for name, text in prompts.items() if name in tasks):
+        with (output_directory / f"{label}-{task}-{shard[0]}.jsonl").open("w", encoding="utf-8") as output:
             for row in rows:
                 result = {"id": row["id"], "output": None}
                 torch.cuda.reset_peak_memory_stats()

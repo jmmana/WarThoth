@@ -17,13 +17,13 @@ def _load_rows(path: Path) -> list[dict]:
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
 
 
-def _normalize_predictions(source: Path, target: Path) -> None:
+def _normalize_predictions(source: Path, target: Path, has_contract_format: bool) -> None:
     """Write contract documents from raw answers, keeping unreadable answers as they are."""
     with target.open("w", encoding="utf-8") as output:
         for row in _load_rows(source):
             answer = parse_model_json(row["output"] or "")
             if answer is not None:
-                row["output"] = build_contract_document(answer)
+                row["output"] = build_contract_document(answer, has_contract_format)
             output.write(json.dumps(row, ensure_ascii=False) + "\n")
 
 
@@ -48,17 +48,23 @@ def run_inference_command() -> None:
     predict.add_argument("manifest", type=Path)
     predict.add_argument("output", type=Path)
     predict.add_argument("--limit", type=int, default=None)
+    predict.add_argument("--split", choices=("train", "validation", "test"), default=None)
+    predict.add_argument("--adapter", type=Path, default=None)
+    predict.add_argument("--shard", type=int, nargs=2, default=(0, 1), metavar=("INDEX", "COUNT"))
+    predict.add_argument("--tasks", nargs="+", choices=("read", "extract"), default=("read", "extract"))
     normalize = commands.add_parser("normalize")
     normalize.add_argument("source", type=Path)
     normalize.add_argument("target", type=Path)
+    normalize.add_argument("--trained", action="store_true", help="answers come from a model trained on the contract")
     recall = commands.add_parser("recall")
     recall.add_argument("manifest", type=Path)
     recall.add_argument("predictions", type=Path)
     options = parser.parse_args()
     if options.command == "predict":
-        run_model_predictions(options.model, options.manifest, options.output, options.limit)
+        run_model_predictions(options.model, options.manifest, options.output, options.limit,
+                              options.split, options.adapter, tuple(options.shard), tuple(options.tasks))
     elif options.command == "normalize":
-        _normalize_predictions(options.source, options.target)
+        _normalize_predictions(options.source, options.target, options.trained)
     else:
         _print_reading_recall(options.manifest, options.predictions)
 

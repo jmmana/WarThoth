@@ -3,14 +3,26 @@
 import re
 from decimal import Decimal
 
+from ..evaluation.parse_decimal_value import parse_decimal_value
 
-def parse_printed_amount(value: object, is_rate: bool = False) -> str | None:
-    """Return a contract decimal; a lone separator before three digits means thousands, except in rates."""
+
+def parse_printed_amount(value: object, is_rate: bool = False, has_contract_format: bool = False) -> str | None:
+    """Return a contract decimal; a lone separator before three digits means thousands, except in rates.
+
+    A trained model writes contract decimals, so with has_contract_format those are kept as they are.
+    """
     if isinstance(value, bool) or value is None:
         return None
-    if isinstance(value, (int, Decimal)):
-        return format(value, "f") if isinstance(value, Decimal) else str(value)
+    if isinstance(value, Decimal):
+        # An absurd exponent would expand into a huge string.
+        return format(value, "f") if value.is_finite() and abs(value.adjusted()) < 30 else None
+    if isinstance(value, int):
+        return str(value)
+    if has_contract_format and parse_decimal_value(value) is not None:
+        return value
     text = re.sub(r"[^0-9.,\-]", "", str(value)).strip(".,")
+    if re.fullmatch(r"\s*\(.*\)\s*", str(value)) and not text.startswith("-"):
+        text = f"-{text}"
     if not re.fullmatch(r"-?[0-9][0-9.,]*", text):
         return None
     separators = [character for character in text if character in ".,"]

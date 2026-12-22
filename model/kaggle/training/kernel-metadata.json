@@ -1,0 +1,14 @@
+{
+  "id": "maktub83/warthoth-v0-1-training",
+  "title": "WarThoth v0.1 training",
+  "code_file": "run_training.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "machine_shape": "NvidiaTeslaT4",
+  "dataset_sources": ["maktub83/warthoth-fictional-invoices"],
+  "competition_sources": [],
+  "kernel_sources": []
+}

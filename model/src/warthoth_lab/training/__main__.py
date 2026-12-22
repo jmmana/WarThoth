@@ -1,0 +1,30 @@
+"""Command line entry point of the training."""
+
+import argparse
+from pathlib import Path
+
+from ..inference.list_model_settings import list_model_settings
+from .train_invoice_adapter import train_invoice_adapter
+
+
+def run_training_command() -> None:
+    """Parse the options and train."""
+    parser = argparse.ArgumentParser(prog="python -m warthoth_lab.training")
+    parser.add_argument("model", choices=[name for name, settings in list_model_settings().items()
+                                          if settings["extract_lead"]])
+    parser.add_argument("manifest", type=Path)
+    parser.add_argument("output", type=Path)
+    parser.add_argument("--epochs", type=int, default=2)
+    parser.add_argument("--limit", type=int, default=None)
+    parser.add_argument("--rank", type=int, default=32)
+    parser.add_argument("--learning-rate", type=float, default=1e-4)
+    parser.add_argument("--accumulation", type=int, default=4, help="documents per GPU and step")
+    parser.add_argument("--token-limit", type=int, default=8192)
+    parser.add_argument("--time-limit", type=float, default=8 * 3600, help="seconds of training")
+    parser.add_argument("--seed", type=int, default=7)
+    options = vars(parser.parse_args())
+    train_invoice_adapter(options.pop("model"), options.pop("manifest"), options.pop("output"), options)
+
+
+if __name__ == "__main__":
+    run_training_command()

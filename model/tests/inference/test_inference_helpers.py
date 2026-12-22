@@ -1,5 +1,7 @@
 """Checks of the output normalization and the reading recall."""
 
+from decimal import Decimal
+
 import pytest
 
 from warthoth_lab.contract.list_contract_errors import list_contract_errors
@@ -22,6 +24,14 @@ def test_parse_printed_amount(printed, expected):
 def test_rate_keeps_three_decimals():
     """A withholding rate such as 1.104 is never read as thousands."""
     assert parse_printed_amount("1,104 %", is_rate=True) == "1.104"
+
+
+def test_trained_answers_keep_three_decimals():
+    """Contract decimals from a trained model are never read as thousands."""
+    line = {"lines": [{"description": "Cable", "quantity": "1.250"}]}
+    assert build_contract_document(line, has_contract_format=True)["lines"][0]["quantity"] == "1.250"
+    assert parse_printed_amount("(1.500)") == "-1500"
+    assert parse_printed_amount(Decimal("1e999999999")) is None
 
 
 def test_parse_printed_date():
