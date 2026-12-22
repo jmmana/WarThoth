@@ -7,9 +7,8 @@ import sys
 from pathlib import Path
 
 MODEL = "glm-ocr"
-TRAINING_OPTIONS = ["--limit", "32", "--longest-first", "--accumulation", "2", "--epochs", "1",
-                    "--time-limit", "900"]
-VALIDATION_LIMIT = 4
+TRAINING_OPTIONS = ["--accumulation", "2", "--epochs", "2", "--time-limit", "28800"]
+VALIDATION_LIMIT = 40
 
 
 def run_training() -> None:
