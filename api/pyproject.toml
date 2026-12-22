@@ -1,0 +1,28 @@
+[project]
+name = "warthoth-api"
+version = "0.1.0"
+description = "Local WarThoth App server: stores documents and revisions and serves the web interface"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+dependencies = ["warthoth-engine", "warthoth-lab", "pillow>=10", "fastapi>=0.115", "uvicorn>=0.30",
+                "python-multipart>=0.0.18"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "httpx>=0.27"]
+
+[project.scripts]
+warthoth-api = "warthoth_api.run_app_command:run_app_command"
+
+[tool.uv.sources]
+warthoth-engine = { path = "../engine", editable = true }
+warthoth-lab = { path = "../model", editable = true }
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/warthoth_api"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

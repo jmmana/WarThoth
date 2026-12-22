@@ -7,6 +7,7 @@ import time
 from pathlib import Path
 
 from ..inference.build_extraction_prompt import build_extraction_prompt
+from ..inference.disable_grouped_attention import disable_grouped_attention
 from ..inference.list_model_settings import list_model_settings
 from .build_training_answer import build_training_answer
 from .build_training_inputs import build_training_inputs
@@ -30,6 +31,7 @@ def train_invoice_adapter(model_name: str, manifest_path: Path, output: Path, op
         torch.distributed.init_process_group("nccl")
     torch.manual_seed(options["seed"])
 
+    disable_grouped_attention()
     settings = list_model_settings()[model_name]
     source = {"pretrained_model_name_or_path": settings["repository"], "revision": settings["revision"]}
     processor = AutoProcessor.from_pretrained(**source)

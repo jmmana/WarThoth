@@ -2,6 +2,33 @@
 
 **Especificación propuesta** · [#5](https://github.com/jmmana/WarThoth/issues/5) · [15 componentes](../docs/COMPONENTS.md) · [Pruebas de aceptación](../docs/ACCEPTANCE.md) · [Seguridad](../docs/SECURITY.md)
 
+## Qué funciona hoy
+
+El servidor local de la App, según [el contrato 0.1](../app/CONTRACT.md) (un usuario, un equipo, solo `127.0.0.1`). La especificación de abajo sigue siendo una propuesta.
+
+```sh
+cd api
+uv venv .venv && VIRTUAL_ENV=$PWD/.venv uv pip install -e ../model -e ../engine -e '.[dev]'
+.venv/bin/python -m warthoth_api                       # puerto 8766, datos en ~/.warthoth/app, solo lee XML
+.venv/bin/python -m warthoth_api --replay respuesta.json   # respuesta guardada en lugar de un modelo
+.venv/bin/python -m pytest
+```
+
+Al arrancar imprime `http://127.0.0.1:PUERTO/start#CODIGO`. Acepta `--port`, `--data-dir`, `--web-dir` (por defecto `../app/web/dist`) y las opciones de lector y límites del Engine. El token para `Authorization: Bearer` queda en `<data-dir>/api-token`.
+
+- Cola con un solo lector, que se reanuda al reiniciar; revisiones, decisiones, borrado, exportación JSON y CSV.
+- Aprobar exige que no haya errores de contrato ni faltantes esenciales; cualquier otro aviso exige un motivo.
+- El JSON exportado es la extracción aprobada. Solo existe mientras el estado sea `approved`.
+
+Límites conocidos:
+
+- El código de inicio sirve una vez: tras cerrar la sesión hay que reiniciar el servidor.
+- Los datos no van cifrados; los protegen los permisos 700/600. En Windows no se aplican ni el bloqueo del directorio ni esos permisos.
+- La política CSP permite atributos `style` (los usa WarUI) y bloquea elementos `<style>` sin archivo; en Chromium, la bandeja y el visor construidos cargaron sin avisos de consola.
+- Las páginas se dibujan dos veces (Engine y visor). No se ha probado aquí con un modelo real.
+
+## Especificación
+
 La API propuesta, con FastAPI como opción inicial, expondrá el [Engine](../engine/README.md) a Web, robots y clientes. Las rutas son decisiones de diseño para la versión 1. Antes de implementarlas se publicará un contrato [OpenAPI](https://spec.openapis.org/oas/latest.html) con ejemplos ficticios, límites, permisos y errores por operación.
 
 ## Recursos previstos

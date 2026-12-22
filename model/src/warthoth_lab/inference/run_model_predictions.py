@@ -5,6 +5,7 @@ import time
 from pathlib import Path
 
 from .build_extraction_prompt import build_extraction_prompt
+from .disable_grouped_attention import disable_grouped_attention
 from .list_model_settings import list_model_settings
 
 _TOKEN_LIMITS = {"read": 4096, "extract": 8192}
@@ -18,6 +19,7 @@ def run_model_predictions(model_name: str, manifest_path: Path, output_directory
     from PIL import Image
     from transformers import AutoModelForImageTextToText, AutoProcessor
 
+    disable_grouped_attention()
     settings = list_model_settings()[model_name]
     source = {"pretrained_model_name_or_path": settings["repository"], "revision": settings["revision"]}
     processor = AutoProcessor.from_pretrained(**source)
