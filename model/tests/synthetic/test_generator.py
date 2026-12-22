@@ -13,6 +13,8 @@ from warthoth_lab.synthetic.compute_check_digit import compute_check_digit
 from warthoth_lab.synthetic.compute_page_breaks import compute_page_breaks
 from warthoth_lab.synthetic.list_layouts import list_layouts
 from warthoth_lab.synthetic.list_parties import list_parties
+from warthoth_lab.synthetic.list_products import list_products
+from warthoth_lab.synthetic.render_page_images import render_page_images
 from warthoth_lab.synthetic.list_wording import list_wording
 
 SEEDS = (7, 11, 2026)
@@ -244,7 +246,7 @@ def test_rendered_pages_and_manifest(tmp_path):
         page = browser.new_page()
         for document in DOCUMENTS[: len(list_layouts()) * 2]:
             page.set_viewport_size({"width": document["layout"]["width"], "height": 800})
-            page.set_content(document["html"])
+            render_page_images(page, document["html"], document["layout"], 1)
             clipped = page.evaluate("""() => [...document.querySelectorAll('[data-field]')].filter(element => {
                 const box = element.getBoundingClientRect();
                 return !box.width || box.left < 0 || box.right > document.body.clientWidth + 0.5;
@@ -261,3 +263,67 @@ def test_rendered_pages_and_manifest(tmp_path):
         assert {"id", "images", "reference", "split", "layout", "degradation", "seed", "groups"} <= set(record)
         for image in record["images"]:
             assert (outputs[0] / image).read_bytes() == (outputs[1] / image).read_bytes()
+
+
+def test_product_pools_are_large_and_disjoint():
+    """Every split has enough descriptions and no head noun crosses splits."""
+    pools = {split: list_products(split) for split in ("train", "validation", "test")}
+    for split, minimum in (("train", 1500), ("validation", 200), ("test", 300)):
+        assert len(set(pools[split])) == len(pools[split]) >= minimum
+    heads = {split: {text.split()[0].casefold() for text in pool} for split, pool in pools.items()}
+    words = {split: set(re.findall(r"\w+", " ".join(pool).casefold())) for split, pool in pools.items()}
+    for split in pools:
+        for other in pools.keys() - {split}:
+            assert not heads[split] & words[other]
+    assert any(text.isupper() for text in pools["train"]) and any('"' in text for text in pools["train"])
+
+
+def test_train_company_pool():
+    """Train companies are many, unique, reserved and apart from the other splits."""
+    train = list_parties("train")
+    assert len(train) == len({party["name"].casefold() for party in train}) == len({p["number"] for p in train}) == 800
+    assert all(party["number"].startswith("990") for party in train)
+    others = {party["name"].casefold() for split in ("validation", "test") for party in list_parties(split)}
+    assert not others & {party["name"].casefold() for party in train}
+
+
+def test_only_train_look_varies():
+    """Train documents change their look by seed; the other layouts stay as defined."""
+    defined = {layout["id"]: layout for layout in list_layouts()}
+    looks = set()
+    for document in DOCUMENTS:
+        layout = document["layout"]
+        original = defined[layout["id"]]
+        if layout["split"] != "train":
+            assert layout == original
+            continue
+        assert layout["wording"] < len(list_wording())
+        if layout["table"] == "ticket":
+            assert (layout["font"], layout["width"], layout["font_size"]) == (
+                original["font"], original["width"], original["font_size"])
+        looks.add((layout["id"], layout["wording"], layout["font"], layout["date_style"], layout["number_style"]))
+    assert len(looks) > 40
+    assert len(list_wording()) >= 7
+    for layout in defined.values():
+        assert layout["split"] == "train" or layout["wording"] < 3
+
+
+def test_wording_sets_are_complete():
+    """Each set names every field and keeps titles and withholdings distinct."""
+    for wording in list_wording():
+        assert set(wording) == set(list_wording()[0])
+        for keys in (("invoice", "credit_note", "debit_note"), ("RET_FUENTE", "RET_ICA", "RET_IVA")):
+            assert len({wording[key] for key in keys}) == 3
+
+
+def test_numbers_codes_and_quantities_vary():
+    """Document numbers, product codes and decimal quantities take several shapes."""
+    labels = [document["label"] for document in DOCUMENTS]
+    numbers = [label["header"]["number"] for label in labels]
+    codes = [line["product_code"] for label in labels for line in label["lines"] if line["product_code"]]
+    places = {len(line["quantity"].partition(".")[2])
+              for label in labels for line in label["lines"] if line["quantity"]}
+    assert places == {0, 1, 2, 3}
+    assert any(number.isdigit() for number in numbers) and any("-" in number for number in numbers)
+    assert any(code.isdigit() and len(code) == 13 for code in codes)
+    assert any(code.isdigit() and len(code) < 13 for code in codes) and any(not code.isdigit() for code in codes)

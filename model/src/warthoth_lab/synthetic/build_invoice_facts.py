@@ -5,16 +5,12 @@ import random
 from decimal import Decimal
 
 from .compute_rounded_amount import compute_rounded_amount
+from .list_products import list_products
 
-_PRODUCTS = ("Resma de papel carta", "Tornillo galvanizado de media pulgada", "Café molido bolsa de una libra",
-             "Cable eléctrico calibre doce", "Guantes de nitrilo talla mediana", "Aceite hidráulico en caneca",
-             "Silla ergonómica con apoyabrazos", "Servicio de mantenimiento preventivo", "Arroz blanco en bulto",
-             "Pintura vinilo color blanco", "Licencia de software administrativo", "Transporte urbano de carga",
-             "Detergente líquido industrial", "Cemento gris de uso general", "Asesoría contable mensual",
-             "Bombillo LED de luz fría", "Tubería sanitaria de cuatro pulgadas", "Harina de trigo fortificada")
 _DETAILS = ("referencia especial para bodega principal", "incluye instalación y pruebas en sitio",
             "presentación por caja según pedido del cliente", "entrega parcial correspondiente al periodo actual",
-            "con garantía de fábrica y soporte técnico")
+            "con garantía de fábrica y soporte técnico",
+            "LOTE {number}", "ref. {number}-B", "pedido No. {number}")
 _UNITS = ("UND", "CAJA", "KG", "HORA", "MT", "GL", "PAQ")
 _WITHHOLDING_RATES = ("2.5", "3.5", "4", "11")
 _ICA_PER_THOUSAND = ("4.14", "6.9", "9.66", "11.04", "13.8")
@@ -30,13 +26,44 @@ def _count_lines(generator: random.Random) -> int:
     return generator.randint(26, 40)
 
 
+def _build_product_code(generator: random.Random) -> str:
+    """Build a numeric, EAN-like or alphanumeric code; the EAN prefix 2 is reserved for internal use."""
+    letters = "".join(generator.choices("ABCDEFGHKMNPRSTXZ", k=generator.randint(2, 3)))
+    return generator.choice((
+        str(generator.randint(100, 999999)),
+        f"{generator.randrange(10 ** 6):06d}",
+        f"2{generator.randrange(10 ** 12):012d}",
+        f"{letters}-{generator.randint(100, 9999)}",
+        f"{letters}{generator.randrange(10 ** 4):04d}",
+        f"{generator.randint(10, 99)}-{letters}-{generator.randrange(1000):03d}",
+    ))
+
+
+def _build_document_number(generator: random.Random, prefix: str, year: int) -> str:
+    """Build a document number with varied prefixes, dashes, leading zeros and lengths."""
+    short, long = generator.randint(1, 99999), generator.randrange(10 ** 7, 10 ** 10)
+    series = prefix + generator.choice(("", "A", "B", "V", "E"))
+    return generator.choice((
+        f"{series}{short}",
+        f"{series}-{short}",
+        f"{series}{short:08d}",
+        f"{series}-{year}-{short:05d}",
+        f"{series} {short}",
+        f"{long}",
+        f"{short:010d}",
+        f"{generator.randint(1, 999):03d}-{short:07d}",
+        f"SETT{short:06d}",
+    ))
+
+
 def _build_line(generator: random.Random, position: int, profile: str, places: int, is_dollar: bool,
-                can_discount: bool) -> dict:
+                can_discount: bool, products: list[str]) -> dict:
     """Build one line with its tax."""
     unit = generator.choice(_UNITS)
     quantity = Decimal(generator.randint(1, 40))
-    if unit in ("KG", "HORA", "MT") and generator.random() < 0.4:
-        quantity += Decimal("0.5")
+    if unit in ("KG", "HORA", "MT", "GL") and generator.random() < 0.45:
+        places_shown = generator.choice((1, 2, 3))
+        quantity += Decimal(generator.randrange(1, 10 ** places_shown)).scaleb(-places_shown)
     if is_dollar:
         unit_price = Decimal(generator.randint(100, 90000)) / 100
     else:
@@ -52,12 +79,12 @@ def _build_line(generator: random.Random, position: int, profile: str, places: i
     elif profile == "consumption":
         code, rate = generator.choice((("INC", "8"), ("INC", "8"), ("IVA", "19")))
     amount = compute_rounded_amount(base * Decimal(rate) / 100, places)
-    description = generator.choice(_PRODUCTS)
-    if generator.random() < 0.25:
-        description += f", {generator.choice(_DETAILS)}"
+    description = generator.choice(products)
+    if generator.random() < 0.2:
+        description += f", {generator.choice(_DETAILS).format(number=generator.randrange(100, 99999))}"
     return {
         "printed_line_number": str(position + 1),
-        "product_code": f"{generator.choice('ABCDEFPRST')}{generator.choice('KMNXZ')}-{generator.randint(100, 9999)}",
+        "product_code": _build_product_code(generator),
         "description": description,
         "quantity": str(quantity),
         "unit": unit,
@@ -96,7 +123,8 @@ def build_invoice_facts(seed: str, layout: dict, issuer: dict, receiver: dict) -
     places = 2 if is_dollar else layout["decimals"]
     profile = generator.choices(("standard", "mixed", "consumption"), weights=(35, 50, 15))[0]
     can_discount = "discount" in layout["columns"]
-    lines = [_build_line(generator, position, profile, places, is_dollar, can_discount)
+    products = list_products(layout["split"])
+    lines = [_build_line(generator, position, profile, places, is_dollar, can_discount, products)
              for position in range(min(_count_lines(generator), layout["line_limit"]))]
 
     subtotal = sum(Decimal(line["taxable_base"]) for line in lines)
@@ -127,7 +155,7 @@ def build_invoice_facts(seed: str, layout: dict, issuer: dict, receiver: dict) -
     return {
         "family": family,
         "header": {
-            "number": f"{prefix}{generator.choice(('', '-', 'A', 'B'))}{generator.randint(100, 99999)}",
+            "number": _build_document_number(generator, prefix, issue_date.year),
             "issue_date": issue_date.isoformat(),
             "due_date": due_date.isoformat(),
             "currency": "USD" if is_dollar else "COP",

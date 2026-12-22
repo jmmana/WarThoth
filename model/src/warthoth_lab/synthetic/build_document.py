@@ -7,6 +7,7 @@ from .build_label import build_label
 from .list_layouts import list_layouts
 from .list_parties import list_parties
 from .render_invoice_html import render_invoice_html
+from .vary_layout_style import vary_layout_style
 
 
 def build_document(seed: int, index: int) -> dict:
@@ -16,6 +17,7 @@ def build_document(seed: int, index: int) -> dict:
     random.Random(f"{seed}:layouts:{index // len(layouts)}").shuffle(order)
     layout = layouts[order[index % len(layouts)]]
     document_seed = f"{seed}:{index}"
+    layout = vary_layout_style(layout, document_seed)
     parties = list_parties(layout["split"])
     issuer, receiver = random.Random(f"{document_seed}:parties").sample(parties, 2)
     facts = build_invoice_facts(document_seed, layout, issuer, receiver)

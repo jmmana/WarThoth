@@ -6,6 +6,15 @@ from PIL import Image
 
 from .compute_page_breaks import compute_page_breaks
 
+# Long amounts in many columns can push a table past the margin: shrink the text until everything fits.
+_FIT = """() => {
+  const limit = () => document.body.clientWidth - parseFloat(getComputedStyle(document.body).paddingRight) + 1;
+  const isOutside = () => [...document.querySelectorAll('[data-field]')].some(
+    element => [...element.getClientRects()].some(r => r.right > limit()));
+  let size = parseFloat(getComputedStyle(document.body).fontSize);
+  while (size > 7.5 && isOutside()) { size -= 0.5; document.body.style.fontSize = size + 'px'; }
+}"""
+
 _MEASURE = """() => {
   const box = element => { const r = element.getBoundingClientRect();
     return [Math.round(r.top + scrollY), Math.round(r.bottom + scrollY), Math.round(r.left), Math.round(r.right)]; };
@@ -22,6 +31,7 @@ def render_page_images(page, html: str, layout: dict, scale: float) -> list[Imag
     height = layout["height"]
     page.set_viewport_size({"width": layout["width"], "height": height or 800})
     page.set_content(html)
+    page.evaluate(_FIT)
     sizes = page.evaluate(_MEASURE)
     full = Image.open(io.BytesIO(page.screenshot(full_page=True))).convert("RGB")
     head = sizes["head"]
