@@ -16,6 +16,8 @@ Start with invoices. Extend the model to purchase orders and other families with
 4. When paired XML is available, check document identity and mark which fields are actually visible. Use only visible targets for image extraction. Keep source values separate from derived totals.
 5. Collect teacher suggestions only on eligible training data. Check conflicting predictions, sample agreements and record provenance per label. Exclude uncertain fields from supervision. Never use teacher agreement alone as a test label.
 
+Follow the [training plan for documents with and without XML](../research/README.md#entrenamiento-con-y-sin-xml). A ZIP may contain unmatched pages or multiple documents. Keep usable photos and scans even when XML is missing. Track issued and received copies as one transaction. Sample across issuers, countries, languages and capture conditions. Use verified labels and reviewed teacher suggestions for training. Evaluate on independently annotated real photos as well as clean pages.
+
 ## Train and measure
 
 Compare the same base unchanged, fine-tuned on verified labels, and fine-tuned with additional reviewed multi-teacher examples. Start with [LoRA](https://arxiv.org/abs/2106.09685) if the selected architecture supports it. Track matched data sizes and compute budgets, and remove teachers individually to isolate their contribution. If a distillation objective is used, specify its targets and loss separately from supervised fine-tuning.

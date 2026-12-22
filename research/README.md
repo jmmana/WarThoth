@@ -47,6 +47,24 @@ La pista abierta se construye directamente desde una base apta y datos autorizad
 4. **Referencia.** Si hay un XML correspondiente, comprobar identidad, moneda, totales y correspondencia de líneas. La [DIAN distingue el XML y su representación gráfica](https://www.dian.gov.co/Prensa/Paginas/NG-Como-identificar-una-factura-electronica.aspx). Evaluar como extracción visual solo los datos observables en la página. En la prueba visual se excluyen XML adjuntos, texto oculto y metadatos que revelen respuestas. Anotar por separado ausente, ilegible, no aplicable y derivado. Dos revisores independientes resuelven el conjunto de referencia y documentan desacuerdos.
 5. **Piloto.** Empezar con un objetivo de 500 documentos diversos de desarrollo si hay cobertura suficiente. Estimar el coste, la prevalencia de errores y el número de grupos necesarios para la precisión estadística deseada. Reservar la prueba final fuera del piloto. Un piloto sin errores observados no demuestra riesgo cero.
 
+### Entrenamiento con y sin XML
+
+El piloto empieza con facturas en español. El XML es una fuente opcional de etiquetas. Los modelos docentes ayudan a preparar ejemplos de entrenamiento tanto si hay XML como si falta. El objetivo es que WarThoth pueda leer una foto por sí sola. Para comprobarlo, la prueba visual entrega al modelo únicamente las páginas visibles.
+
+**Facturas emitidas y recibidas.** Registrar el sentido de la operación desde la perspectiva de quien aporta el documento. Si aparece en ambos lados, contar una sola factura y mantener todas sus copias en la misma partición. Medir emisores y plantillas únicos por grupo. Limitar en el muestreo el peso de formatos repetidos y documentar cómo se eligió la mezcla de países, idiomas y tipos de captura.
+
+| Entrada autorizada | Cómo preparar la referencia de entrenamiento |
+| --- | --- |
+| ZIP con uno o varios documentos | Inventariar el contenido dentro del entorno autorizado. Si hay XML, comprobar que corresponde al PDF o la imagen por emisor, número, moneda, importes y líneas. Revisar pares ambiguos. Conservar los documentos visuales sin pareja para la ruta sin XML. |
+| PDF o foto con XML verificado | Contrastar el XML y las propuestas de los docentes con la página. Validar cabecera, detalle e impuestos por línea y por documento. Excluir de la supervisión visual los valores que solo aparecen en el XML. |
+| Foto, escaneo o PDF sin XML de cualquier país | Partir de anotaciones autorizadas cuando existan. Varios docentes proponen campos y filas. Revisores resuelven discrepancias y auditan coincidencias contra la imagen. Si un importe resulta ilegible, conservar ese estado y evitar inferirlo del total. |
+| Recibos, órdenes de compra y otras familias | Preparar ejemplos por [perfil documental](../docs/DOCUMENT-MODEL.md). Verificar, por ejemplo, el importe pagado en un recibo y las cantidades solicitadas en una orden. Mantener referencias y evaluaciones independientes para cada familia. |
+| Documentos sintéticos | Generar páginas desde datos ficticios conocidos y verificar qué campos quedaron visibles. Registrar plantilla y semilla. Separar sus resultados de los obtenidos con originales reales. |
+
+Para el entrenamiento, incluir fotos reales y [variantes con deterioros simulados](../docs/BENCHMARK.md#fotos-reales-y-documentos-deteriorados) solo en la partición asignada. Registrar en la ficha del conjunto qué variantes se usaron y con qué frecuencia.
+
+**Prueba independiente.** Reservar fotos reales sin XML y documentos de emisores nuevos antes de consultar a los docentes. Los revisores de prueba trabajan sin predicciones de los modelos. Comparar el ajuste con y sin etiquetas docentes sobre las mismas imágenes. Desglosar los resultados según exista o no XML de referencia. Cuando falte un grupo, registrar la brecha de cobertura.
+
 ## 3. Comparación y selección
 
 El [inventario de modelos](MODELS.md) distingue lectura de páginas de extracción semántica. Definir las condiciones de entrada antes de medir. Registrar la versión de cada modelo, los componentes auxiliares, la semilla, el lote, la resolución, los límites de salida, el hardware y el tiempo de todo el proceso.
@@ -80,7 +98,7 @@ El [inventario de modelos](MODELS.md) distingue lectura de páginas de extracci�
 | [Brazilian Bills and Invoices](https://huggingface.co/datasets/HumynLabs/Brazilian_Bills_and_Invoices_Dataset/blob/main/README.md) | Recibos y facturas en portugués, fotos y escaneos | La ficha indica CC BY 4.0 y detalla usos excluidos. Revisar procedencia, etiquetas, privacidad y condiciones antes de integrar. |
 | [EuroDocBench](https://github.com/sinceaihq/eurodocbench) | Facturas sintéticas en doce configuraciones regionales, entre ellas España y Portugal | Prueba de campos de cabecera y totales. Separar de los resultados en documentos reales y de la evaluación de filas. |
 
-Cada país tiene su propio conjunto y mapa de campos. No extrapolar resultados de un país a toda Latinoamérica. No se han importado estas fuentes.
+Preparar un mapa de campos por país y conservar el idioma, la moneda, los formatos de fecha y separadores decimales del original junto al valor normalizado. Evaluar por separado países presentes en el entrenamiento y países reservados por completo para prueba. Informar qué combinaciones de país, idioma y familia siguen sin evidencia. No se han importado estas fuentes.
 
 ## 6. Artículo y publicación
 

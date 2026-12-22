@@ -22,6 +22,14 @@ La unidad para aceptación es el documento completo. Cada página y cada fila se
 
 Informar por familia, país, idioma, origen real o sintético, emisor y plantilla conocidos o nuevos, calidad, páginas y modalidad. Hacerlo solo donde haya datos adecuados y autorización. El estudio inicial se centra en facturas. Las órdenes, recibos, notas crédito y débito, remisiones y futuras familias requieren sus propias referencias. Mantener separados PDF con texto, imagen, escaneo y XML.
 
+## Fotos reales y documentos deteriorados
+
+Reservar fotos de cámara reales, incluidas capturas sin XML. Separarlas de los escaneos, las páginas renderizadas y los deterioros simulados. Registrar sombras, reflejos, arrugas, inclinación, distorsión de perspectiva, desenfoque y recortes. Definir la intensidad de cada defecto con ejemplos antes de evaluar. Una foto puede tener varios defectos y cuenta una sola vez en el total.
+
+Para simular deterioros, generar variantes **después de separar los documentos** y mantenerlas en la partición del original. Registrar transformación, intensidad y semilla. Comparar cada variante con su original, revisar qué campos siguen legibles y medir errores en esos campos. En los que dejan de leerse, medir por separado abstenciones y valores sin respaldo. Una variante sintética de un documento privado conserva sus restricciones.
+
+Informar cobertura y riesgo crítico por país, idioma, familia, modalidad y calidad. Distinguir las pruebas con y sin XML de referencia, siempre oculto para el modelo visual. Indicar el número de documentos únicos de cada grupo y señalar los grupos sin evidencia. Usar la [ficha de ejecución](BENCHMARK-RUN.md) para registrar las condiciones.
+
 ## Métricas mínimas
 
 | Pregunta | Medición y denominador |
