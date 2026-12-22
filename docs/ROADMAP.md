@@ -42,7 +42,7 @@ Define uploads, synchronous/asynchronous jobs, profile selection, results, healt
 
 ## EPIC 11 — WarThoth App
 
-Define review, confidence highlighting, evidence overlays, corrections, approval and exports.
+Define shared review, confidence highlighting, evidence overlays, corrections, approval and exports for [Web](../app/web/README.md) and [Desktop](../app/desktop/README.md).
 
 ## EPIC 12 — Quality and observability
 
@@ -65,6 +65,12 @@ Publish model card, dataset card, benchmark report, demo, documentation and rele
 [Research epic](https://github.com/jmmana/WarThoth/issues/16) · [Study protocol](../research/README.md) · [Run register](../research/RESULTS.md) · [Manuscript](../research/MANUSCRIPT.md)
 
 Research starts with dataset rights and study design. Compare compact systems on the same documents, train an independent student, document all trials and publish authorized findings with reproducible evidence. Track preprint, submission and peer review separately.
+
+## EPIC 17 — End-to-end product experience
+
+[Tracking epic](https://github.com/jmmana/WarThoth/issues/24) · [All 15 components](COMPONENTS.md) · [Acceptance plan](ACCEPTANCE.md)
+
+Connect the existing Engine, REST, folder and Web work with the new Desktop, model management, deployment, integration, review, demonstration and distribution stories. Test the local and enterprise paths with the same fictional cases. Release each channel only with its own compatibility and privacy evidence.
 
 ## Planning rule
 

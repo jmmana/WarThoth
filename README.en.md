@@ -22,7 +22,8 @@ It is a complete product made of:
 
 - **WarThoth Engine:** ingestion, OCR, classification, extraction, normalization and validation.
 - **WarThoth API:** REST integration for ERP, RPA and applications.
-- **WarThoth App:** visual human-review workspace.
+- [**WarThoth Web**](app/web/README.md) for shared review on an organization’s server.
+- [**WarThoth Desktop**](app/desktop/README.md) for local processing on Windows, macOS and Linux.
 - [**WarThoth Model**](#model-family) covers the planned variants for local document extraction.
 - **WarThoth Schemas:** versioned JSON contracts for document families and profiles.
 
@@ -86,13 +87,27 @@ See [docs/DOCUMENT-MODEL.md](docs/DOCUMENT-MODEL.md) and [docs/DOCUMENT-PROFILES
 ## Architecture
 
 ~~~mermaid
-flowchart LR
-    A["PDF, image or scan"] --> B["WarThoth Engine"]
-    B --> C["OCR and layout model"]
-    C --> D["Canonical document"]
-    D --> E["JSON profiles"]
-    E --> F["API, folder, CLI or App"]
+flowchart TD
+    A["Desktop, folder or local CLI"] --> B["WarThoth Engine"]
+    C["Web, SDKs or integrations"] --> D["WarThoth API"]
+    D --> B
+    B --> E["Validation and rules"]
+    E --> F["JSON and evidence"]
 ~~~
+
+## Product components
+
+The proposed Desktop installer bundles the inference runtime. Choose a verified model download or import an offline package, then process documents locally without installing Python, Ollama or Docker separately. Web sends documents to the organization’s selected server. Mobile apps are outside the current scope.
+
+| Goal | Planned components |
+| --- | --- |
+| Work offline | [Desktop](app/desktop/README.md) · [Model manager](docs/components/MODELS.md) · [CLI and folders](docs/components/CLI.md) |
+| Review as a team | [Web](app/web/README.md) · [Visual JSON editor](docs/components/EDITOR.md) · [Opt-in learning from corrections](docs/components/CORRECTIONS.md) |
+| Build integrations | [Engine](engine/README.md) · [REST API](api/README.md) · [Python, .NET and JavaScript SDKs](docs/components/SDK.md) · [MCP](docs/components/MCP.md) · [Webhooks](docs/components/NOTIFICATIONS.md) |
+| Deploy and automate | [UiPath, Excel and Power BI](docs/components/INTEGRATIONS.md) · [Docker](docs/components/DEPLOYMENT.md) · [Packages and weights](docs/components/DISTRIBUTION.md) |
+| Explore synthetic examples | [Public playground](docs/components/PLAYGROUND.md) |
+
+[All 15 specifications in Spanish](docs/COMPONENTS.md) · [Acceptance cases](docs/ACCEPTANCE.md) · [Tracking epic](https://github.com/jmmana/WarThoth/issues/24)
 
 ## Training our own document model
 

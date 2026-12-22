@@ -4,6 +4,10 @@ All notable changes to WarThoth will be documented here.
 
 ## Unreleased
 
+### Product specifications
+
+- Documented [15 planned components](docs/COMPONENTS.md) and [cross-channel acceptance cases](docs/ACCEPTANCE.md). Separated local Desktop from team Web, with an integrated runtime, offline model import and explicit controls for distribution and training reuse.
+
 ### Research and reproducibility
 
 - Documented the [WarThoth model family](model/README.md), the 0.9B pilot and the benchmark criteria for future Nano, 2B and 4B variants.

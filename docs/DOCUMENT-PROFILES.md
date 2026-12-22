@@ -75,4 +75,4 @@ WarThoth must distinguish:
 
 ## Custom profiles
 
-The long-term product should allow approved organizations to define custom output profiles while preserving the canonical source and validation boundary.
+The proposed [visual editor](components/EDITOR.md) lets authorized users map existing canonical values into versioned output profiles. Preserve source evidence, row membership, tax scope and validation. Re-projecting a compatible view must not trigger another model call.

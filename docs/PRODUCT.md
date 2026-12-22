@@ -21,6 +21,10 @@ The first public beta must support:
 
 The architecture must allow new document families without changing the core Engine.
 
+## Product surfaces
+
+The [15 component specifications](COMPONENTS.md) cover local [Desktop](../app/desktop/README.md), shared [Web](../app/web/README.md) and programmable interfaces. Desktop targets Windows, macOS and Linux with a bundled runtime and offline model import. Web calls the selected organization server. The public playground uses controlled fictional examples. Mobile applications are outside this plan.
+
 ## Processing experience
 
 A user chooses one of three modes:
@@ -41,7 +45,7 @@ For every extracted value, WarThoth should answer:
 
 ## Success criteria
 
-- One Engine powers folder mode, CLI, API and App.
+- One Engine contract powers folder mode, CLI, API, Web and Desktop. Verify it with the [cross-channel acceptance cases](ACCEPTANCE.md).
 - Every supported family has a documented JSON contract.
 - A document can be processed into more than one compatible JSON view.
 - Header taxes and line taxes are not confused.

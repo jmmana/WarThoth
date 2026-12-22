@@ -22,6 +22,7 @@ Convierte facturas, órdenes de compra, recibos y documentos operativos en JSON 
   <a href="#documentos-soportados">Documentos</a> ·
   <a href="#estructura-json">JSON</a> ·
   <a href="#arquitectura">Arquitectura</a> ·
+  <a href="docs/COMPONENTS.md">15 componentes</a> ·
   <a href="#familia-de-modelos">Modelos</a> ·
   <a href="research/README.md">Investigación</a> ·
   <a href="research/RESULTS.md">Benchmark</a> ·
@@ -40,7 +41,8 @@ WarThoth no será únicamente un OCR ni únicamente un modelo de machine learnin
 
 - **WarThoth Engine:** ingestión, OCR, clasificación, extracción, normalización y validación.
 - **WarThoth API:** interfaz REST para aplicaciones, ERP, RPA y automatizaciones.
-- **WarThoth App:** espacio visual para revisar y corregir resultados.
+- [**WarThoth Web**](app/web/README.md) para revisión colaborativa en el servidor de la empresa.
+- [**WarThoth Desktop**](app/desktop/README.md) para procesamiento local en Windows, macOS y Linux.
 - [**WarThoth Model**](#familia-de-modelos) agrupa las variantes previstas para extracción documental local.
 - **WarThoth Schemas:** contratos JSON versionados para múltiples documentos y perfiles.
 
@@ -251,12 +253,12 @@ La especificación completa está en [docs/DOCUMENT-MODEL.md](docs/DOCUMENT-MODE
 ## Arquitectura
 
 ~~~mermaid
-flowchart LR
-    A["PDF, imagen o escaneo"] --> B["WarThoth Engine"]
-    B --> C["OCR y modelo visual"]
-    C --> D["Documento canónico"]
-    D --> E["Perfiles JSON"]
-    E --> F["API, carpeta, CLI o App"]
+flowchart TD
+    A["Desktop, carpeta o CLI local"] --> B["WarThoth Engine"]
+    C["Web, SDK o integraciones"] --> D["WarThoth API"]
+    D --> B
+    B --> E["Validación y reglas"]
+    E --> F["JSON y evidencia"]
 ~~~
 
 ### WarThoth Engine
@@ -275,10 +277,17 @@ Será el núcleo compartido por todas las interfaces:
 
 ### Formas de uso
 
-- **Carpeta:** colocar documentos en una carpeta de entrada y recibir JSON y reportes.
-- **CLI:** procesar un documento o lote desde la terminal.
-- **API:** enviar documentos desde un ERP, RPA o aplicación.
-- **App:** revisar visualmente el documento y aprobar o corregir el resultado.
+El objetivo de **Desktop** es instalar la aplicación, descargar o importar un modelo verificado y procesar archivos sin conexión. El instalador incluirá el motor. El usuario podrá trabajar sin instalar Python, Docker ni Ollama por separado.
+
+| Necesidad | Componentes previstos |
+| --- | --- |
+| Leer archivos en el equipo | [Desktop](app/desktop/README.md) · [Administrador de modelos](docs/components/MODELS.md) · [CLI y carpetas](docs/components/CLI.md) |
+| Revisar y aprobar en equipo | [Web](app/web/README.md) · [Editor visual de JSON](docs/components/EDITOR.md) · [Correcciones y aprendizaje](docs/components/CORRECTIONS.md) |
+| Integrar aplicaciones y agentes | [Engine](engine/README.md) · [API REST](api/README.md) · [SDK](docs/components/SDK.md) · [MCP](docs/components/MCP.md) · [Webhooks](docs/components/NOTIFICATIONS.md) |
+| Automatizar y distribuir | [UiPath, Excel y Power BI](docs/components/INTEGRATIONS.md) · [Docker](docs/components/DEPLOYMENT.md) · [Paquetes y pesos](docs/components/DISTRIBUTION.md) |
+| Explorar con documentos ficticios | [Playground público](docs/components/PLAYGROUND.md) |
+
+**[Guía de los 15 componentes](docs/COMPONENTS.md) · [Pruebas de aceptación](docs/ACCEPTANCE.md) · [Seguimiento en GitHub](https://github.com/jmmana/WarThoth/issues/24)**
 
 ## Modelo propio e investigación
 
@@ -329,7 +338,7 @@ Cada prueba tendrá una ficha con datos, versión del modelo, equipo, resultado 
 | Datos | Licencias, anotación, privacidad y dataset card |
 | Modelo | Piloto de WarThoth 0.9B, comparación con los docentes y evaluación de futuras variantes |
 | Engine | Ingestión, clasificación, extracción, normalización y validación |
-| Interfaces | Carpeta, CLI, API y App de revisión |
+| Interfaces | Carpetas, CLI, REST, Web y Desktop para Windows, macOS y Linux |
 | Investigación | Evaluación independiente, artículo y publicación de materiales autorizados |
 | Beta | Model card, benchmark, demo y paquete reproducible |
 
@@ -346,7 +355,7 @@ Todavía no se ha creado código de aplicación. Primero estamos definiendo los 
 ~~~text
 engine/          Núcleo de procesamiento documental
 api/              Frontera de la API REST
-app/              Aplicación de revisión humana
+app/              Web y Desktop con revisión humana
 schemas/          Contratos JSON versionados
 model/            Model cards, checkpoints y evaluación
 kaggle/           Experimentos con datos aptos para Kaggle
@@ -358,6 +367,7 @@ docs/             Arquitectura, perfiles, datos y roadmap
 
 ## Documentación
 
+- [Guía de componentes](docs/COMPONENTS.md) y [pruebas de aceptación](docs/ACCEPTANCE.md)
 - [Definición del producto](docs/PRODUCT.md)
 - [Arquitectura](docs/ARCHITECTURE.md)
 - [Modelo documental](docs/DOCUMENT-MODEL.md)

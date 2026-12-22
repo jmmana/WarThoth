@@ -1,6 +1,6 @@
 # WarThoth Demonstration Plan
 
-The public demonstration must show the complete product value, not only OCR text.
+Use the [public playground](components/PLAYGROUND.md) for catalog-only fictional examples. Local demos may use the upload flow with safe test documents. Walk through [F1, F2 and O1](ACCEPTANCE.md) and label simulated and measured outputs separately.
 
 ## Scenario 1 — Invoice
 
@@ -20,7 +20,7 @@ Use a low-confidence or inconsistent document. Highlight the source box, show th
 
 ## Demo requirements
 
-- synthetic or de-identified documents only;
+- use fictional catalog entries only on the public playground and disable visitor uploads.
 - no cloud API key required for the local path;
 - model version, schema version and profile visible;
 - extracted, validated and approved states clearly distinguished.
