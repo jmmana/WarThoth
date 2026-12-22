@@ -1,0 +1,43 @@
+# WarThoth Model Card
+
+This document will be completed for every published checkpoint.
+
+## Model identity
+
+- model name:
+- version:
+- base checkpoint:
+- task:
+- supported document families:
+- supported languages:
+- country/profile coverage:
+
+## Training data
+
+- dataset version:
+- licenses:
+- synthetic versus real distribution:
+- privacy treatment:
+- known gaps:
+
+## Evaluation
+
+Metrics must be reported by document family, field, layout, language and country profile.
+
+Required measurements:
+
+- field extraction;
+- line-item grouping;
+- tax grouping;
+- total reconciliation;
+- JSON validity;
+- review-routing precision;
+- latency and memory.
+
+## Limitations
+
+The model must document what it cannot reliably extract and what requires human review.
+
+## Safety and privacy
+
+The model must not be used as legal or tax certification without independent validation.
