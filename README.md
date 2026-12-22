@@ -1,9 +1,8 @@
 <div align="center">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo-dark.svg">
-  <img alt="WarThoth" src="docs/assets/logo-light.svg" width="420">
-</picture>
+<p align="center">
+  <img alt="WarThoth" src="art/warthoth-logo.png" width="230">
+</p>
 
 ### El motor open source de inteligencia documental para automatización empresarial.
 
