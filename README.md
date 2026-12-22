@@ -5,253 +5,365 @@
   <img alt="WarThoth" src="docs/assets/logo-light.svg" width="420">
 </picture>
 
-### The open-source document intelligence engine for business automation.
+### El motor open source de inteligencia documental para automatización empresarial.
 
-Turn invoices, purchase orders, receipts and operational documents into validated, evidence-aware JSON.
+Convierte facturas, órdenes de compra, recibos y documentos operativos en JSON validado, trazable y listo para integrar.
 
 <p>
-  <a href="https://github.com/jmmana/WarThoth/issues"><img alt="Roadmap" src="https://img.shields.io/badge/roadmap-in%20planning-7C3AED"></a>
-  <a href="https://github.com/jmmana/WarThoth/blob/main/LICENSE"><img alt="License" src="https://img.shields.io/badge/license-Apache--2.0-3B82F6"></a>
-  <a href="https://github.com/jmmana/WarThoth/blob/main/docs/ML-TRAINING.md"><img alt="Model" src="https://img.shields.io/badge/model-LayoutLMv3-F59E0B"></a>
-  <a href="https://github.com/jmmana/WarThoth"><img alt="Built by WarlockCode" src="https://img.shields.io/badge/built%20by-WarlockCode-111827"></a>
+  <a href="https://github.com/jmmana/WarThoth/issues"><img alt="Roadmap" src="https://img.shields.io/badge/roadmap-en%20planificaci%C3%B3n-7C3AED"></a>
+  <a href="https://github.com/jmmana/WarThoth/blob/main/LICENSE"><img alt="Licencia" src="https://img.shields.io/badge/licencia-Apache--2.0-3B82F6"></a>
+  <a href="https://github.com/jmmana/WarThoth/blob/main/docs/ML-TRAINING.md"><img alt="Modelo" src="https://img.shields.io/badge/modelo-LayoutLMv3-F59E0B"></a>
+  <a href="https://github.com/jmmana/WarThoth"><img alt="Creado por WarlockCode" src="https://img.shields.io/badge/creado%20por-WarlockCode-111827"></a>
 </p>
 
 <p>
-  <strong>English</strong> · <a href="README.es.md">Español</a>
+  <strong>Español</strong> · <a href="README.en.md">English</a>
 </p>
 
 <p>
-  <a href="#why-warthoth">Why WarThoth</a> ·
-  <a href="#supported-documents">Documents</a> ·
-  <a href="#architecture">Architecture</a> ·
-  <a href="#roadmap">Roadmap</a> ·
-  <a href="#join-the-project">Contribute</a>
+  <a href="#qué-es-warthoth">Qué es</a> ·
+  <a href="#documentos-soportados">Documentos</a> ·
+  <a href="#estructura-json">JSON</a> ·
+  <a href="#arquitectura">Arquitectura</a> ·
+  <a href="#roadmap">Roadmap</a>
 </p>
 
 </div>
 
-## Why WarThoth?
+## Qué es WarThoth
 
-A company receives a PDF, scan or photograph. Its accounting, procurement or automation system needs reliable structured data.
+WarThoth es una plataforma open source de inteligencia documental creada por WarlockCode. Está inspirada en Thoth, el dios egipcio de la escritura, el conocimiento y los registros.
 
-WarThoth is designed to make that path local, auditable and reusable:
+Su objetivo es leer documentos empresariales y convertirlos en estructuras JSON confiables para contabilidad, compras, RPA, ERP, Excel, Power BI y aplicaciones propias.
+
+WarThoth no será únicamente un OCR ni únicamente un modelo de machine learning. Será un producto completo:
+
+- **WarThoth Engine:** ingestión, OCR, clasificación, extracción, normalización y validación.
+- **WarThoth API:** interfaz REST para aplicaciones, ERP, RPA y automatizaciones.
+- **WarThoth App:** espacio visual para revisar y corregir resultados.
+- **WarThoth Model:** modelos especializados entrenados y evaluados en Kaggle.
+- **WarThoth Schemas:** contratos JSON versionados para múltiples documentos y perfiles.
 
 ~~~text
-Document → classify → OCR and layout understanding → extract
-          → choose JSON profile → validate → review if necessary
+Documento → clasificación → OCR y comprensión visual → extracción
+          → JSON seleccionado → validación → revisión humana si es necesario
 ~~~
 
-WarThoth is not only an OCR wrapper and not only a model checkpoint. It is a product composed of a shared Engine, versioned schemas, an API, a review App and reproducible model training.
+## Por qué WarThoth
 
-## Supported documents
+Las empresas reciben facturas, órdenes y soportes en PDF, imágenes, escaneos, correo electrónico o WhatsApp. El problema no es solamente leer el texto: es entender qué representa cada parte y entregarla de forma segura a otro sistema.
 
-WarThoth is intentionally broader than invoice extraction.
+WarThoth separa conceptos que los OCR genéricos suelen mezclar:
 
-| Family | Initial purpose | Main output |
-| --- | --- | --- |
-| Invoices | Accounts payable, accounting and tax workflows | Header, lines, taxes, totals, payment |
-| Purchase orders | Procurement and order automation | Buyer, supplier, requested lines, delivery, terms |
-| Receipts | Expense and payment capture | Merchant, payment, items, paid total |
-| Credit notes | Adjustments and returns | Referenced invoice, reason, adjusted values |
-| Debit notes | Additional charges and adjustments | Referenced invoice, reason, added values |
-| Delivery notes | Inventory and receiving | Ship-to, delivered quantities, pending quantities |
-| Quotations | Sales and purchasing comparison | Supplier, validity, offers, lines, terms |
+- cabecera y detalle;
+- impuestos por línea e impuestos globales;
+- valores extraídos y valores calculados;
+- proveedor, cliente, comprador, pagador y lugar de entrega;
+- evidencia de origen y confianza;
+- documento extraído, validado y aprobado.
 
-Future families include statements of account, contracts, shipping documents, bank statements and configurable business forms.
+## Documentos soportados
 
-## Multiple JSON profiles
+WarThoth está diseñado para manejar varias familias documentales, no solamente facturas.
 
-One source document can produce several approved views without being processed again:
+| Familia | Uso principal | Datos principales | Estado |
+| --- | --- | --- | --- |
+| **Factura** | Cuentas por pagar, contabilidad e impuestos | Cabecera, detalle, impuestos, totales y pago | Primera prioridad |
+| **Orden de compra** | Compras y abastecimiento | Comprador, proveedor, líneas solicitadas, entrega y condiciones | Primera prioridad |
+| **Recibo** | Gastos y comprobantes de pago | Comercio, fecha, medio de pago, artículos y total pagado | Planificado |
+| **Nota crédito** | Devoluciones y ajustes | Documento relacionado, motivo, líneas y valores ajustados | Planificado |
+| **Nota débito** | Cargos adicionales y ajustes | Documento relacionado, motivo, cargos y nuevos valores | Planificado |
+| **Remisión** | Inventario y recepción de mercancía | Entrega, cantidades recibidas, pendientes y destino | Planificado |
+| **Cotización** | Comparación comercial y compras | Proveedor, vigencia, ofertas, líneas y condiciones | Planificado |
+| **Estado de cuenta** | Conciliación y cartera | Movimientos, saldos, vencimientos y referencias | Futuro |
+| **Contrato** | Compras y operaciones | Partes, vigencia, obligaciones, valores y cláusulas | Futuro |
+| **Documento configurable** | Formularios empresariales | Campos y estructuras definidas por el usuario | Futuro |
 
-| Profile | Intended consumer |
+Cada familia tiene su propio perfil JSON, pero todas comparten el contrato canónico de WarThoth.
+
+## Perfiles JSON
+
+Un documento puede generar varias vistas estructuradas sin ser procesado nuevamente:
+
+| Perfil | Para quién sirve |
 | --- | --- |
-| Canonical | Stable neutral contract shared by every family |
-| Invoice | Header, detail, line taxes, header taxes, totals and payment |
-| Purchase order | Buyer, supplier, requested items, delivery and terms |
-| Accounting | Tax bases, taxes, posting hints and reconciliation |
-| Procurement | Supplier, lines, quantities, prices and delivery |
-| DIAN-oriented | Colombian identifiers and electronic-invoice concepts |
-| SAT-oriented | Mexican CFDI and fiscal concepts |
-| Evidence | OCR text, boxes, confidence and model provenance |
+| **Canónico** | Contrato neutral y estable para todas las familias |
+| **Factura** | Cabecera, detalle, impuestos, totales, pago y referencias |
+| **Orden de compra** | Comprador, proveedor, líneas solicitadas, entrega y condiciones |
+| **Recibo** | Comercio, artículos, pagos y total |
+| **Contabilidad** | Bases, impuestos, cuentas sugeridas y conciliación |
+| **Compras** | Proveedor, artículos, cantidades, precios y fechas |
+| **DIAN** | Identificadores y conceptos orientados a documentos colombianos |
+| **SAT** | Conceptos orientados a CFDI y documentos mexicanos |
+| **Evidencia** | OCR, coordenadas, confianza, modelo y trazabilidad |
 
-Read the complete strategy in [docs/DOCUMENT-PROFILES.md](docs/DOCUMENT-PROFILES.md).
+Los perfiles DIAN y SAT son mapeos de extracción. No representan certificación fiscal ni reemplazan la validación oficial de cada autoridad.
 
-## The document contract
+## Estructura JSON
 
-The canonical result separates concepts that are frequently mixed by generic OCR tools:
+El resultado principal de WarThoth será un documento canónico con esta estructura conceptual:
 
-- document classification and profile;
-- issuer, receiver, buyer, supplier, payer and ship-to parties;
-- header fields and detail lines;
-- taxes by line and taxes at document level;
-- extracted values and calculated values;
-- source evidence and confidence;
-- validation state and human-review state.
+~~~json
+{
+  "document": {},
+  "classification": {},
+  "issuer": {},
+  "receiver": {},
+  "participants": [],
+  "references": [],
+  "header": {},
+  "lines": [],
+  "taxes": {
+    "line": [],
+    "header": []
+  },
+  "totals": {},
+  "payment": {},
+  "delivery": {},
+  "evidence": {},
+  "validation": {},
+  "processing": {}
+}
+~~~
 
-WarThoth will preserve the extracted amount even when the calculated amount disagrees. It will report the difference instead of hiding it.
+### Cabecera
 
-See [docs/DOCUMENT-MODEL.md](docs/DOCUMENT-MODEL.md).
+La cabecera puede contener:
 
-## What makes WarThoth different?
+~~~json
+{
+  "number": "FV-001245",
+  "series": "FV",
+  "issue_date": "2026-12-22",
+  "due_date": "2027-01-21",
+  "currency": "COP",
+  "exchange_rate": null,
+  "purchase_order_reference": "OC-00078",
+  "payment_method": "transfer",
+  "payment_terms": "30 days",
+  "subtotal": 6240000,
+  "discount_total": 0,
+  "charge_total": 0
+}
+~~~
 
-Open-source models already read text, recognize layouts or extract fields. WarThoth adds the product layer required for real automation:
+### Detalle
 
-| Capability | WarThoth direction |
-| --- | --- |
-| Privacy | Local-first inference; documents do not need to leave the organization |
-| Multiple documents | One Engine for invoices, orders, receipts and operational documents |
-| Multiple outputs | Canonical, family, accounting, procurement, tax and evidence profiles |
-| Trust | Confidence, bounding boxes, provenance and review routing |
-| Fiscal structure | Header taxes and line taxes are separate |
-| Accuracy | Deterministic schema and arithmetic validation |
-| Integration | Folder mode, CLI, REST API, Docker and App |
-| Reproducibility | Kaggle notebooks, dataset cards, model cards and public metrics |
+Cada línea conserva su información comercial y fiscal:
 
-## Architecture
+~~~json
+{
+  "line_number": 1,
+  "description": "Laptop empresarial",
+  "product_code": "LAP-001",
+  "quantity": 2,
+  "unit": "unit",
+  "unit_price": 3000000,
+  "gross_amount": 6000000,
+  "discount": 0,
+  "taxable_base": 6000000,
+  "taxes": [],
+  "line_total": 6000000
+}
+~~~
+
+### Impuestos
+
+WarThoth separará los impuestos por línea de los impuestos aplicados o resumidos en la cabecera:
+
+~~~json
+{
+  "taxes": {
+    "line": [
+      {
+        "line_number": 1,
+        "code": "IVA",
+        "rate": 19,
+        "taxable_base": 6000000,
+        "amount": 1140000
+      }
+    ],
+    "header": [
+      {
+        "code": "RET_IVA",
+        "rate": 15,
+        "taxable_base": 6240000,
+        "amount": 936000,
+        "withholding": true
+      }
+    ]
+  }
+}
+~~~
+
+### Totales y validación
+
+WarThoth no reemplazará silenciosamente un valor extraído. Guardará lo que leyó, lo que calculó y la diferencia:
+
+~~~json
+{
+  "totals": {
+    "extracted_subtotal": 6240000,
+    "calculated_subtotal": 6240000,
+    "extracted_tax_total": 1185600,
+    "calculated_tax_total": 1185600,
+    "extracted_grand_total": 7425600,
+    "calculated_grand_total": 7425600,
+    "rounding_adjustment": 0,
+    "reconciliation_status": "matched"
+  },
+  "validation": {
+    "status": "validated",
+    "requires_review": false,
+    "checks": []
+  }
+}
+~~~
+
+### Evidencia y confianza
+
+Los campos importantes conservarán su origen:
+
+~~~json
+{
+  "evidence": {
+    "invoice_number": {
+      "page": 1,
+      "text": "FV-001245",
+      "bounding_box": [820, 110, 1040, 150],
+      "confidence": 0.98,
+      "source": "ocr-model"
+    }
+  }
+}
+~~~
+
+Estados posibles:
+
+- **extraído:** el modelo encontró un valor;
+- **validado:** el valor pasó las reglas;
+- **requiere revisión:** existe baja confianza o inconsistencia;
+- **aprobado:** una persona confirmó el resultado;
+- **fallido:** no fue posible producir un resultado confiable.
+
+La especificación completa está en [docs/DOCUMENT-MODEL.md](docs/DOCUMENT-MODEL.md) y [docs/DOCUMENT-PROFILES.md](docs/DOCUMENT-PROFILES.md).
+
+## Arquitectura
 
 ~~~mermaid
 flowchart LR
-    A["PDF, image or scan"] --> B["WarThoth Engine"]
-    B --> C["OCR and layout model"]
-    C --> D["Canonical document"]
-    D --> E["JSON profiles"]
-    E --> F["API, folder, CLI or App"]
+    A["PDF, imagen o escaneo"] --> B["WarThoth Engine"]
+    B --> C["OCR y modelo visual"]
+    C --> D["Documento canónico"]
+    D --> E["Perfiles JSON"]
+    E --> F["API, carpeta, CLI o App"]
 ~~~
 
 ### WarThoth Engine
 
-The shared processing core:
+Será el núcleo compartido por todas las interfaces:
 
-1. ingests and identifies the document;
-2. normalizes pages and image quality;
-3. runs OCR with coordinates;
-4. classifies the document family;
-5. selects the requested or automatic profile;
-6. runs the model;
-7. assembles canonical fields;
-8. validates schema and arithmetic;
-9. produces evidence, confidence and review state.
+1. recibe e identifica el documento;
+2. normaliza páginas e imagen;
+3. ejecuta OCR con coordenadas;
+4. clasifica la familia documental;
+5. selecciona el perfil JSON;
+6. ejecuta el modelo;
+7. ensambla la estructura canónica;
+8. valida esquema y matemáticas;
+9. produce confianza, evidencia y estado de revisión.
 
-### Interfaces
+### Formas de uso
 
-- **Folder mode:** place files in an input directory and receive JSON plus validation results.
-- **CLI:** process one file or a batch from a terminal.
-- **API:** upload a document and request a profile from an application or ERP.
-- **App:** review the source and extracted values side by side.
+- **Carpeta:** colocar documentos en una carpeta de entrada y recibir JSON y reportes.
+- **CLI:** procesar un documento o lote desde la terminal.
+- **API:** enviar documentos desde un ERP, RPA o aplicación.
+- **App:** revisar visualmente el documento y aprobar o corregir el resultado.
 
-The interfaces consume the same Engine. They do not implement extraction independently.
+## Modelo de machine learning
 
-## Machine-learning strategy
+La primera línea base será OCR más **LayoutLMv3**, ajustado para:
 
-The first production-oriented baseline is OCR plus **LayoutLMv3** fine-tuned for:
+- clasificar familias documentales;
+- extraer campos semánticos;
+- agrupar líneas;
+- identificar impuestos por línea y cabecera;
+- reconocer campos de perfiles DIAN y SAT.
 
-- document-family classification;
-- semantic field extraction;
-- line-item grouping;
-- tax grouping;
-- country-profile fields.
+El modelo no generará libremente el JSON final. El Engine ensamblará el JSON y aplicará validaciones determinísticas.
 
-The model predicts structured concepts. The Engine assembles the final JSON and performs deterministic validation.
+El entrenamiento y la evaluación se documentarán en Kaggle con datasets licenciados, datos sintéticos y separación estricta entre plantillas de entrenamiento y prueba.
 
-Training will be reproducible in Kaggle using licensed datasets, synthetic coverage and strict train/test separation. See [docs/ML-TRAINING.md](docs/ML-TRAINING.md).
-
-## Try the planned workflows
-
-### Folder mode
-
-~~~text
-/input
-  invoice-001.pdf
-  purchase-order-014.jpg
-
-/output
-  invoice-001.invoice.json
-  purchase-order-014.purchase-order.json
-  batch-report.json
-~~~
-
-### API mode
-
-~~~text
-POST /documents/extract
-profile: auto | invoice | purchase-order | receipt | accounting | evidence
-~~~
-
-### CLI mode
-
-~~~bash
-warthoth inspect ./documents
-warthoth extract invoice.pdf --profile invoice
-warthoth extract order.pdf --profile purchase-order
-~~~
-
-These commands document the intended interface. Implementation begins in the Engine and API epics.
-
-## Project status
-
-**Planning and architecture phase.**
-
-No application implementation is included yet. The repository establishes the product contract, architecture, JSON profiles, training plan, governance and delivery backlog before code is written.
+Consulta [docs/ML-TRAINING.md](docs/ML-TRAINING.md).
 
 ## Roadmap
 
-| Stage | Outcome |
+| Etapa | Resultado |
 | --- | --- |
-| Foundation | Product scope, architecture and canonical document model |
-| Profiles | Invoice, purchase-order, receipt, note and delivery JSON contracts |
-| Governance | Dataset licensing, annotation and privacy policy |
-| Model | LayoutLMv3 Kaggle baseline and public evaluation |
-| Engine | Ingestion, classification, extraction, normalization and validation |
-| Interfaces | Folder mode, CLI, API and human-review App |
-| Beta | Model card, dataset card, benchmark report and reproducible demo |
+| Fundación | Producto, arquitectura y modelo canónico |
+| Perfiles | Factura, compra, recibo, notas, remisión y cotización |
+| Datos | Licencias, anotación, privacidad y dataset card |
+| Modelo | Línea base LayoutLMv3 y evaluación pública en Kaggle |
+| Engine | Ingestión, clasificación, extracción, normalización y validación |
+| Interfaces | Carpeta, CLI, API y App de revisión |
+| Beta | Model card, benchmark, demo y paquete reproducible |
 
-[View the 15 epics and tasks](https://github.com/jmmana/WarThoth/issues).
+Consulta las [15 épicas y tareas](https://github.com/jmmana/WarThoth/issues).
 
-## Repository map
+## Estado del proyecto
+
+**Fase de planificación y arquitectura.**
+
+Todavía no se ha creado código de aplicación. Primero estamos definiendo los contratos, las estructuras JSON, los documentos, el modelo, la gobernanza de datos y las reglas de calidad.
+
+## Estructura del repositorio
 
 ~~~text
-engine/          Shared document-processing core
-api/             REST API boundary
-app/             Human-review application boundary
-schemas/         Versioned canonical and profile contracts
-model/           Model cards, checkpoints and evaluation metadata
-kaggle/          Training and benchmark workspace
-docs/            Architecture, governance, profiles and roadmap
-.github/         Issue and contribution templates
+engine/          Núcleo de procesamiento documental
+api/              Frontera de la API REST
+app/              Aplicación de revisión humana
+schemas/          Contratos JSON versionados
+model/            Model cards, checkpoints y evaluación
+kaggle/           Entrenamiento y benchmarks
+art/              Logo y activos visuales
+docs/             Arquitectura, perfiles, datos y roadmap
+.github/          Plantillas de issues y pull requests
 ~~~
 
-## Documentation
+## Documentación
 
-- [Product definition](docs/PRODUCT.md)
-- [Architecture](docs/ARCHITECTURE.md)
-- [Canonical document model](docs/DOCUMENT-MODEL.md)
-- [JSON profile strategy](docs/DOCUMENT-PROFILES.md)
-- [ML training plan](docs/ML-TRAINING.md)
-- [Dataset governance](docs/DATASET-GOVERNANCE.md)
-- [Security baseline](docs/SECURITY.md)
-- [Architecture decisions](docs/DECISIONS.md)
+- [Definición del producto](docs/PRODUCT.md)
+- [Arquitectura](docs/ARCHITECTURE.md)
+- [Modelo documental](docs/DOCUMENT-MODEL.md)
+- [Perfiles JSON](docs/DOCUMENT-PROFILES.md)
+- [Entrenamiento ML](docs/ML-TRAINING.md)
+- [Gobernanza del dataset](docs/DATASET-GOVERNANCE.md)
+- [Benchmark](docs/BENCHMARK.md)
+- [Seguridad](docs/SECURITY.md)
+- [Modelo de amenazas](docs/THREAT_MODEL.md)
+- [Configuración](docs/CONFIGURATION.md)
 - [Roadmap](docs/ROADMAP.md)
 
-## Join the project
+## Contribuir
 
-- Star the repository if you want an open-source alternative for document automation.
-- Review the [epics](https://github.com/jmmana/WarThoth/issues) and propose domain corrections.
-- Contribute authoritative DIAN/SAT field references.
-- Help design licensed datasets and evaluation methodology.
-- Open an issue for a document family, profile or integration.
+- ⭐ Da una estrella si quieres una alternativa open source para automatización documental.
+- Revisa las [épicas](https://github.com/jmmana/WarThoth/issues) antes de abrir una propuesta.
+- Ayuda con referencias de campos DIAN y SAT.
+- Propón datasets licenciados y metodologías de evaluación.
+- Sugiere nuevas familias documentales o perfiles JSON.
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) before contributing.
+Lee [CONTRIBUTING.md](CONTRIBUTING.md) y [AGENTS.md](AGENTS.md).
 
-## License
+## Licencia
 
-[Apache License 2.0](LICENSE). WarThoth is built by [WarlockCode](https://warlockcode.com) to remain open and useful.
+[Apache License 2.0](LICENSE). WarThoth es creado por [WarlockCode](https://warlockcode.com) para permanecer abierto y reutilizable.
 
-## Built by WarlockCode
+## Creado por WarlockCode
 
 <div align="center">
 
 <a href="https://github.com/jmmana"><img alt="GitHub" src="https://img.shields.io/badge/GitHub-jmmana-181717?logo=github"></a>
 <a href="https://www.linkedin.com/in/jmmana/"><img alt="LinkedIn" src="https://img.shields.io/badge/LinkedIn-Juan%20Manuel-0A66C2?logo=linkedin"></a>
-<a href="https://warlockcode.com"><img alt="WarlockCode" src="https://img.shields.io/badge/WarlockCode-website-7C3AED"></a>
+<a href="https://warlockcode.com"><img alt="WarlockCode" src="https://img.shields.io/badge/WarlockCode-sitio-7C3AED"></a>
 
 </div>
