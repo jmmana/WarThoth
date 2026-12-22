@@ -1,0 +1,65 @@
+# WarThoth Roadmap
+
+## EPIC 1 — Product and domain foundation
+
+Define the product, supported document families, users, non-goals and success criteria.
+
+## EPIC 2 — Canonical document contract
+
+Define the shared envelope, parties, header, details, line taxes, header taxes, totals, evidence and validation.
+
+## EPIC 3 — JSON profiles
+
+Define family profiles, business profiles and country-oriented profiles with independent versioning.
+
+## EPIC 4 — DIAN and SAT-oriented mappings
+
+Document Colombia and Mexico mappings without claiming official certification.
+
+## EPIC 5 — Dataset governance
+
+Define licensed data, synthetic data, annotation, split policy, privacy, provenance and dataset cards.
+
+## EPIC 6 — OCR and preprocessing
+
+Define PDF pages, image quality, OCR tokens, coordinates, language and pluggable OCR contracts.
+
+## EPIC 7 — LayoutLMv3 training
+
+Prepare Kaggle notebooks, annotation conversion, baseline training, evaluation and model cards.
+
+## EPIC 8 — WarThoth Engine
+
+Implement ingestion, classification, profile selection, extraction, normalization, evidence, validation and review decisions.
+
+## EPIC 9 — Folder and batch processing
+
+Define input/output directories, retries, idempotency, quarantine, profiles and batch reports.
+
+## EPIC 10 — WarThoth API
+
+Define uploads, synchronous/asynchronous jobs, profile selection, results, health, versioning and authentication.
+
+## EPIC 11 — WarThoth App
+
+Define review, confidence highlighting, evidence overlays, corrections, approval and exports.
+
+## EPIC 12 — Quality and observability
+
+Define benchmarks, regression gates, logs, metrics, traces and reproducibility.
+
+## EPIC 13 — Security and privacy
+
+Define local-first defaults, retention, redaction, threat model, audit and secure integration.
+
+## EPIC 14 — Packaging
+
+Define CLI, Docker, Python package, examples and installation paths.
+
+## EPIC 15 — Public beta
+
+Publish model card, dataset card, benchmark report, demo, documentation and release checklist.
+
+## Planning rule
+
+No application code is part of the current milestone. Implementation begins after the model contract, profile strategy and dataset governance are approved.
