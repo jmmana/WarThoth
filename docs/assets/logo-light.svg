@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 180" role="img" aria-labelledby="title desc">
+<title id="title">WarThoth</title>
+<desc id="desc">WarThoth document intelligence by WarlockCode</desc>
+<rect width="920" height="180" rx="28" fill="#f8fafc"/>
+<circle cx="92" cy="90" r="54" fill="#7c3aed"/>
+<path d="M64 63h56v18H82v14h32v17H82v23H64V63Zm67 0h20l15 24 15-24h20l-25 39v33h-20v-33l-25-39Z" fill="#fff"/>
+<text x="230" y="92" font-family="Arial,Helvetica,sans-serif" font-size="72" font-weight="700" fill="#111827">WarThoth</text>
+<text x="234" y="132" font-family="Arial,Helvetica,sans-serif" font-size="20" fill="#6b7280">DOCUMENT INTELLIGENCE · WARLOCKCODE</text>
+</svg>
