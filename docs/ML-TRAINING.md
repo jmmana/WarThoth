@@ -1,99 +1,33 @@
-# WarThoth ML Training Plan
+# WarThoth model training plan
 
-## Selected baseline
+**Proposed experiment.** Train a compact, specialized document model that can run locally without teacher models or paid inference services. [Own-model experiment](https://github.com/jmmana/WarThoth/issues/22) · [Study protocol](../research/README.md) · [Candidate matrix](../research/MODELS.md)
 
-The first production-oriented model will be based on LayoutLMv3 fine-tuned for business-document classification, token labeling, field extraction and line grouping.
+## Choose a base and teachers independently
 
-We will not train a foundation model from scratch.
+Select a trainable base on the development set. Evaluate extraction quality on unseen layouts, training feasibility, local memory, evidence recovery and licensing for intended use and distribution. Choose teachers for the distinct errors they can correct. The initial [LayoutLMv3 proposal](https://huggingface.co/microsoft/layoutlmv3-base/blob/main/README.md) carries CC BY-NC-SA 4.0 and is excluded from the commercial candidate pool under those terms.
 
-## Why LayoutLMv3
+Start with invoices. Extend the model to purchase orders and other families with separate labels and tests. Keep the versioned [document contract](DOCUMENT-MODEL.md) independent of the underlying architecture.
 
-- combines text, visual information and document layout;
-- learns semantic fields from OCR tokens and coordinates;
-- supports controlled extraction with evidence;
-- fits a free-GPU Kaggle experimentation workflow;
-- keeps final JSON assembly and validation deterministic.
+## Prepare training examples
 
-## Model responsibilities
+1. Determine permitted uses for each source and each model output. Keep the public and restricted tracks separate from the outset. Follow [data governance](DATASET-GOVERNANCE.md).
+2. Split original documents by related files, issuers and layouts before any augmentation or teacher annotation. Keep the test reference independent.
+3. For each training example retain pages, family, language, jurisdiction, source rights, visible spans or boxes, normalized fields, row membership and tax scope. Include OCR tokens and positions for models that consume them.
+4. When paired XML is available, check document identity and mark which fields are actually visible. Use only visible targets for image extraction. Keep source values separate from derived totals.
+5. Collect teacher suggestions only on eligible training data. Check conflicting predictions, sample agreements and record provenance per label. Exclude uncertain fields from supervision. Never use teacher agreement alone as a test label.
 
-The model learns:
+## Train and measure
 
-- document-family classification;
-- field and entity labels;
-- issuer and receiver;
-- identifiers and dates;
-- line-item regions;
-- tax and amount concepts;
-- country-profile fields.
+Compare the same base unchanged, fine-tuned on verified labels, and fine-tuned with additional reviewed multi-teacher examples. Start with [LoRA](https://arxiv.org/abs/2106.09685) if the selected architecture supports it. Track matched data sizes and compute budgets, and remove teachers individually to isolate their contribution. If a distillation objective is used, specify its targets and loss separately from supervised fine-tuning.
 
-The model does not:
+Evaluate the resulting student locally with no teacher calls. Report field accuracy, complete rows, tax grouping, unsupported values, accepted-document errors, coverage, memory and latency against the strongest single configuration and a multi-model reference. The Engine validates types, evidence and arithmetic. An extracted fiscal identifier does not establish legal validity.
 
-- invent missing values;
-- calculate final totals;
-- decide legal tax validity;
-- generate the final JSON without validation.
+## Kaggle and reproducibility
 
-## Training families
+Use [Kaggle](../kaggle/README.md) only for the open experiment. Log exact weights, licenses, data revisions, split procedure, environment, GPU, precision, batch size, input limits, seed, recovery point and metrics. Start with a short feasibility run. Record resource limits and incomplete trials. Results from private environments remain separate.
 
-The dataset is organized by family:
+## Release
 
-- invoice;
-- purchase-order;
-- receipt;
-- credit-note;
-- debit-note;
-- delivery-note.
+Complete the [model card](MODEL-CARD.md), [dataset card](DATASET-CARD.md) and [benchmark record](BENCHMARK.md). Verify commercial use, attribution, publication rights and memorization risk for each artifact. For an adapter, identify the required base and revision. For merged weights, verify redistribution rights for the entire package. Reproduce the open experiment from permitted inputs alone.
 
-Samples also contain profile, language, country and layout metadata.
-
-## Training sample contract
-
-Each sample contains:
-
-- document image or page images;
-- OCR tokens;
-- token coordinates;
-- family label;
-- country/profile label;
-- semantic field labels;
-- line grouping;
-- tax grouping;
-- expected canonical annotation;
-- license and provenance.
-
-## Kaggle plan
-
-Kaggle notebooks will provide:
-
-- dataset version;
-- preprocessing;
-- training configuration;
-- checkpoint artifact;
-- validation metrics;
-- error analysis;
-- reproducible inference example.
-
-Free GPU availability and quotas are platform-dependent; the training plan must support smaller experiments and resumeable checkpoints.
-
-## Evaluation
-
-Metrics are reported by family, field and document slice:
-
-- exact and normalized match;
-- precision, recall and F1;
-- line-item accuracy;
-- tax accuracy;
-- total reconciliation rate;
-- JSON validity rate;
-- review-routing precision;
-- latency and memory.
-
-A single average score is not enough.
-
-## Baselines
-
-We may compare against OCR plus rules, a simple token classifier, LayoutLMv3 baseline and optional Donut research experiments. These are evaluation tracks, not architecture changes.
-
-## Release gates
-
-A checkpoint is not releasable only because F1 improved. It must also preserve schema validity, expose uncertainty, pass reconciliation tests, work on unseen layouts and comply with data and model licenses.
+The product name remains **WarThoth**. An optional size suffix such as `0.9B` describes about 900 million total model parameters. Set it only after verifying the trained architecture. Track release version, trainable parameters and quantization separately.

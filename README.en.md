@@ -1,8 +1,6 @@
 <div align="center">
 
-<p align="center">
-  <img alt="WarThoth" src="art/warthoth-logo.png" width="230">
-</p>
+<h1 align="center"><img src="art/warthoth-logo.png" alt="" width="112" align="middle">&nbsp;WarThoth</h1>
 
 ### The open-source document intelligence engine for business automation.
 
@@ -25,7 +23,7 @@ It is a complete product made of:
 - **WarThoth Engine:** ingestion, OCR, classification, extraction, normalization and validation.
 - **WarThoth API:** REST integration for ERP, RPA and applications.
 - **WarThoth App:** visual human-review workspace.
-- **WarThoth Model:** specialized models trained and evaluated in Kaggle.
+- **WarThoth Model:** a specialized local model for business documents.
 - **WarThoth Schemas:** versioned JSON contracts for document families and profiles.
 
 ## Supported document families
@@ -96,19 +94,25 @@ flowchart LR
     E --> F["API, folder, CLI or App"]
 ~~~
 
-## Machine-learning strategy
+## Training our own document model
 
-The first production-oriented baseline is OCR plus **LayoutLMv3**, fine-tuned for document-family classification, semantic extraction, line grouping, tax grouping and country-profile fields.
+WarThoth aims to run a compact document model locally without a per-page API fee. Our first study covers Spanish-language invoices. Purchase orders need a separate evaluation. A correct grand total can hide taxes assigned to the wrong items, so we measure both automatic acceptance coverage and errors among accepted invoices.
 
-The model predicts structured concepts. The Engine assembles the final JSON and applies deterministic validation.
+We plan to compare [ten candidates](research/MODELS.md). Multiple teachers can suggest training labels for review. We will fine-tune a compatible base and evaluate the resulting WarThoth model independently on held-out issuers and layouts, with the teachers disconnected. The Engine assembles the JSON profiles, preserves evidence and reconciles totals. The base and parameter count remain open.
 
-Training is planned in Kaggle with licensed data, synthetic coverage and strict template-leakage prevention.
+**[Research protocol](research/README.md) · [Paper draft and abstract](research/MANUSCRIPT.md#abstract) · [Training plan](docs/ML-TRAINING.md) · [Publication track](https://github.com/jmmana/WarThoth/issues/16)**
+
+## Benchmark
+
+Every trial will record inputs, model revision, hardware, expected and observed outcomes, failures and reproduction steps. **No WarThoth measurements have been published yet.**
+
+[Results register](research/RESULTS.md) · [Evaluation policy](docs/BENCHMARK.md) · [Run record](docs/BENCHMARK-RUN.md)
 
 ## Project status
 
 **Planning and architecture phase.** No application implementation is included yet.
 
-See the [15 epics and tasks](https://github.com/jmmana/WarThoth/issues).
+See the [epics and tasks](https://github.com/jmmana/WarThoth/issues).
 
 ## Documentation
 

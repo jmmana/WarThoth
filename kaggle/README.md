@@ -14,4 +14,6 @@ Planned notebooks:
 
 Every experiment must record dataset version, checkpoint, configuration, metrics, license and limitations.
 
-Kaggle is the training and benchmark environment. The production contract remains in the WarThoth Engine and schema documentation.
+Kaggle hosts the open experiment only. Use independently synthetic or explicitly cleared inputs and checkpoints. Keep restricted material in its authorized environment, including notebook outputs, annotations, caches and trained adapters.
+
+Complete a [run record](../docs/BENCHMARK-RUN.md) for every test and attempt, including failed or interrupted sessions. Track actual hardware and quota constraints. Link publishable evidence in the [results register](../research/RESULTS.md).

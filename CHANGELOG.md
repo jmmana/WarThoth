@@ -4,6 +4,12 @@ All notable changes to WarThoth will be documented here.
 
 ## Unreleased
 
+### Research and reproducibility
+
+- Added the study protocol, comparison of ten candidates, plan for an independent WarThoth model and draft manuscript.
+- Separated open and restricted experiments and documented evidence requirements for every benchmark attempt.
+- Restored the WarThoth name beside the approved mark in both README headers.
+
 ### Planning foundation
 
 - Defined WarThoth as a multi-document intelligence product.

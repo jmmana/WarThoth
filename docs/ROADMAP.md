@@ -24,9 +24,9 @@ Define licensed data, synthetic data, annotation, split policy, privacy, provena
 
 Define PDF pages, image quality, OCR tokens, coordinates, language and pluggable OCR contracts.
 
-## EPIC 7 — LayoutLMv3 training
+## EPIC 7 — Training the WarThoth model
 
-Prepare Kaggle notebooks, annotation conversion, baseline training, evaluation and model cards.
+Compare trainable bases and multiple teachers, verify training labels and evaluate the standalone student. Use Kaggle for the reproducible open track. [Training plan](ML-TRAINING.md) · [#4](https://github.com/jmmana/WarThoth/issues/4)
 
 ## EPIC 8 — WarThoth Engine
 
@@ -59,6 +59,12 @@ Define CLI, Docker, Python package, examples and installation paths.
 ## EPIC 15 — Public beta
 
 Publish model card, dataset card, benchmark report, demo, documentation and release checklist.
+
+## EPIC 16 — Research and publication
+
+[Research epic](https://github.com/jmmana/WarThoth/issues/16) · [Study protocol](../research/README.md) · [Run register](../research/RESULTS.md) · [Manuscript](../research/MANUSCRIPT.md)
+
+Research starts with dataset rights and study design. Compare compact systems on the same documents, train an independent student, document all trials and publish authorized findings with reproducible evidence. Track preprint, submission and peer review separately.
 
 ## Planning rule
 

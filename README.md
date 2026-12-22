@@ -1,8 +1,6 @@
 <div align="center">
 
-<p align="center">
-  <img alt="WarThoth" src="art/warthoth-logo.png" width="230">
-</p>
+<h1 align="center"><img src="art/warthoth-logo.png" alt="" width="112" align="middle">&nbsp;WarThoth</h1>
 
 ### El motor open source de inteligencia documental para automatización empresarial.
 
@@ -11,7 +9,7 @@ Convierte facturas, órdenes de compra, recibos y documentos operativos en JSON 
 <p>
   <a href="https://github.com/jmmana/WarThoth/issues"><img alt="Roadmap" src="https://img.shields.io/badge/roadmap-en%20planificaci%C3%B3n-7C3AED"></a>
   <a href="https://github.com/jmmana/WarThoth/blob/main/LICENSE"><img alt="Licencia" src="https://img.shields.io/badge/licencia-Apache--2.0-3B82F6"></a>
-  <a href="https://github.com/jmmana/WarThoth/blob/main/docs/ML-TRAINING.md"><img alt="Modelo" src="https://img.shields.io/badge/modelo-LayoutLMv3-F59E0B"></a>
+  <a href="https://github.com/jmmana/WarThoth/blob/main/docs/ML-TRAINING.md"><img alt="Modelo" src="https://img.shields.io/badge/modelo-en%20estudio-F59E0B"></a>
   <a href="https://github.com/jmmana/WarThoth"><img alt="Creado por WarlockCode" src="https://img.shields.io/badge/creado%20por-WarlockCode-111827"></a>
 </p>
 
@@ -24,6 +22,8 @@ Convierte facturas, órdenes de compra, recibos y documentos operativos en JSON 
   <a href="#documentos-soportados">Documentos</a> ·
   <a href="#estructura-json">JSON</a> ·
   <a href="#arquitectura">Arquitectura</a> ·
+  <a href="research/README.md">Investigación</a> ·
+  <a href="research/RESULTS.md">Benchmark</a> ·
   <a href="#roadmap">Roadmap</a>
 </p>
 
@@ -40,7 +40,7 @@ WarThoth no será únicamente un OCR ni únicamente un modelo de machine learnin
 - **WarThoth Engine:** ingestión, OCR, clasificación, extracción, normalización y validación.
 - **WarThoth API:** interfaz REST para aplicaciones, ERP, RPA y automatizaciones.
 - **WarThoth App:** espacio visual para revisar y corregir resultados.
-- **WarThoth Model:** modelos especializados entrenados y evaluados en Kaggle.
+- **WarThoth Model:** modelo propio para extracción documental local.
 - **WarThoth Schemas:** contratos JSON versionados para múltiples documentos y perfiles.
 
 ~~~text
@@ -279,21 +279,32 @@ Será el núcleo compartido por todas las interfaces:
 - **API:** enviar documentos desde un ERP, RPA o aplicación.
 - **App:** revisar visualmente el documento y aprobar o corregir el resultado.
 
-## Modelo de machine learning
+## Modelo propio e investigación
 
-La primera línea base será OCR más **LayoutLMv3**, ajustado para:
+Queremos entrenar un modelo compacto de WarThoth que lea documentos empresariales localmente, sin pagar por página. El primer estudio se centra en facturas en español. Las órdenes de compra se evaluarán con sus propias referencias.
 
-- clasificar familias documentales;
-- extraer campos semánticos;
-- agrupar líneas;
-- identificar impuestos por línea y cabecera;
-- reconocer campos de perfiles DIAN y SAT.
+**¿Qué pasa si dos productos tienen los impuestos intercambiados y el total cuadra?** Mediremos cuántas facturas se podrían procesar sin revisión y cuántas de las aceptadas tendrían errores como ese. La prueba incluirá formatos que el modelo no haya visto durante el entrenamiento.
 
-El modelo no generará libremente el JSON final. El Engine ensamblará el JSON y aplicará validaciones determinísticas.
+~~~mermaid
+flowchart TD
+    A["Ejemplos de entrenamiento autorizados"] --> B["Varios modelos proponen campos"]
+    A --> C["Referencias verificadas"]
+    B --> D["Revisión de líneas e impuestos"]
+    C --> D
+    D --> E["Ajuste del modelo WarThoth"]
+    E --> F["Evaluación sin docentes"]
+    G["Facturas reservadas para prueba"] --> F
+~~~
 
-El entrenamiento y la evaluación se documentarán en Kaggle con datasets licenciados, datos sintéticos y separación estricta entre plantillas de entrenamiento y prueba.
+Compararemos [diez candidatos](research/MODELS.md) para elegir la base y los modelos que ayudarán a crear etiquetas. El Engine conservará la evidencia, ensamblará los perfiles JSON y comprobará los importes. La versión pública del experimento usará material apto para compartirse. El tamaño final del modelo está por determinar.
 
-Consulta [docs/ML-TRAINING.md](docs/ML-TRAINING.md).
+**[Protocolo](research/README.md) · [Borrador del artículo](research/MANUSCRIPT.md) · [Entrenamiento](docs/ML-TRAINING.md) · [Épica de investigación](https://github.com/jmmana/WarThoth/issues/16)**
+
+## Benchmark
+
+Cada prueba tendrá una ficha con datos, versión del modelo, equipo, resultado esperado, resultado observado, fallos y pasos para repetirla. **Todavía no hay mediciones propias publicadas.**
+
+[Registro de resultados](research/RESULTS.md) · [Métricas y reglas](docs/BENCHMARK.md) · [Ficha de ejecución](docs/BENCHMARK-RUN.md)
 
 ## Roadmap
 
@@ -302,12 +313,13 @@ Consulta [docs/ML-TRAINING.md](docs/ML-TRAINING.md).
 | Fundación | Producto, arquitectura y modelo canónico |
 | Perfiles | Factura, compra, recibo, notas, remisión y cotización |
 | Datos | Licencias, anotación, privacidad y dataset card |
-| Modelo | Línea base LayoutLMv3 y evaluación pública en Kaggle |
+| Modelo | Ajuste de un modelo propio y comparación con los docentes |
 | Engine | Ingestión, clasificación, extracción, normalización y validación |
 | Interfaces | Carpeta, CLI, API y App de revisión |
+| Investigación | Evaluación independiente, artículo y publicación de materiales autorizados |
 | Beta | Model card, benchmark, demo y paquete reproducible |
 
-Consulta las [15 épicas y tareas](https://github.com/jmmana/WarThoth/issues).
+Consulta las [épicas y tareas](https://github.com/jmmana/WarThoth/issues).
 
 ## Estado del proyecto
 
@@ -323,7 +335,8 @@ api/              Frontera de la API REST
 app/              Aplicación de revisión humana
 schemas/          Contratos JSON versionados
 model/            Model cards, checkpoints y evaluación
-kaggle/           Entrenamiento y benchmarks
+kaggle/           Experimentos con datos aptos para Kaggle
+research/         Protocolo, modelos candidatos y manuscrito
 art/              Logo y activos visuales
 docs/             Arquitectura, perfiles, datos y roadmap
 .github/          Plantillas de issues y pull requests

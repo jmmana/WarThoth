@@ -41,3 +41,7 @@ The model must document what it cannot reliably extract and what requires human 
 ## Safety and privacy
 
 The model must not be used as legal or tax certification without independent validation.
+
+## Provenance and evaluation record
+
+Identify the base revision, student, teachers, permissions, adapter dependencies, total and trainable parameter counts, inference precision, inference path without teachers and release review. Link the [run IDs](../research/RESULTS.md) for every published measurement, including comparisons with the base, failures and regressions. State which results have been independently reproduced.

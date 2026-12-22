@@ -4,7 +4,7 @@ WarThoth is currently in the architecture and planning phase.
 
 ## Before implementation
 
-Contributions should align with the canonical model, multi-profile JSON strategy, Engine/API/App boundaries, dataset governance and LayoutLMv3 training plan.
+Contributions should align with the canonical model, multi-profile JSON strategy, Engine/API/App boundaries, dataset governance and [WarThoth training plan](docs/ML-TRAINING.md).
 
 ## Preferred contributions
 
@@ -24,3 +24,8 @@ Do not add application code to the planning milestone. Implementation issues wil
 ## Issue format
 
 Every implementation issue should state user story, scope, non-scope, acceptance criteria, evidence, dependencies and privacy/licensing impact.
+
+
+## Document every test
+
+Record the expected behavior, observed result, environment, failures and reproduction steps for each check. Describe anything left untested. For benchmarks and model experiments use the [run template](docs/BENCHMARK-RUN.md) for each attempt and follow the [evidence policy](docs/BENCHMARK.md). Link publishable results to [the register](research/RESULTS.md). Keep sensitive documents and individual private results in their authorized environment.

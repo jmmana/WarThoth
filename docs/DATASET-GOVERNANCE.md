@@ -6,7 +6,8 @@ Build a legally usable and scientifically credible multi-family dataset without 
 
 ## Accepted sources
 
-- public datasets with compatible licenses;
+- public datasets with terms compatible with the specific use;
+- restricted sources used only for the operations and environments covered by their authorization;
 - synthetic documents from documented templates;
 - user-contributed documents with explicit consent;
 - de-identified documents with provenance and permission.
@@ -16,7 +17,17 @@ Build a legally usable and scientifically credible multi-family dataset without 
 - private documents uploaded without consent;
 - scraped documents with unclear rights;
 - data that cannot be de-identified;
-- datasets whose licenses do not allow training or redistribution.
+- any use, upload or distribution beyond the permission granted for that operation.
+
+## Permissions by operation
+
+Record training, evaluation, third-party processing, publication of aggregates, redistribution of examples, use of teacher predictions and release of weights or adapters separately. Unknown permissions stay out of the affected operation. Keep original permissions and private inventories in the authorized environment.
+
+The public track uses independent synthetic examples or cleared sources. Restricted material stays out of Kaggle, hosted APIs, public notebooks, GitHub and public test logs. This includes XML, labels, snippets, screenshots, file names, identifying metadata and cached outputs. A private notebook still sends data to a third party. Keep restricted checkpoints and all descendants separate from open releases. Review memorization and release rights independently.
+
+## Evidence and publication
+
+[Record every attempt](BENCHMARK-RUN.md) in the appropriate environment. Publish only authorized information with disclosure review for small groups. Distinguish issuer from recipient, and unique documents from repeated renders. Audit agreement between document images and XML when available. See the [research protocol](../research/README.md).
 
 ## Annotation units
 

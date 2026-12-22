@@ -8,7 +8,7 @@ WarThoth is currently in planning and architecture.
 2. JSON profiles;
 3. dataset governance;
 4. OCR contract;
-5. LayoutLMv3 training;
+5. candidate evaluation and WarThoth training, with documented controls;
 6. Engine;
 7. folder and CLI;
 8. API;
@@ -27,3 +27,5 @@ WarThoth is currently in planning and architecture.
 ## Definition of done
 
 A feature is not done until its contract, tests or evaluation evidence, documentation, privacy impact and release notes are addressed.
+
+Document all test outcomes and skipped checks. Link each benchmark attempt to its versioned [run record](BENCHMARK-RUN.md), including interrupted runs. Follow [the benchmark standard](BENCHMARK.md) for reproducibility and disclosure.

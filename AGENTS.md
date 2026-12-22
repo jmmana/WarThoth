@@ -38,3 +38,7 @@ Never commit private invoices, personal data or undocumented third-party dataset
 ## Documentation rules
 
 Every new capability must update its product contract, architecture impact, privacy impact and acceptance criteria. Claims about DIAN or SAT must be described as mappings or extraction profiles, never as tax certification.
+
+## Benchmark evidence
+
+Document every test, trial, failure, exclusion, regression and rerun. For ordinary changes record the checks, expected and observed results, failures and untested areas in the issue or pull request. For experimental runs follow [the benchmark protocol](docs/BENCHMARK.md) and create a [run record](docs/BENCHMARK-RUN.md) per attempt. Link public claims to the [results register](research/RESULTS.md). Keep full restricted evidence in the authorized environment. Include only cleared artifacts in public records. Label proposals, synthetic examples and external scores accurately.
