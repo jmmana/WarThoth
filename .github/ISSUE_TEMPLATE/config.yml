@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: WarThoth documentation
+    url: https://github.com/jmmana/WarThoth/blob/main/README.md
+    about: Read the product scope, architecture and JSON profile strategy first.
+  - name: WarThoth roadmap
+    url: https://github.com/jmmana/WarThoth/issues
+    about: Review existing epics before opening a duplicate request.
