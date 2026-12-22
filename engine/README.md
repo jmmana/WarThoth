@@ -4,6 +4,41 @@
 
 El Engine concentra la extracción y las reglas. El objetivo es que la misma entrada, modelo, versión de reglas y configuración produzcan resultados equivalentes por escritorio, carpeta, Web y API. Evaluaremos Python y PyTorch como base. Cada adaptador declarará su motor de ejecución y sus dependencias.
 
+## Qué funciona hoy
+
+Primera versión local del Engine: un archivo, una carpeta o una API en este equipo. **Todavía no existe un modelo entrenado por WarThoth.** Para PDF e imágenes los resultados son solo tan buenos como el modelo que se indique, y no se ha medido su exactitud. Los XML DIAN (factura, nota crédito, nota débito o `AttachedDocument`) se leen directamente, sin modelo.
+
+Instalación, desde `engine/` (con `transformers` en lugar de `api`, o ambos, para usar un modelo):
+
+```sh
+uv venv && uv pip install -e '.[api]'
+```
+
+```sh
+# Un archivo
+.venv/bin/python -m warthoth_engine factura.xml --output resultado.json
+# Una carpeta (--watch para seguir vigilando)
+.venv/bin/python -m warthoth_engine folder ENTRADA SALIDA --model xiaomi-ocr-0
+# API local, solo en 127.0.0.1
+.venv/bin/python -m warthoth_engine serve --model xiaomi-ocr-0
+curl -H "Authorization: Bearer $(cat ~/.warthoth/api-token)" -F file=@factura.xml http://127.0.0.1:8765/v1/extractions
+```
+
+Opciones de lector: `--model NOMBRE` (con `--adapter DIR` y `--can-download`) o `--replay respuesta.json` para probar sin modelo. Sin lector solo se leen XML. Las decisiones son `accepted`, `needs_review` y `failed`; `metadata.source` indica `xml` o `pages`.
+
+- **Carpeta:** escribe `SALIDA/<ruta relativa>.json`, no toca los originales, omite lo ya procesado con el mismo contenido y configuración, y repite los fallos del modelo. Sale con 1 si hubo fallos, 3 si hay revisiones y 0 en otro caso.
+- **API:** `GET /v1/health` y `POST /v1/extractions` (un campo `file`), ambos con token. El token se crea al primer arranque con permisos 600. 200 para `accepted` y `needs_review`; 4xx para archivos no válidos; 503 sin modelo o con la cola llena (una ejecución y cuatro en espera).
+
+Pendiente:
+
+- Modelo entrenado, evaluación de exactitud y calibración de confianza.
+- Sin evidencia por campo, coordenadas, perfiles, `/v1/jobs`, idempotencia ni los demás recursos de la [API propuesta](../api/README.md).
+- Sin límite de tiempo por documento ni aislamiento del decodificador en otro proceso.
+- XML: no se verifica la firma ni el CUFE, y un valor con formato inválido queda vacío sin motivo propio (solo lo detectan las comprobaciones). Las advertencias del lector van en `metadata.reading_warnings` y no cambian la decisión. No se abren ZIP.
+- Carpeta: sin reservas entre procesos; use un solo proceso por carpeta de salida.
+
+El resto de este documento es la especificación propuesta.
+
 ## Contrato de una operación
 
 | Entrada | Tratamiento |

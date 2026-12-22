@@ -5,6 +5,7 @@ from xml.etree.ElementTree import Element
 
 from .format_date import format_date
 from .invoice_reading import InvoiceReading
+from .list_invalid_values import list_invalid_values
 from .read_element_text import read_element_text
 from .read_line import read_line
 from .read_party import read_party
@@ -32,7 +33,7 @@ def _read_due_date(root: Element, warnings: list[str]) -> str | None:
 
 def build_reading(root: Element, document_kind: str) -> InvoiceReading:
     """Build the reading of an invoice, credit note or debit note root."""
-    warnings: list[str] = []
+    warnings: list[str] = [f"invalid_value:{name}" for name in list_invalid_values(root)]
     field_states: dict[str, str] = {}
     issue_date = format_date(read_element_text(root, "cbc:IssueDate"))
     currency = read_element_text(root, "cbc:DocumentCurrencyCode")

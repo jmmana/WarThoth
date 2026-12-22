@@ -2,63 +2,70 @@
 
 import hashlib
 import time
-from dataclasses import asdict
 from decimal import Decimal
 from pathlib import Path
 
-from warthoth_lab.contract.list_contract_errors import SCHEMA_PATH
 from warthoth_lab.evaluation.build_case_result import build_case_result
 from warthoth_lab.inference.build_contract_document import build_contract_document
 from warthoth_lab.inference.build_extraction_prompt import build_extraction_prompt
 from warthoth_lab.inference.parse_model_json import parse_model_json
 
-from . import __version__
 from .build_review_reasons import build_review_reasons
-from .build_settings_fingerprint import build_settings_fingerprint
+from .build_run_identity import build_run_identity
 from .engine_error import EngineError
 from .input_limits import InputLimits
+from .is_xml_content import is_xml_content
 from .list_lost_values import list_lost_values
 from .page_reader import PageReader
 from .read_input_file import read_input_file
+from .read_xml_document import read_xml_document
 from .render_input_pages import render_input_pages
 
-SCHEMA_VERSION = "0.1"
 
-
-def extract_invoice(path: Path, reader: PageReader, tolerance: Decimal = Decimal(1),
+def extract_invoice(path: Path, reader: PageReader | None, tolerance: Decimal = Decimal(1),
                     limits: InputLimits = InputLimits()) -> dict:
     """Extract one invoice and decide whether it is accepted, needs review or failed."""
     started = time.perf_counter()
-    prompt = build_extraction_prompt(reader.extract_lead)
-    identity = {"model_id": reader.model_id, "model_revision": reader.revision, "adapter": reader.adapter,
-                "schema_version": SCHEMA_VERSION, "engine_version": __version__}
-    fingerprint = build_settings_fingerprint({
-        **identity, "tolerance": tolerance, "limits": asdict(limits), "prompt": prompt, "reader": reader.settings,
-        "schema_sha256": hashlib.sha256(SCHEMA_PATH.read_bytes()).hexdigest()})
+    identity, fingerprint = build_run_identity(reader, tolerance, limits, is_xml=False)
     result = {"decision": "failed", "reasons": [], "failure": None, "raw_output": None, "is_cut": None,
               "document": None, "checks": None,
-              "metadata": {"input_sha256": None, "page_count": None, **identity,
-                           "settings_fingerprint": fingerprint, "seconds": None}}
+              "metadata": {"input_sha256": None, "page_count": None, **identity, "is_model_used": False,
+                           "reading_warnings": [], "settings_fingerprint": fingerprint, "seconds": None}}
     stage = "input"
     try:
         data = read_input_file(path, limits.max_bytes)
         result["metadata"]["input_sha256"] = hashlib.sha256(data).hexdigest()
-        images = render_input_pages(data, limits)
-        result["metadata"]["page_count"] = len(images)
+        lost_values, is_cut = [], False
+        if is_xml_content(data):
+            identity, fingerprint = build_run_identity(reader, tolerance, limits, is_xml=True)
+            result["metadata"] |= identity | {"settings_fingerprint": fingerprint}
+            stage = "parse"
+            reading = read_xml_document(data, limits)
+            document = reading.extraction
+            result["metadata"]["reading_warnings"] = reading.warnings
+            lost_values = [warning.partition(":")[2] for warning in reading.warnings
+                           if warning.startswith("invalid_value:")]
+        else:
+            images = render_input_pages(data, limits)
+            result["metadata"]["page_count"] = len(images)
+            if reader is None:
+                raise EngineError("model", "no_reader", "No model is configured; only XML can be read.")
 
-        stage = "read"
-        raw_text, is_cut = reader.read_pages(images, prompt)
-        result["raw_output"], result["is_cut"] = raw_text, is_cut
+            stage = "read"
+            prompt = build_extraction_prompt(reader.extract_lead)
+            raw_text, is_cut = reader.read_pages(images, prompt)
+            result["raw_output"], result["is_cut"] = raw_text, is_cut
+            result["metadata"]["is_model_used"] = reader.model_id != "replay"
 
-        stage = "parse"
-        answer = parse_model_json(raw_text)
-        if answer is None:
-            code = "answer_cut" if is_cut else "invalid_json"
-            raise EngineError(stage, code, "The answer holds no complete JSON object.")
+            stage = "parse"
+            answer = parse_model_json(raw_text)
+            if answer is None:
+                code = "answer_cut" if is_cut else "invalid_json"
+                raise EngineError(stage, code, "The answer holds no complete JSON object.")
 
-        stage = "normalize"
-        document = build_contract_document(answer, has_contract_format=reader.adapter is not None)
-        lost_values = list_lost_values(answer, document)
+            stage = "normalize"
+            document = build_contract_document(answer, has_contract_format=reader.adapter is not None)
+            lost_values = list_lost_values(answer, document)
 
         stage = "verify"
         # The lab decides a case against a reference; an empty one leaves only the reference-free rules.

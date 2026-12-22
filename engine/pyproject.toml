@@ -1,14 +1,15 @@
 [project]
 name = "warthoth-engine"
 version = "0.1.0"
-description = "One invoice file in, one verified JSON result out"
+description = "Invoices in (file, folder or local API), verified JSON results out"
 requires-python = ">=3.11"
 license = "Apache-2.0"
 dependencies = ["warthoth-lab", "pillow>=10", "pypdfium2>=4.30"]
 
 [project.optional-dependencies]
 transformers = ["torch>=2.4", "torchvision>=0.19", "transformers>=5", "peft>=0.13"]
-dev = ["pytest>=8"]
+api = ["fastapi>=0.115", "uvicorn>=0.30", "python-multipart>=0.0.18"]
+dev = ["pytest>=8", "fastapi>=0.115", "uvicorn>=0.30", "python-multipart>=0.0.18", "httpx>=0.27"]
 
 [project.scripts]
 warthoth-engine = "warthoth_engine.run_engine_command:run_engine_command"
