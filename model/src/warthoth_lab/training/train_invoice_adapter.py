@@ -10,6 +10,7 @@ from ..inference.build_extraction_prompt import build_extraction_prompt
 from ..inference.list_model_settings import list_model_settings
 from .build_training_answer import build_training_answer
 from .build_training_inputs import build_training_inputs
+from .compute_answer_loss import compute_answer_loss
 from .compute_learning_rate import compute_learning_rate
 
 
@@ -32,7 +33,9 @@ def train_invoice_adapter(model_name: str, manifest_path: Path, output: Path, op
     settings = list_model_settings()[model_name]
     source = {"pretrained_model_name_or_path": settings["repository"], "revision": settings["revision"]}
     processor = AutoProcessor.from_pretrained(**source)
-    model = AutoModelForImageTextToText.from_pretrained(**source, dtype=torch.float32)
+    # The frozen base fits in half precision; the adapter itself is kept in full precision by peft.
+    model = AutoModelForImageTextToText.from_pretrained(
+        **source, dtype=torch.float16 if device.startswith("cuda") else torch.float32)
     end_token = model.generation_config.eos_token_id or processor.tokenizer.eos_token_id
     end_token = end_token[-1] if isinstance(end_token, list) else end_token
     model.config.use_cache = False
@@ -45,7 +48,10 @@ def train_invoice_adapter(model_name: str, manifest_path: Path, output: Path, op
     scaler = torch.amp.GradScaler("cuda", enabled=is_cuda)
 
     rows = [json.loads(line) for line in manifest_path.read_text(encoding="utf-8").splitlines()]
-    rows = [row for row in rows if row["split"] == "train"][:options["limit"]]
+    rows = [row for row in rows if row["split"] == "train"]
+    if options["longest_first"]:
+        rows.sort(key=lambda row: (len(row["images"]), len(build_training_answer(row["reference"]))), reverse=True)
+    rows = rows[:options["limit"]]
     prompt = build_extraction_prompt(settings["extract_lead"])
     order = []
     for epoch in range(options["epochs"]):
@@ -70,7 +76,7 @@ def train_invoice_adapter(model_name: str, manifest_path: Path, output: Path, op
 
     model.train()
     started = last_saved = time.monotonic()
-    skipped, step = 0, 0
+    skipped, step, longest = 0, 0, 0
     with open(output / "training-log.jsonl" if rank == 0 else os.devnull, "w", encoding="utf-8") as log:
         for step in range(1, steps + 1):
             elapsed = time.monotonic() - started
@@ -99,9 +105,10 @@ def train_invoice_adapter(model_name: str, manifest_path: Path, output: Path, op
                 if inputs["input_ids"].shape[1] > options["token_limit"]:
                     skipped += 1
                     continue
+                longest = max(longest, inputs["input_ids"].shape[1])
                 inputs = {name: value.to(device) for name, value in inputs.items()}
                 with torch.autocast("cuda", dtype=torch.float16, enabled=is_cuda):
-                    loss = model(**inputs).loss
+                    loss = compute_answer_loss(model, inputs)
                 scaler.scale(loss / options["accumulation"]).backward()
                 total_loss += torch.stack([loss.detach().float(), torch.ones((), device=device)])
             # Gradients are averaged by hand because skipped documents would stall a wrapped model.
@@ -121,6 +128,7 @@ def train_invoice_adapter(model_name: str, manifest_path: Path, output: Path, op
             if rank == 0:
                 entry = {"step": step, "loss": round(float(total_loss[0] / total_loss[1].clamp(min=1)), 4),
                          "learning_rate": learning_rate, "skipped": skipped,
+                         "longest_tokens": longest,
                          "seconds": round(time.monotonic() - started, 1),
                          "peak_gpu_gb": round(torch.cuda.max_memory_allocated() / 1e9, 2) if is_cuda else None}
                 log.write(json.dumps(entry) + "\n")

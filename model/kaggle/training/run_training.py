@@ -6,7 +6,8 @@ import sys
 from pathlib import Path
 
 MODEL = "glm-ocr"
-TRAINING_OPTIONS = ["--limit", "24", "--epochs", "1", "--time-limit", "900"]
+TRAINING_OPTIONS = ["--limit", "32", "--longest-first", "--accumulation", "2", "--epochs", "1",
+                    "--time-limit", "900"]
 VALIDATION_LIMIT = 4
 
 
@@ -16,7 +17,8 @@ def run_training() -> None:
     manifest = next(Path("/kaggle/input").rglob("manifest.jsonl"))
     package = next(Path("/kaggle/input").rglob("warthoth_lab/__init__.py")).parent.parent
     output = Path("/kaggle/working")
-    environment = os.environ | {"PYTHONPATH": str(package), "TOKENIZERS_PARALLELISM": "false"}
+    environment = os.environ | {"PYTHONPATH": str(package), "TOKENIZERS_PARALLELISM": "false",
+                                "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"}
     gpu_count = int(subprocess.run([sys.executable, "-c", "import torch; print(torch.cuda.device_count())"],
                                    capture_output=True, text=True, check=True).stdout.split()[-1])
     subprocess.run([sys.executable, "-m", "torch.distributed.run", "--standalone", f"--nproc_per_node={gpu_count}",
