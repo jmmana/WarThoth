@@ -2,6 +2,7 @@
 
 import json
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -14,7 +15,10 @@ def run_base_comparison() -> None:
     """Install pinned libraries and run one group of models per GPU."""
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "transformers==5.25.0"], check=True)
     manifest = next(Path("/kaggle/input").rglob("manifest.jsonl"))
-    package = next(Path("/kaggle/input").rglob("warthoth_lab/__init__.py")).parent.parent
+    # Kaggle may drop the top folder of an uploaded package, so it is copied under its own name.
+    source = next(Path("/kaggle/input").rglob("inference/run_model_predictions.py")).parent.parent
+    package = Path("/tmp/package")
+    shutil.copytree(source, package / "warthoth_lab")
     output = Path("/kaggle/working")
     report = subprocess.run([sys.executable, "-c", "import torch, transformers, json; print(json.dumps({"
                              "'torch': torch.__version__, 'transformers': transformers.__version__, "

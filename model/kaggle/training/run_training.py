@@ -1,6 +1,7 @@
 """Kaggle entry point: fine-tune one base on fictional invoices and evaluate it on unseen layouts."""
 
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -15,7 +16,10 @@ def run_training() -> None:
     """Train on every GPU, then predict the validation split with one process per GPU."""
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "transformers==5.25.0", "peft==0.22.0"], check=True)
     manifest = next(Path("/kaggle/input").rglob("manifest.jsonl"))
-    package = next(Path("/kaggle/input").rglob("warthoth_lab/__init__.py")).parent.parent
+    # Kaggle may drop the top folder of an uploaded package, so it is copied under its own name.
+    source = next(Path("/kaggle/input").rglob("inference/run_model_predictions.py")).parent.parent
+    package = Path("/tmp/package")
+    shutil.copytree(source, package / "warthoth_lab")
     output = Path("/kaggle/working")
     environment = os.environ | {"PYTHONPATH": str(package), "TOKENIZERS_PARALLELISM": "false",
                                 "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"}
