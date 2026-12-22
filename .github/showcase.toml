@@ -1,0 +1,30 @@
+# https://github.com/jmmana/.github/blob/main/STANDARD.md
+# README.md defaults to Spanish. README.en.md is the English edition.
+languages = ["en", "es"]
+analytics = ""
+
+# Keep empty until WarThoth actually ships packages to PyPI, npm or NuGet.
+[packages]
+
+[[buttons]]
+label = "Invoice example"
+label_es = "Factura de ejemplo"
+icon = "play"
+url = "https://github.com/jmmana/WarThoth/blob/main/README.en.md#invoice-example"
+url_es = "https://github.com/jmmana/WarThoth/blob/main/README.md#factura-de-ejemplo"
+color = "#0f766e"
+
+[[buttons]]
+label = "Hugging Face plan"
+label_es = "Plan de Hugging Face"
+icon = "globe"
+url = "https://github.com/jmmana/WarThoth/blob/main/README.en.md#hugging-face"
+url_es = "https://github.com/jmmana/WarThoth/blob/main/docs/HUGGING-FACE.md"
+color = "#92510e"
+
+[[buttons]]
+label = "Benchmark"
+icon = "book"
+url = "https://github.com/jmmana/WarThoth/blob/main/research/RESULTS.md"
+url_es = "https://github.com/jmmana/WarThoth/blob/main/docs/BENCHMARK.md"
+color = "#334155"

@@ -42,3 +42,7 @@ Every new capability must update its product contract, architecture impact, priv
 ## Benchmark evidence
 
 Document every test, trial, failure, exclusion, regression and rerun. For ordinary changes record the checks, expected and observed results, failures and untested areas in the issue or pull request. For experimental runs follow [the benchmark protocol](docs/BENCHMARK.md) and create a [run record](docs/BENCHMARK-RUN.md) per attempt. Link public claims to the [results register](research/RESULTS.md). Keep full restricted evidence in the authorized environment. Include only cleared artifacts in public records. Label proposals, synthetic examples and external scores accurately.
+
+## Repository presentation
+
+README and analytics follow https://github.com/jmmana/.github/blob/main/STANDARD.md. Preserve the approved WarThoth logo and text title, Spanish landing page and English edition. Keep package lists empty until releases are verifiable. Link to the Hugging Face distribution plan until the authorized model repository and revision are confirmed. Never present a design, hand-written example or third-party score as a WarThoth result.
