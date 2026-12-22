@@ -15,6 +15,17 @@ This document will be completed for every published checkpoint.
 - supported languages:
 - country/profile coverage:
 
+## Hub release identity
+
+Complete this section for the exact artifact under review. Follow the [release procedure](HUGGING-FACE.md).
+
+- Hub owner, model ID, complete immutable revision and access conditions
+- WarThoth source commit and signed release manifest link
+- Full weights or adapter, required base ID and revision, processor and tokenizer dependencies
+- Weight license, attribution, redistribution rights and release decision
+- Verified file sizes, hardware, failed configurations and offline installation evidence
+- Links to the benchmark runs and a synthetic input with its expected output
+
 ## Training data
 
 - dataset version:

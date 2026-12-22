@@ -4,6 +4,8 @@
 
 La entrega se planifica por artefacto. El repositorio documentará código, contratos y pruebas. Los clientes descargarán pesos por separado cuando el modo local los requiera. Los nombres de paquete, organizaciones, versiones y plataformas se confirmarán antes de publicar. Esta especificación no anuncia paquetes disponibles.
 
+[Conexión con Hugging Face, permisos y revisión del modelo](../HUGGING-FACE.md)
+
 ## Canales y pruebas de instalación
 
 | Canal | Artefacto propuesto | Comprobación previa |

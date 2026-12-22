@@ -1,6 +1,6 @@
 # Familia de modelos WarThoth
 
-[English overview](../README.en.md#model-family) · [Entrenamiento](../docs/ML-TRAINING.md) · [Épica #4](https://github.com/jmmana/WarThoth/issues/4) · [Resultados](../research/RESULTS.md)
+[English overview](../README.en.md#model-family) · [Entrenamiento](../docs/ML-TRAINING.md) · [Épica #4](https://github.com/jmmana/WarThoth/issues/4) · [Resultados](../research/RESULTS.md) · [Hugging Face y descarga sin conexión](../docs/HUGGING-FACE.md)
 
 **Estado de planificación.** El primer piloto se centrará en **WarThoth 0.9B**. La familia propone cuatro opciones para distintos equipos y documentos. Todavía no hay pesos publicados ni mediciones propias. La elección de la base sigue abierta.
 

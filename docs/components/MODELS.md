@@ -4,6 +4,8 @@
 
 El administrador será la pantalla para **elegir, descargar, importar, activar y retirar** modelos. En Desktop opera sobre el equipo del usuario. En Web, el operador autorizado administra el catálogo del servidor. El navegador de un revisor no necesita los pesos.
 
+[Conexión con Hugging Face, permisos y revisión del modelo](../HUGGING-FACE.md)
+
 ## Catálogo y recomendación
 
 | Variante prevista | Cuándo ofrecerla si está publicada | Condición que comprobar |

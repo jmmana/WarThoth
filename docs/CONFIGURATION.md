@@ -60,6 +60,21 @@ Choose a local or organization destination explicitly. Security policy constrain
 - Enterprise mode records endpoint, workspace, permitted profiles, retention, quotas and allowed notification destinations. Store credentials separately from exportable settings.
 - [Review](../app/README.md) and automatic delivery are separate policies. Record the decision, exact revision and authorization for each export.
 
+## Hugging Face and offline distribution
+
+**Planned settings.** This is the configuration contract for the [Hub distribution plan](HUGGING-FACE.md). No WarThoth model repository or revision has been configured. The README presentation workflow only generates visual assets.
+
+| Setting | Meaning and safe behavior |
+| --- | --- |
+| Model source | Explicit choice of Hugging Face Hub, an approved internal mirror or a verified offline bundle. Never infer a destination from a filename. |
+| Repository and revision | Exact owner/model identifier and complete Hub commit hash from the signed release manifest. Leave installation unavailable until both are verified for a Hub release. |
+| Artifact inventory | Allowlisted paths, formats, sizes and checksums. An adapter also pins the exact compatible base. |
+| Cache and active version | Separate location per model revision. Verify before activation and keep a known good version for rollback. Running jobs retain their original revision. |
+| Network policy | No model request during local extraction. Isolated deployments import the complete bundle and disable network checks. Web uses the organization's model installation. |
+| Credentials | Public ungated downloads should work anonymously. Gated downloads use user or server read access when authorized. Publishing credentials stay in a separate release environment. |
+
+Before enabling a model, perform [A1, A2 and A9](ACCEPTANCE.md). Check missing dependencies, an unavailable revision, corrupted files and rollback. Confirm that the local extraction completes with outbound traffic blocked.
+
 ## Configuration rule
 
 One configuration must produce the same Engine behavior regardless of whether the document arrived through a folder, CLI, API or App.

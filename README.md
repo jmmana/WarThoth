@@ -2,67 +2,91 @@
 
 <h1 align="center"><img src="art/warthoth-logo.png" alt="" width="112" align="middle">&nbsp;WarThoth</h1>
 
-### El motor open source de inteligencia documental para automatización empresarial.
+### De facturas, órdenes de compra y recibos a JSON verificable.
 
-Convierte facturas, órdenes de compra, recibos y documentos operativos en JSON validado, trazable y listo para integrar.
+Una sola estructura para integrar documentos de distintos proveedores en tu ERP. WarThoth busca conservar la evidencia de cada importe y comprobar los impuestos línea por línea.
 
-<p>
-  <a href="https://github.com/jmmana/WarThoth/issues"><img alt="Roadmap" src="https://img.shields.io/badge/roadmap-en%20planificaci%C3%B3n-7C3AED"></a>
-  <a href="https://github.com/jmmana/WarThoth/blob/main/LICENSE"><img alt="Licencia" src="https://img.shields.io/badge/licencia-Apache--2.0-3B82F6"></a>
-  <a href="https://github.com/jmmana/WarThoth/blob/main/docs/ML-TRAINING.md"><img alt="Modelo" src="https://img.shields.io/badge/modelo-en%20estudio-F59E0B"></a>
-  <a href="https://github.com/jmmana/WarThoth"><img alt="Creado por WarlockCode" src="https://img.shields.io/badge/creado%20por-WarlockCode-111827"></a>
-</p>
+<!-- jmmana/.github · Showcase · badges/snippet.md -->
+<a href="https://github.com/jmmana/WarThoth/blob/main/README.md#factura-de-ejemplo"><img alt="Factura de ejemplo" src="https://raw.githubusercontent.com/jmmana/WarThoth/badges/button-invoice-example-es.svg" height="36"></a>
+<a href="https://github.com/jmmana/WarThoth/blob/main/docs/HUGGING-FACE.md"><img alt="Plan de Hugging Face" src="https://raw.githubusercontent.com/jmmana/WarThoth/badges/button-hugging-face-plan-es.svg" height="36"></a>
+<a href="https://github.com/jmmana/WarThoth/blob/main/docs/BENCHMARK.md"><img alt="Benchmark" src="https://raw.githubusercontent.com/jmmana/WarThoth/badges/button-benchmark-es.svg" height="36"></a>
 
-<p>
-  <strong>Español</strong> · <a href="README.en.md">English</a>
-</p>
+[![Estado](https://img.shields.io/badge/estado-en%20dise%C3%B1o-7C3AED)](docs/ROADMAP.md)
+[![Licencia](https://img.shields.io/badge/licencia-Apache--2.0-2563EB)](LICENSE)
+[![GitHub stars](https://img.shields.io/github/stars/jmmana/WarThoth?logo=github)](https://github.com/jmmana/WarThoth/stargazers)
+[![GitHub issues](https://img.shields.io/github/issues/jmmana/WarThoth)](https://github.com/jmmana/WarThoth/issues)
 
-<p>
-  <a href="#qué-es-warthoth">Qué es</a> ·
-  <a href="#documentos-soportados">Documentos</a> ·
-  <a href="#estructura-json">JSON</a> ·
-  <a href="#arquitectura">Arquitectura</a> ·
-  <a href="docs/COMPONENTS.md">15 componentes</a> ·
-  <a href="#familia-de-modelos">Modelos</a> ·
-  <a href="research/README.md">Investigación</a> ·
-  <a href="research/RESULTS.md">Benchmark</a> ·
-  <a href="#roadmap">Roadmap</a>
-</p>
+**Español** · [English](README.en.md)
+
+[Documentos](#documentos-soportados) · [JSON](#estructura-json) · [Arquitectura](#arquitectura) · [Modelos](#familia-de-modelos) · [Investigación](research/README.md) · [Roadmap](#roadmap)
 
 </div>
 
-## Qué es WarThoth
+---
 
-WarThoth es una plataforma open source de inteligencia documental creada por WarlockCode. Está inspirada en Thoth, el dios egipcio de la escritura, el conocimiento y los registros.
+> **En diseño.** Puedes explorar los [15 componentes](docs/COMPONENTS.md), los ejemplos y el [protocolo del benchmark](docs/BENCHMARK.md). Aún no hay instaladores, pesos de WarThoth ni resultados propios publicados.
 
-Su objetivo es leer documentos empresariales y convertirlos en estructuras JSON confiables para contabilidad, compras, RPA, ERP, Excel, Power BI y aplicaciones propias.
+## Factura de ejemplo
 
-WarThoth no será únicamente un OCR ni únicamente un modelo de machine learning. Será un producto completo:
+**¿Aprobarías una factura si el total cuadra, pero el IVA de dos productos está intercambiado?** Este ejemplo ficticio muestra el error que queremos detectar antes de enviar una factura a contabilidad.
 
-- **WarThoth Engine:** ingestión, OCR, clasificación, extracción, normalización y validación.
-- **WarThoth API:** interfaz REST para aplicaciones, ERP, RPA y automatizaciones.
-- [**WarThoth Web**](app/web/README.md) para revisión colaborativa en el servidor de la empresa.
-- [**WarThoth Desktop**](app/desktop/README.md) para procesamiento local en Windows, macOS y Linux.
-- [**WarThoth Model**](#familia-de-modelos) agrupa las variantes previstas para extracción documental local.
-- **WarThoth Schemas:** contratos JSON versionados para múltiples documentos y perfiles.
+| Factura F-00017 · COP | Base | Tarifa | IVA correcto | IVA leído por error |
+| --- | ---: | ---: | ---: | ---: |
+| Producto A · 2 × 50.000 | 100.000 | 19 % | 19.000 | 2.500 |
+| Producto B · 1 × 50.000 | 50.000 | 5 % | 2.500 | 19.000 |
+| **Total** | **150.000** | | **21.500** | **21.500** |
 
-~~~text
-Documento → clasificación → OCR y comprensión visual → extracción
-          → JSON seleccionado → validación → revisión humana si es necesario
+En ambos casos el total es **171.500 COP**. El sistema debería señalar las dos líneas y conservar la lectura original para que un revisor pueda contrastarla con la imagen.
+
+~~~json
+{
+  "header": { "number": "F-00017", "currency": "COP" },
+  "totals": { "extracted_grand_total": 171500, "calculated_grand_total": 171500 },
+  "validation": {
+    "status": "needs_review",
+    "requires_review": true,
+    "checks": [
+      { "line_number": 1, "field": "tax", "extracted": 2500, "expected": 19000 },
+      { "line_number": 2, "field": "tax", "extracted": 19000, "expected": 2500 }
+    ]
+  }
+}
 ~~~
 
-## Por qué WarThoth
+Fragmento ilustrativo de la respuesta esperada. [Ver los casos F1, F2 y O1](docs/ACCEPTANCE.md) · [Ver el JSON con los impuestos correctos](#estructura-json)
 
-Las empresas reciben facturas, órdenes y soportes en PDF, imágenes, escaneos, correo electrónico o WhatsApp. El problema no es solamente leer el texto: es entender qué representa cada parte y entregarla de forma segura a otro sistema.
+## Qué es WarThoth
 
-WarThoth separa conceptos que los OCR genéricos suelen mezclar:
+WarThoth es un proyecto de inteligencia documental de [WarlockCode](https://warlockcode.com). Toma su nombre de Thoth, dios egipcio de la escritura y el conocimiento. Su objetivo es que contabilidad, compras y automatización puedan integrar una misma estructura JSON aunque cambie el formato del proveedor.
 
-- cabecera y detalle;
-- impuestos por línea e impuestos globales;
-- valores extraídos y valores calculados;
-- proveedor, cliente, comprador, pagador y lugar de entrega;
-- evidencia de origen y confianza;
-- documento extraído, validado y aprobado.
+| Si quieres… | Empieza por… | Dónde se procesaría el documento |
+| --- | --- | --- |
+| Trabajar sin conexión | [Desktop](app/desktop/README.md) para Windows, macOS y Linux | En tu equipo, con el modelo instalado |
+| Automatizar una carpeta | [CLI y lotes](docs/components/CLI.md) | En el equipo o el servidor configurado |
+| Revisar y aprobar en equipo | [Web](app/web/README.md) | En el servidor de la organización |
+| Integrar tu ERP o robot | [API REST](api/README.md) y [SDK](docs/components/SDK.md) | En el servicio que autorices |
+
+## Hugging Face
+
+**Hugging Face alojará los pesos publicados.** El plan es descargar el modelo una vez y ejecutar la lectura dentro de tu equipo o servidor. Desktop incluirá el motor y sus dependencias. Podrás trabajar sin instalar Python, Ollama o Docker por separado.
+
+~~~mermaid
+flowchart TD
+    A["GitHub · versión y huellas"] --> C["Verificar el paquete"]
+    B["Hugging Face · pesos"] --> C
+    D["Paquete sin conexión"] --> C
+    C -->|Compatible| E["Modelo instalado"]
+    C -->|Fallo| I["Conservar versión anterior"]
+    E --> F["Engine local"]
+    G["Tus PDF y fotos"] --> F
+    F --> H["JSON y evidencias locales"]
+~~~
+
+La descarga del modelo y el envío de documentos son operaciones independientes. En modo local, las facturas permanecen en tu equipo. En una red aislada se podrá importar el paquete completo.
+
+**Estado de la conexión** · El identificador del repositorio de pesos y su revisión están pendientes. El botón superior lleva al plan de instalación.
+
+[Publicar e instalar desde el Hub](docs/HUGGING-FACE.md) · [Configuración](docs/CONFIGURATION.md) · [Administrador de modelos](docs/components/MODELS.md) · [Tarea #35](https://github.com/jmmana/WarThoth/issues/35)
 
 ## Documentos soportados
 
@@ -81,7 +105,7 @@ WarThoth está diseñado para manejar varias familias documentales, no solamente
 | **Contrato** | Compras y operaciones | Partes, vigencia, obligaciones, valores y cláusulas | Futuro |
 | **Documento configurable** | Formularios empresariales | Campos y estructuras definidas por el usuario | Futuro |
 
-Cada familia tiene su propio perfil JSON, pero todas comparten el contrato canónico de WarThoth.
+Estas familias forman parte del plan. Cada una tendrá su perfil JSON sobre el mismo contrato canónico.
 
 ## Perfiles JSON
 
@@ -103,7 +127,79 @@ Los perfiles DIAN y SAT son mapeos de extracción. No representan certificación
 
 ## Estructura JSON
 
-El resultado principal de WarThoth será un documento canónico con esta estructura conceptual:
+La misma factura puede alimentar varias vistas sin repetir la extracción. Este es el ejemplo F1 con los importes correctos. La validación aritmética y la aprobación de una persona se registrarán por separado.
+
+<details>
+<summary><strong>Factura F-00017 · cabecera, detalle, impuestos y evidencia</strong></summary>
+
+~~~json
+{
+  "document": { "family": "invoice", "profile": "invoice" },
+  "issuer": { "name": "Proveedor Ejemplo" },
+  "receiver": { "name": "Cliente Ejemplo" },
+  "header": {
+    "number": "F-00017",
+    "currency": "COP",
+    "subtotal": 150000,
+    "discount_total": 0,
+    "charge_total": 0
+  },
+  "lines": [
+    { "line_number": 1, "product_code": "A", "quantity": 2, "unit_price": 50000, "taxable_base": 100000, "line_total": 119000 },
+    { "line_number": 2, "product_code": "B", "quantity": 1, "unit_price": 50000, "taxable_base": 50000, "line_total": 52500 }
+  ],
+  "taxes": {
+    "line": [
+      { "line_number": 1, "code": "IVA", "rate": 19, "taxable_base": 100000, "amount": 19000 },
+      { "line_number": 2, "code": "IVA", "rate": 5, "taxable_base": 50000, "amount": 2500 }
+    ],
+    "header": [
+      { "code": "IVA", "scope": "summary", "amount": 21500 }
+    ]
+  },
+  "totals": {
+    "extracted_subtotal": 150000,
+    "calculated_subtotal": 150000,
+    "extracted_tax_total": 21500,
+    "calculated_tax_total": 21500,
+    "extracted_grand_total": 171500,
+    "calculated_grand_total": 171500,
+    "reconciliation_status": "matched"
+  },
+  "evidence": {
+    "invoice_number": { "page": 1, "text": "F-00017", "bounding_box": [0.62, 0.08, 0.83, 0.12] }
+  },
+  "validation": { "status": "validated", "requires_review": true }
+}
+~~~
+
+La cabecera resume el IVA ya incluido en las líneas. Sumárselo de nuevo al total duplicaría el impuesto. Este caso exige aprobación humana antes de exportar al ERP.
+
+</details>
+
+<details>
+<summary><strong>Orden OC-00008 · comprador, entrega y cantidades solicitadas</strong></summary>
+
+~~~json
+{
+  "document": { "family": "purchase_order", "profile": "procurement" },
+  "header": { "number": "OC-00008", "currency": "COP" },
+  "participants": [
+    { "role": "buyer", "name": "Cliente Ejemplo" },
+    { "role": "supplier", "name": "Proveedor Ejemplo" }
+  ],
+  "delivery": { "requested_date": "2027-01-15", "destination": "Bodega A" },
+  "lines": [
+    { "line_number": 1, "product_code": "A", "requested_quantity": 2, "unit_price": 50000 }
+  ],
+  "totals": { "extracted_grand_total": 100000 }
+}
+~~~
+
+</details>
+
+<details>
+<summary>Ver la estructura canónica común</summary>
 
 ~~~json
 {
@@ -128,156 +224,33 @@ El resultado principal de WarThoth será un documento canónico con esta estruct
 }
 ~~~
 
-### Cabecera
+</details>
 
-La cabecera puede contener:
+Los ejemplos son ficticios. El diseño distingue datos ausentes, ilegibles, derivados, no aplicables y sin soporte. Cada revisión debe conservar la confianza disponible, la evidencia del original y las versiones del modelo, el esquema y el perfil.
 
-~~~json
-{
-  "number": "FV-001245",
-  "series": "FV",
-  "issue_date": "2026-12-22",
-  "due_date": "2027-01-21",
-  "currency": "COP",
-  "exchange_rate": null,
-  "purchase_order_reference": "OC-00078",
-  "payment_method": "transfer",
-  "payment_terms": "30 days",
-  "subtotal": 6240000,
-  "discount_total": 0,
-  "charge_total": 0
-}
-~~~
-
-### Detalle
-
-Cada línea conserva su información comercial y fiscal:
-
-~~~json
-{
-  "line_number": 1,
-  "description": "Laptop empresarial",
-  "product_code": "LAP-001",
-  "quantity": 2,
-  "unit": "unit",
-  "unit_price": 3000000,
-  "gross_amount": 6000000,
-  "discount": 0,
-  "taxable_base": 6000000,
-  "taxes": [],
-  "line_total": 6000000
-}
-~~~
-
-### Impuestos
-
-WarThoth separará los impuestos por línea de los impuestos aplicados o resumidos en la cabecera:
-
-~~~json
-{
-  "taxes": {
-    "line": [
-      {
-        "line_number": 1,
-        "code": "IVA",
-        "rate": 19,
-        "taxable_base": 6000000,
-        "amount": 1140000
-      }
-    ],
-    "header": [
-      {
-        "code": "RET_IVA",
-        "rate": 15,
-        "taxable_base": 6240000,
-        "amount": 936000,
-        "withholding": true
-      }
-    ]
-  }
-}
-~~~
-
-### Totales y validación
-
-WarThoth no reemplazará silenciosamente un valor extraído. Guardará lo que leyó, lo que calculó y la diferencia:
-
-~~~json
-{
-  "totals": {
-    "extracted_subtotal": 6240000,
-    "calculated_subtotal": 6240000,
-    "extracted_tax_total": 1185600,
-    "calculated_tax_total": 1185600,
-    "extracted_grand_total": 7425600,
-    "calculated_grand_total": 7425600,
-    "rounding_adjustment": 0,
-    "reconciliation_status": "matched"
-  },
-  "validation": {
-    "status": "validated",
-    "requires_review": false,
-    "checks": []
-  }
-}
-~~~
-
-### Evidencia y confianza
-
-Los campos importantes conservarán su origen:
-
-~~~json
-{
-  "evidence": {
-    "invoice_number": {
-      "page": 1,
-      "text": "FV-001245",
-      "bounding_box": [820, 110, 1040, 150],
-      "confidence": 0.98,
-      "source": "ocr-model"
-    }
-  }
-}
-~~~
-
-Estados posibles:
-
-- **extraído:** el modelo encontró un valor;
-- **validado:** el valor pasó las reglas;
-- **requiere revisión:** existe baja confianza o inconsistencia;
-- **aprobado:** una persona confirmó el resultado;
-- **fallido:** no fue posible producir un resultado confiable.
-
-La especificación completa está en [docs/DOCUMENT-MODEL.md](docs/DOCUMENT-MODEL.md) y [docs/DOCUMENT-PROFILES.md](docs/DOCUMENT-PROFILES.md).
+[Contrato documental](docs/DOCUMENT-MODEL.md) · [Perfiles JSON](docs/DOCUMENT-PROFILES.md) · [Editor visual](docs/components/EDITOR.md)
 
 ## Arquitectura
 
+El [Engine](engine/README.md) aplicará las mismas reglas en las dos rutas. El proceso local puede trabajar sin servidor. La Web y las integraciones pasarán por la API de la organización.
+
 ~~~mermaid
 flowchart TD
-    A["Desktop, carpeta o CLI local"] --> B["WarThoth Engine"]
-    C["Web, SDK o integraciones"] --> D["WarThoth API"]
-    D --> B
-    B --> E["Validación y reglas"]
-    E --> F["JSON y evidencia"]
+    A["Desktop · CLI · carpetas"] --> C["Engine local"]
+    B["Web · ERP · SDK"] --> D["API REST"]
+    D --> E["Engine del servidor"]
+    C --> F{"¿Cumple las reglas?"}
+    E --> F
+    F -->|Sí| G["Aplicar política de entrega"]
+    F -->|No| H["Revisar con evidencia"]
+    H --> I["Corregir y validar"]
+    I --> F
+    G --> J["JSON autorizado"]
 ~~~
 
-### WarThoth Engine
-
-Será el núcleo compartido por todas las interfaces:
-
-1. recibe e identifica el documento;
-2. normaliza páginas e imagen;
-3. ejecuta OCR con coordenadas;
-4. clasifica la familia documental;
-5. selecciona el perfil JSON;
-6. ejecuta el modelo;
-7. ensambla la estructura canónica;
-8. valida esquema y matemáticas;
-9. produce confianza, evidencia y estado de revisión.
+Cada entorno conserva su propia copia de los documentos. El diagrama representa las decisiones comunes a ambos. [Arquitectura y estados](docs/ARCHITECTURE.md) · [Configuración](docs/CONFIGURATION.md)
 
 ### Formas de uso
-
-El objetivo de **Desktop** es instalar la aplicación, descargar o importar un modelo verificado y procesar archivos sin conexión. El instalador incluirá el motor. El usuario podrá trabajar sin instalar Python, Docker ni Ollama por separado.
 
 | Necesidad | Componentes previstos |
 | --- | --- |
@@ -291,24 +264,25 @@ El objetivo de **Desktop** es instalar la aplicación, descargar o importar un m
 
 ## Modelo propio e investigación
 
-Queremos entrenar un modelo compacto de WarThoth que lea documentos empresariales localmente, sin pagar por página. El primer estudio se centra en facturas en español. Las órdenes de compra se evaluarán con sus propias referencias.
-
-**¿Qué pasa si dos productos tienen los impuestos intercambiados y el total cuadra?** Mediremos cuántas facturas se podrían procesar sin revisión y cuántas de las aceptadas tendrían errores como ese. La prueba incluirá formatos que el modelo no haya visto durante el entrenamiento.
+El primer estudio evaluará facturas en español de emisores y plantillas desconocidos. Compararemos [diez candidatos](research/MODELS.md) para elegir una base compacta y varios modelos docentes. La selección dependerá de la calidad por línea, el coste de ejecución y los permisos de distribución.
 
 ~~~mermaid
 flowchart TD
-    A["Ejemplos de entrenamiento autorizados"] --> B["Varios modelos proponen campos"]
-    A --> C["Referencias verificadas"]
-    B --> D["Revisión de líneas e impuestos"]
-    C --> D
-    D --> E["Ajuste del modelo WarThoth"]
-    E --> F["Evaluación sin docentes"]
-    G["Facturas reservadas para prueba"] --> F
+    A["Documentos autorizados"] --> B["Separar por emisor y plantilla"]
+    B --> C["Entrenamiento"]
+    C --> D["Propuestas de docentes"]
+    C --> E["Anotación humana y XML si existe"]
+    D --> F["Verificar campos y filas"]
+    E --> F
+    F --> G["Ajustar WarThoth"]
+    B --> H["Prueba reservada e independiente"]
+    G --> I["Evaluar sin docentes"]
+    H --> I
 ~~~
 
-Compararemos [diez candidatos](research/MODELS.md) para elegir la base y los modelos que ayudarán a crear etiquetas. El Engine conservará la evidencia, ensamblará los perfiles JSON y comprobará los importes. La versión pública del experimento usará material apto para compartirse. El tamaño final del modelo está por determinar.
+El XML ayudará a comprobar los campos visibles cuando esté disponible. La prueba visual también incluirá fotos sin XML. Mantendremos separados el [experimento abierto en Kaggle](kaggle/README.md) y los datos y pesos de acceso restringido. Las órdenes de compra tendrán su propia evaluación.
 
-**[Protocolo](research/README.md) · [Borrador del artículo](research/MANUSCRIPT.md) · [Entrenamiento](docs/ML-TRAINING.md) · [Épica de investigación](https://github.com/jmmana/WarThoth/issues/16)**
+[Protocolo](research/README.md) · [Borrador del artículo](research/MANUSCRIPT.md) · [Entrenamiento](docs/ML-TRAINING.md) · [Épica de investigación](https://github.com/jmmana/WarThoth/issues/16)
 
 ## Familia de modelos
 
@@ -325,30 +299,21 @@ Los tamaños son objetivos aproximados. Aún no hay pesos publicados. El [plan d
 
 ## Benchmark
 
-Cada prueba tendrá una ficha con datos, versión del modelo, equipo, resultado esperado, resultado observado, fallos y pasos para repetirla. **Todavía no hay mediciones propias publicadas.**
+**¿Qué proporción de documentos podría procesarse sin intervención humana sin superar un límite de errores críticos?** Mediremos cobertura y riesgo de aceptación junto con la exactitud de líneas e impuestos, latencia y memoria. Cada prueba tendrá una ficha reproducible, incluidos los fallos. Las cifras de los fabricantes se distinguirán de los resultados propios.
 
 [Registro de resultados](research/RESULTS.md) · [Métricas y reglas](docs/BENCHMARK.md) · [Ficha de ejecución](docs/BENCHMARK-RUN.md)
 
 ## Roadmap
 
-| Etapa | Resultado |
+| Trabajo | Estado y evidencia |
 | --- | --- |
-| Fundación | Producto, arquitectura y modelo canónico |
-| Perfiles | Factura, compra, recibo, notas, remisión y cotización |
-| Datos | Licencias, anotación, privacidad y dataset card |
-| Modelo | Piloto de WarThoth 0.9B, comparación con los docentes y evaluación de futuras variantes |
-| Engine | Ingestión, clasificación, extracción, normalización y validación |
-| Interfaces | Carpetas, CLI, REST, Web y Desktop para Windows, macOS y Linux |
-| Investigación | Evaluación independiente, artículo y publicación de materiales autorizados |
-| Beta | Model card, benchmark, demo y paquete reproducible |
+| Producto y contratos | [15 especificaciones](docs/COMPONENTS.md) y [pruebas previstas](docs/ACCEPTANCE.md) documentadas |
+| Datos y entrenamiento | [Protocolo en preparación](research/README.md) y [elección de la base pendiente](https://github.com/jmmana/WarThoth/issues/19) |
+| Aplicaciones e integraciones | [Plan de implementación](https://github.com/jmmana/WarThoth/issues/24) |
+| Paquetes y modelos | [Distribución planificada](docs/components/DISTRIBUTION.md) en Hugging Face, PyPI, npm y NuGet |
+| Beta pública | [Criterios de lanzamiento](https://github.com/jmmana/WarThoth/issues/1) pendientes |
 
-Consulta las [épicas y tareas](https://github.com/jmmana/WarThoth/issues).
-
-## Estado del proyecto
-
-**Fase de planificación y arquitectura.**
-
-Todavía no se ha creado código de aplicación. Primero estamos definiendo los contratos, las estructuras JSON, los documentos, el modelo, la gobernanza de datos y las reglas de calidad.
+[Hoja de ruta completa](docs/ROADMAP.md) · [Tareas abiertas](https://github.com/jmmana/WarThoth/issues) · [Historial de cambios](CHANGELOG.md)
 
 ## Estructura del repositorio
 
@@ -362,7 +327,7 @@ kaggle/           Experimentos con datos aptos para Kaggle
 research/         Protocolo, modelos candidatos y manuscrito
 art/              Logo y activos visuales
 docs/             Arquitectura, perfiles, datos y roadmap
-.github/          Plantillas de issues y pull requests
+.github/          Plantillas y presentación de la portada
 ~~~
 
 ## Documentación
@@ -377,29 +342,31 @@ docs/             Arquitectura, perfiles, datos y roadmap
 - [Benchmark](docs/BENCHMARK.md)
 - [Seguridad](docs/SECURITY.md)
 - [Modelo de amenazas](docs/THREAT_MODEL.md)
-- [Configuración](docs/CONFIGURATION.md)
+- [Configuración](docs/CONFIGURATION.md) y [Hugging Face](docs/HUGGING-FACE.md)
 - [Roadmap](docs/ROADMAP.md)
 
 ## Contribuir
 
-- ⭐ Da una estrella si quieres una alternativa open source para automatización documental.
-- Revisa las [épicas](https://github.com/jmmana/WarThoth/issues) antes de abrir una propuesta.
-- Ayuda con referencias de campos DIAN y SAT.
-- Propón datasets licenciados y metodologías de evaluación.
-- Sugiere nuevas familias documentales o perfiles JSON.
+Puedes revisar el [caso de la factura](docs/ACCEPTANCE.md), proponer fuentes con licencia clara o ayudar a definir qué campos necesita cada país. Consulta las [tareas](https://github.com/jmmana/WarThoth/issues), la [guía de contribución](CONTRIBUTING.md) y las [reglas del repositorio](AGENTS.md). Si te interesa seguir el proyecto, puedes darle una estrella en GitHub.
 
-Lee [CONTRIBUTING.md](CONTRIBUTING.md) y [AGENTS.md](AGENTS.md).
+## Seguridad
+
+Usa documentos ficticios en ejemplos públicos. Evita adjuntar facturas de clientes, identificadores fiscales, credenciales o capturas con datos personales. [Seguridad](docs/SECURITY.md) · [Gobernanza de datos](docs/DATASET-GOVERNANCE.md)
 
 ## Licencia
 
-[Apache License 2.0](LICENSE). WarThoth es creado por [WarlockCode](https://warlockcode.com) para permanecer abierto y reutilizable.
+[Apache 2.0](LICENSE) para el repositorio. Las fuentes de datos y los modelos tendrán sus respectivas licencias. Un proyecto de [WarlockCode](https://warlockcode.com).
 
-## Creado por WarlockCode
+## Autor
 
 <div align="center">
 
-<a href="https://github.com/jmmana"><img alt="GitHub" src="https://img.shields.io/badge/GitHub-jmmana-181717?logo=github"></a>
-<a href="https://www.linkedin.com/in/jmmana/"><img alt="LinkedIn" src="https://img.shields.io/badge/LinkedIn-Juan%20Manuel-0A66C2?logo=linkedin"></a>
-<a href="https://warlockcode.com"><img alt="WarlockCode" src="https://img.shields.io/badge/WarlockCode-sitio-7C3AED"></a>
+<a href="https://www.linkedin.com/in/jmmana/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/jmmana/WarThoth/badges/author-dark-es.svg"><img alt="Hecho por Juan Manuel Castillo Pinto" src="https://raw.githubusercontent.com/jmmana/WarThoth/badges/author-light-es.svg"></picture></a>
+
+<a href="https://www.linkedin.com/in/jmmana/"><img alt="LinkedIn" src="https://raw.githubusercontent.com/jmmana/WarThoth/badges/linkedin-es.svg" height="36"></a>
+<a href="https://wa.me/573502732433?text=Hola%20Juan%2C%20vi%20WarThoth%20en%20GitHub"><img alt="WhatsApp" src="https://raw.githubusercontent.com/jmmana/WarThoth/badges/whatsapp-es.svg" height="36"></a>
+<a href="https://t.me/WarlockJuan"><img alt="Telegram" src="https://raw.githubusercontent.com/jmmana/WarThoth/badges/telegram-es.svg" height="36"></a>
+<a href="mailto:jmmana@gmail.com"><img alt="jmmana@gmail.com" src="https://raw.githubusercontent.com/jmmana/WarThoth/badges/email-es.svg" height="36"></a>
+<a href="https://warlockcode.com"><img alt="warlockcode.com" src="https://raw.githubusercontent.com/jmmana/WarThoth/badges/website-es.svg" height="36"></a>
 
 </div>

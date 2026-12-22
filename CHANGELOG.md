@@ -4,6 +4,10 @@ All notable changes to WarThoth will be documented here.
 
 ## Unreleased
 
+### Repository presentation
+
+- Updated the Spanish and English landing pages with the two-tax invoice, purchase order, review flow, training and [Hugging Face distribution plan](docs/HUGGING-FACE.md). The shared WarlockCode Showcase renders navigation buttons and author cards. No model release is implied.
+
 ### Product specifications
 
 - Documented [15 planned components](docs/COMPONENTS.md) and [cross-channel acceptance cases](docs/ACCEPTANCE.md). Separated local Desktop from team Web, with an integrated runtime, offline model import and explicit controls for distribution and training reuse.
