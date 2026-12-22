@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 220" role="img" aria-labelledby="title desc">
+<title id="title">WarThoth</title>
+<desc id="desc">WarThoth document intelligence by WarlockCode</desc>
+<rect width="920" height="220" rx="28" fill="#111827"/>
+<g transform="translate(32 32)">
+  <rect x="0" y="0" width="156" height="156" rx="28" fill="#374151"/>
+  <path d="M28 43 L66 43 L78 58 L90 43 L128 43 L128 68 L104 68 L78 109 L52 68 L28 68 Z" fill="#ffffff"/>
+  <path d="M52 68 L78 109 L104 68" fill="none" stroke="#ffffff" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M28 43 L66 43 L78 58 L90 43 L128 43" fill="none" stroke="#ffffff" stroke-width="7" stroke-linejoin="round"/>
+  <circle cx="28" cy="43" r="7" fill="#F9FAFB"/>
+  <circle cx="78" cy="58" r="7" fill="#F5A623"/>
+  <circle cx="128" cy="43" r="7" fill="#F9FAFB"/>
+  <circle cx="52" cy="68" r="7" fill="#F9FAFB"/>
+  <circle cx="104" cy="68" r="7" fill="#F9FAFB"/>
+  <circle cx="78" cy="109" r="7" fill="#F5A623"/>
+  <path d="M101 18 H127 V44" fill="none" stroke="#F5A623" stroke-width="10"/>
+</g>
+<text x="224" y="112" font-family="Arial,Helvetica,sans-serif" font-size="72" font-weight="700" fill="#F9FAFB">WarThoth</text>
+<text x="228" y="151" font-family="Arial,Helvetica,sans-serif" font-size="20" letter-spacing="2" fill="#D1D5DB">DOCUMENT INTELLIGENCE · WARLOCKCODE</text>
+</svg>
