@@ -6,6 +6,8 @@ WarThoth is in product-definition and architecture phase.
 
 Do not create application code, model training code or deployment code until the corresponding epic is approved.
 
+Approved on 2026-12-22: contract, evaluation, synthetic data and training code for the first invoice pilot (#4, #13, #17, #18, #19, #22), under `model/` and `schemas/`. Application and deployment code still need approval.
+
 ## Product boundaries
 
 The repository must preserve these boundaries:

@@ -1,0 +1,86 @@
+{
+  "schema_version": "0.1",
+  "family": "invoice",
+  "header": {
+    "number": "F-00017",
+    "issue_date": "2026-12-22",
+    "due_date": null,
+    "currency": "COP",
+    "purchase_order_reference": null
+  },
+  "issuer": {
+    "name": "Proveedor Ejemplo",
+    "tax_id": null
+  },
+  "receiver": {
+    "name": "Cliente Ejemplo",
+    "tax_id": null
+  },
+  "lines": [
+    {
+      "printed_line_number": null,
+      "product_code": "A",
+      "description": "Producto A",
+      "quantity": "2",
+      "unit": null,
+      "unit_price": "50000",
+      "discount": null,
+      "taxable_base": "100000",
+      "taxes": [
+        {
+          "code": "IVA",
+          "rate": "19",
+          "taxable_base": "100000",
+          "amount": "2500",
+          "is_withholding": false
+        }
+      ],
+      "line_total": "119000"
+    },
+    {
+      "printed_line_number": null,
+      "product_code": "B",
+      "description": "Producto B",
+      "quantity": "1",
+      "unit": null,
+      "unit_price": "50000",
+      "discount": null,
+      "taxable_base": "50000",
+      "taxes": [
+        {
+          "code": "IVA",
+          "rate": "5",
+          "taxable_base": "50000",
+          "amount": "19000",
+          "is_withholding": false
+        }
+      ],
+      "line_total": "52500"
+    }
+  ],
+  "header_taxes": [
+    {
+      "code": "IVA",
+      "rate": "19",
+      "taxable_base": "100000",
+      "amount": "19000",
+      "is_withholding": false
+    },
+    {
+      "code": "IVA",
+      "rate": "5",
+      "taxable_base": "50000",
+      "amount": "2500",
+      "is_withholding": false
+    }
+  ],
+  "totals": {
+    "subtotal": "150000",
+    "discount_total": null,
+    "charge_total": null,
+    "tax_total": "21500",
+    "withholding_total": null,
+    "grand_total": "171500"
+  },
+  "field_states": {}
+}

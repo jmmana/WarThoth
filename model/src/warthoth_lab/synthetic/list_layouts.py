@@ -1,0 +1,91 @@
+"""Catalogue of page layouts; each one belongs to exactly one split."""
+
+_FULL_TOTALS = ("subtotal", "discount_total", "charge_total", "tax_total", "withholding_total", "grand_total")
+
+
+def _build_layout(identifier: str, split: str, **options) -> dict:
+    """Complete a layout description with the default options."""
+    layout = {
+        "id": identifier, "split": split, "width": 794, "height": 1123, "font": "Arial, sans-serif",
+        "font_size": 12, "header": "two_column", "parties": "side_by_side", "table": "grid",
+        "columns": ("description", "quantity", "unit_price", "base"),
+        "sections": ("header", "parties", "table", ("taxes", "totals"), "footer"),
+        "summary": "table", "totals": _FULL_TOTALS, "totals_style": "stack", "number_style": "latin",
+        "decimals": 0, "symbol": "$ ", "date_style": "slash", "wording": 0, "accent": "#1f3a5f",
+        "has_due_date": True, "has_purchase_order": True, "has_currency": True, "has_net_payable": False,
+        "has_blank_zero_discount": False, "line_limit": 40,
+    }
+    layout.update(options)
+    return layout
+
+
+def list_layouts() -> list[dict]:
+    """List every layout with the split it is reserved for."""
+    return [
+        _build_layout("classic_grid", "train", decimals=2, has_net_payable=True,
+                         columns=("number", "code", "description", "quantity", "unit", "unit_price", "discount",
+                                  "base", "tax", "line_total")),
+        _build_layout("letterhead_borderless", "train", header="letterhead", table="borderless",
+                         parties="stacked", font="Georgia, serif", date_style="long", wording=1,
+                         columns=("description", "quantity", "unit_price", "line_total"), symbol="$",
+                         sections=("header", "parties", "table", "totals", "taxes", "footer"), summary="rows",
+                         totals=("subtotal", "tax_total", "grand_total"), has_purchase_order=False),
+        _build_layout("thermal_ticket", "train", width=360, height=0, header="centered", parties="stacked",
+                         table="ticket", font="'Courier New', monospace", font_size=12, symbol="$",
+                         columns=("code", "description", "quantity", "unit_price", "tax", "line_total"),
+                         sections=("header", "parties", "table", "totals", "taxes", "footer"), summary="rows_base",
+                         totals=("subtotal", "tax_total", "grand_total"), date_style="iso", wording=2,
+                         has_due_date=False, has_purchase_order=False, has_currency=False, line_limit=14),
+        _build_layout("band_striped", "train", header="band", table="striped", wording=1, accent="#0b6e4f",
+                         number_style="us", decimals=2, date_style="month",
+                         columns=("code", "description", "quantity", "unit_price", "base"), summary="rows"),
+        _build_layout("totals_first", "train", header="two_column", table="ruled", accent="#7a2e2e",
+                         columns=("description", "quantity", "unit", "unit_price", "tax", "base"),
+                         sections=("header", "totals", "parties", "table", "taxes", "footer"),
+                         totals_style="boxes", totals=("subtotal", "tax_total", "grand_total"),
+                         date_style="dash", wording=2),
+        _build_layout("receiver_first", "train", header="title_left", parties="receiver_first", table="ruled",
+                         font="Verdana, sans-serif", font_size=11, decimals=2, symbol="",
+                         columns=("quantity", "unit", "description", "unit_price", "discount", "base"),
+                         sections=("parties", "header", "table", ("totals", "taxes"), "footer"),
+                         totals=("subtotal", "discount_total", "tax_total", "grand_total"),
+                         has_blank_zero_discount=True, has_net_payable=True),
+        _build_layout("boxed_form", "train", header="boxed", parties="table", table="grid",
+                         columns=("number", "description", "quantity", "unit_price", "tax", "tax_amount",
+                                  "line_total"),
+                         sections=("header", "parties", "table", "taxes", "totals", "footer"),
+                         totals_style="strip", accent="#333333", wording=1),
+        _build_layout("sidebar", "train", header="sidebar", parties="stacked", table="borderless",
+                         font="'Trebuchet MS', sans-serif", accent="#4b2e83", number_style="us", symbol="$ ",
+                         date_style="iso", columns=("description", "quantity", "unit_price", "base"),
+                         summary="rows_base", wording=2),
+        _build_layout("service_plain", "train", header="title_left", table="borderless", parties="stacked",
+                         font="'Times New Roman', serif", font_size=14, date_style="long",
+                         columns=("description", "base"), sections=("header", "parties", "table", "totals",
+                                                                    "taxes", "footer"),
+                         summary="rows", totals=("subtotal", "grand_total"), has_purchase_order=False,
+                         has_due_date=False, symbol="$ "),
+        _build_layout("line_cards", "validation", header="band", table="cards", accent="#b04a00",
+                         columns=("number", "code", "description", "quantity", "unit_price", "tax", "line_total"),
+                         summary="rows_base", date_style="slash", wording=1,
+                         totals=("subtotal", "tax_total", "withholding_total", "grand_total")),
+        _build_layout("landscape_wide", "validation", width=1123, height=794, header="boxed", table="striped",
+                         number_style="us", decimals=2, date_style="dash", accent="#00546b",
+                         columns=("code", "description", "unit", "quantity", "unit_price", "discount", "base",
+                                  "tax", "tax_amount", "line_total"),
+                         sections=("header", "parties", "table", ("taxes", "spacer", "totals"), "footer")),
+        _build_layout("centered_formal", "test", header="letterhead", parties="table", table="ruled",
+                         font="'Palatino', 'Book Antiqua', serif", date_style="long", wording=2, decimals=2,
+                         columns=("number", "description", "quantity", "unit_price", "line_total", "base"),
+                         sections=("header", "parties", "table", ("totals", "spacer"), "taxes", "footer"),
+                         totals=("subtotal", "tax_total", "grand_total"), has_net_payable=True, symbol="$"),
+        _build_layout("dense_strip", "test", header="title_left", table="grid", font_size=10,
+                         columns=("code", "quantity", "description", "discount", "unit_price", "base", "tax"),
+                         sections=("header", "parties", "totals", "table", "taxes", "footer"),
+                         totals_style="strip", date_style="month", symbol="", accent="#555555",
+                         has_blank_zero_discount=True),
+        _build_layout("tax_columns", "test", header="sidebar", table="striped", accent="#8a1c5b",
+                         number_style="us", symbol="$", date_style="iso", wording=1,
+                         columns=("description", "quantity", "tax", "tax_amount", "line_total"),
+                         summary="withholdings_only", totals=("grand_total",), has_due_date=False),
+    ]

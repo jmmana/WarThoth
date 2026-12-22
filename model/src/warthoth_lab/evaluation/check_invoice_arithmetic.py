@@ -1,0 +1,106 @@
+"""Arithmetic consistency of a prediction, without looking at any reference."""
+
+from decimal import Decimal
+
+from .normalize_text import normalize_text
+from .parse_decimal_value import parse_decimal_value
+from .select_object_items import select_object_items
+
+
+def _build_check(name: str, observed: Decimal | None, candidates: list, tolerance: Decimal) -> dict:
+    """Build one check result from the observed amount and the accepted expectations."""
+    if observed is None or not candidates or any(candidate is None for candidate in candidates):
+        return {"name": name, "status": "insufficient_data"}
+    is_passed = any(abs(candidate - observed) <= tolerance for candidate in candidates)
+    return {"name": name, "status": "passed" if is_passed else "failed",
+            "expected": str(candidates[0]), "observed": str(observed)}
+
+
+def _calculate_tax(tax: dict, fallback_base: object) -> Decimal | None:
+    """Calculate base times rate, or None when either is missing."""
+    base = tax.get("taxable_base")
+    base = parse_decimal_value(fallback_base if base is None else base)
+    rate = parse_decimal_value(tax.get("rate"))
+    return None if base is None or rate is None else base * rate / 100
+
+
+def _list_charged_taxes(taxes: list[dict]) -> list[dict]:
+    """List the taxes that are not withholdings."""
+    return [tax for tax in taxes if not tax.get("is_withholding")]
+
+
+def _build_tax_key(tax: dict) -> tuple:
+    """Build the key that links a header summary entry to line taxes."""
+    return (normalize_text(tax.get("code")), parse_decimal_value(tax.get("rate")))
+
+
+def check_invoice_arithmetic(predicted: dict, tolerance: Decimal = Decimal(0)) -> list[dict]:
+    """Check line, tax, subtotal and total arithmetic of one extraction."""
+    checks = []
+    lines = select_object_items(predicted, "lines")
+    line_taxes = []
+    for index, line in enumerate(lines):
+        quantity = parse_decimal_value(line.get("quantity"))
+        unit_price = parse_decimal_value(line.get("unit_price"))
+        discount = parse_decimal_value("0" if line.get("discount") is None else line.get("discount"))
+        is_known = quantity is not None and unit_price is not None and discount is not None
+        checks.append(_build_check(f"/lines/{index}/taxable_base", parse_decimal_value(line.get("taxable_base")),
+                                   [quantity * unit_price - discount] if is_known else [], tolerance))
+        for tax_index, tax in enumerate(select_object_items(line, "taxes")):
+            line_taxes.append(tax)
+            checks.append(_build_check(
+                f"/lines/{index}/taxes/{tax_index}/amount", parse_decimal_value(tax.get("amount")),
+                [_calculate_tax(tax, line.get("taxable_base"))], tolerance))
+    header_taxes = select_object_items(predicted, "header_taxes")
+    # A document tax adds up amounts that were rounded line by line.
+    summary_tolerance = tolerance * max(1, len(lines))
+    for index, tax in enumerate(header_taxes):
+        checks.append(_build_check(f"/header_taxes/{index}/amount", parse_decimal_value(tax.get("amount")),
+                                   [_calculate_tax(tax, None)], summary_tolerance))
+
+    totals = predicted.get("totals")
+    totals = totals if isinstance(totals, dict) else {}
+    subtotal, discount, charges, tax_total, withholding, grand_total = (
+        parse_decimal_value(totals.get(name)) for name in
+        ("subtotal", "discount_total", "charge_total", "tax_total", "withholding_total", "grand_total"))
+
+    bases = [parse_decimal_value(line.get("taxable_base")) for line in lines]
+    candidates = []
+    if bases and None not in bases:
+        candidates = [sum(bases)] + ([sum(bases) - discount] if discount else [])
+    checks.append(_build_check("/totals/subtotal", subtotal, candidates, tolerance))
+
+    # A header entry with the code and rate of a line tax is its summary, not an extra charge.
+    line_keys = {_build_tax_key(tax) for tax in _list_charged_taxes(line_taxes)}
+    counted = _list_charged_taxes(line_taxes) + [
+        tax for tax in _list_charged_taxes(header_taxes) if _build_tax_key(tax) not in line_keys]
+    amounts = [parse_decimal_value(tax.get("amount")) for tax in counted]
+    candidates = [] if None in amounts or (not amounts and tax_total != 0) else [sum(amounts, Decimal(0))]
+    checks.append(_build_check("/totals/tax_total", tax_total, candidates, tolerance))
+
+    # A page may print only the total: use the printed lines and taxes in place of the missing sums.
+    if subtotal is None and totals.get("subtotal") is None and bases and None not in bases:
+        subtotal = sum(bases)
+    candidates = []
+    charged_tax = tax_total
+    if tax_total is None and totals.get("tax_total") is None and amounts and None not in amounts:
+        charged_tax = sum(amounts, Decimal(0))
+    is_tax_free = tax_total is None and totals.get("tax_total") is None and not counted
+    if is_tax_free:
+        charged_tax = Decimal(0)
+    if subtotal is not None and charged_tax is not None:
+        before_discount = subtotal + (charges or 0) + charged_tax
+        candidates = [before_discount - (discount or 0), before_discount]
+        # The printed total may be the net payable after withholdings.
+        if withholding:
+            candidates += [candidate - abs(withholding) for candidate in candidates]
+    # Line totals already include their taxes.
+    line_totals = [parse_decimal_value(line.get("line_total")) for line in lines]
+    if not candidates and totals.get("subtotal") is None and line_totals and None not in line_totals:
+        candidates = [sum(line_totals) + (charges or 0) - (discount or 0)]
+    total_check = _build_check("/totals/grand_total", grand_total, candidates, tolerance)
+    # Without any tax information a mismatch may be a tax that was not read.
+    if is_tax_free and total_check["status"] == "failed":
+        total_check = {"name": "/totals/grand_total", "status": "insufficient_data"}
+    checks.append(total_check)
+    return checks
