@@ -22,6 +22,7 @@ Convierte facturas, órdenes de compra, recibos y documentos operativos en JSON 
   <a href="#documentos-soportados">Documentos</a> ·
   <a href="#estructura-json">JSON</a> ·
   <a href="#arquitectura">Arquitectura</a> ·
+  <a href="#familia-de-modelos">Modelos</a> ·
   <a href="research/README.md">Investigación</a> ·
   <a href="research/RESULTS.md">Benchmark</a> ·
   <a href="#roadmap">Roadmap</a>
@@ -40,7 +41,7 @@ WarThoth no será únicamente un OCR ni únicamente un modelo de machine learnin
 - **WarThoth Engine:** ingestión, OCR, clasificación, extracción, normalización y validación.
 - **WarThoth API:** interfaz REST para aplicaciones, ERP, RPA y automatizaciones.
 - **WarThoth App:** espacio visual para revisar y corregir resultados.
-- **WarThoth Model:** modelo propio para extracción documental local.
+- [**WarThoth Model**](#familia-de-modelos) agrupa las variantes previstas para extracción documental local.
 - **WarThoth Schemas:** contratos JSON versionados para múltiples documentos y perfiles.
 
 ~~~text
@@ -300,6 +301,19 @@ Compararemos [diez candidatos](research/MODELS.md) para elegir la base y los mod
 
 **[Protocolo](research/README.md) · [Borrador del artículo](research/MANUSCRIPT.md) · [Entrenamiento](docs/ML-TRAINING.md) · [Épica de investigación](https://github.com/jmmana/WarThoth/issues/16)**
 
+## Familia de modelos
+
+**WarThoth 0.9B será la primera candidata.** Queremos que una empresa pueda elegir una sola variante para su equipo y conservar el mismo contrato JSON al cambiar de modelo.
+
+| Variante propuesta | Objetivo | Prioridad |
+| --- | --- | --- |
+| **WarThoth Nano** | Procesar documentos en CPU con poca memoria | Futura |
+| **WarThoth 0.9B** | Equilibrar precisión, velocidad y memoria en equipos locales | Primer piloto |
+| **WarThoth 2B** | Reconstruir tablas complejas y líneas que continúan en otra página | Futura |
+| **WarThoth 4B** | Reducir errores críticos en documentos empresariales con varios impuestos y retenciones | Futura |
+
+Los tamaños son objetivos aproximados. Aún no hay pesos publicados. El [plan de la familia](model/README.md) explica qué deberá demostrar cada variante en el benchmark.
+
 ## Benchmark
 
 Cada prueba tendrá una ficha con datos, versión del modelo, equipo, resultado esperado, resultado observado, fallos y pasos para repetirla. **Todavía no hay mediciones propias publicadas.**
@@ -313,7 +327,7 @@ Cada prueba tendrá una ficha con datos, versión del modelo, equipo, resultado 
 | Fundación | Producto, arquitectura y modelo canónico |
 | Perfiles | Factura, compra, recibo, notas, remisión y cotización |
 | Datos | Licencias, anotación, privacidad y dataset card |
-| Modelo | Ajuste de un modelo propio y comparación con los docentes |
+| Modelo | Piloto de WarThoth 0.9B, comparación con los docentes y evaluación de futuras variantes |
 | Engine | Ingestión, clasificación, extracción, normalización y validación |
 | Interfaces | Carpeta, CLI, API y App de revisión |
 | Investigación | Evaluación independiente, artículo y publicación de materiales autorizados |

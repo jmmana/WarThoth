@@ -1,7 +1,29 @@
-# WarThoth Model
+# Familia de modelos WarThoth
 
-The goal is one compact document extractor that runs locally without its teachers. Compare trainable bases, review proposed training labels against independent references and measure performance on unseen issuers and layouts. The Engine checks the evidence, assembles JSON and reconciles taxes and totals.
+[English overview](../README.en.md#model-family) · [Entrenamiento](../docs/ML-TRAINING.md) · [Épica #4](https://github.com/jmmana/WarThoth/issues/4) · [Resultados](../research/RESULTS.md)
 
-The final parameter count is open. An optional suffix such as `0.9B` means approximately 900 million parameters. Record the release version separately.
+**Estado de planificación.** El primer piloto se centrará en **WarThoth 0.9B**. La familia propone cuatro opciones para distintos equipos y documentos. Todavía no hay pesos publicados ni mediciones propias. La elección de la base sigue abierta.
 
-[Candidate matrix](../research/MODELS.md) · [Training plan](../docs/ML-TRAINING.md) · [Model card](../docs/MODEL-CARD.md) · [Results](../research/RESULTS.md)
+## Cuándo tendría sentido cada variante
+
+| Variante | Caso de uso | Qué comprobar |
+| --- | --- | --- |
+| **WarThoth Nano** | Una oficina procesa recibos en un equipo sin GPU dedicada. | ¿Reduce el consumo máximo de RAM y el tiempo por documento en CPU frente a 0.9B sin superar el riesgo permitido ni perder la cobertura mínima? |
+| **WarThoth 0.9B** | Un equipo local procesa facturas de proveedores nuevos. | ¿Cuántas facturas acepta correctamente sin revisión dentro del presupuesto de memoria, latencia y riesgo? Comparar con la base sin ajustar y con los docentes. |
+| **WarThoth 2B** | Una tabla continúa en la página siguiente con encabezados repetidos. | ¿Recupera más filas completas que 0.9B, con cantidades, precios e impuestos bien asociados, sin duplicar productos? |
+| **WarThoth 4B** | Una factura combina tarifas, descuentos y retenciones. | ¿Disminuyen los errores críticos a igual cobertura frente a la mejor variante menor evaluada? Medir también el coste de memoria y tiempo. |
+
+**Cómo interpretar los nombres.** La B expresa miles de millones de parámetros. Los objetivos de 0.9B, 2B y 4B equivalen aproximadamente a 900 millones, 2.000 millones y 4.000 millones. Nano describe el objetivo de uso en CPU y su tamaño queda abierto. Confirmaremos el nombre de cada variante al contar los parámetros. La versión, la cuantización, el peso en disco y la memoria durante la ejecución se registran por separado.
+
+## Un contrato para las cuatro variantes
+
+El cliente seleccionaría una sola variante. Los [modelos docentes](../research/MODELS.md) ayudarían a preparar ejemplos revisados durante el entrenamiento. La prueba de cada variante se ejecutará sin llamadas a los docentes. Si requiere un adaptador, su ficha identificará la base exacta que debe acompañarlo.
+
+El [Engine](../engine/README.md) conservará los mismos [perfiles JSON](../docs/DOCUMENT-PROFILES.md) para carpeta, CLI, API y App. Validará la evidencia y los importes, separará los impuestos de cabecera y de línea y enviará los casos dudosos a revisión. Cada variante declarará los documentos, idiomas y países en los que se haya probado.
+
+## Cómo decidir si ampliar la familia
+
+1. **Establecer la referencia.** Evaluar la clase 0.9B en facturas en español con emisores y plantillas reservados. Medir por separado fotos, escaneos y PDF. Mantener pruebas propias para órdenes de compra, recibos y otras familias.
+2. **Identificar el problema.** Si el límite es la memoria en CPU, estudiar Nano. Si fallan filas complejas, estudiar 2B. Si persisten errores críticos en los impuestos, evaluar 4B. Registrar la decisión de continuar o descartar cada propuesta.
+3. **Comprobar la mejora.** Aplicar el [benchmark por variante](../docs/BENCHMARK.md#comparación-de-variantes) y conservar una [ficha por intento](../docs/BENCHMARK-RUN.md), incluidos fallos y regresiones. Usar una prueba independiente si el análisis de resultados anteriores influyó en el diseño.
+4. **Preparar la distribución.** Completar una [ficha de modelo](../docs/MODEL-CARD.md) por versión, con sus requisitos, licencia y resultados reproducibles. Verificar los permisos de cada base, adaptador y conjunto de datos. Mantener los pesos de origen restringido separados de los experimentos abiertos según la [política de datos](../docs/DATASET-GOVERNANCE.md).

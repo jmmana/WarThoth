@@ -51,6 +51,12 @@ En cada tasa, informar numerador y denominador. Un denominador cero se marca com
 - Incluir incertidumbre de las diferencias por grupos independientes, o la variación por partición cuando falten grupos. Declarar la limitación. Analizar la relación entre revisión, error y coste.
 - Los indicadores de terceros se identifican como externos con fuente, versión y tarea. Solo las mediciones propias trazables pueden presentarse como resultados de WarThoth.
 
+## Comparación de variantes
+
+Para cada [variante de WarThoth](../model/README.md), fijar antes de la prueba el caso de uso, la referencia, la mejora mínima y los límites de riesgo, cobertura, memoria y latencia. Usar las mismas entradas, particiones y reglas del Engine. Registrar la base, los parámetros reales, la cuantización y los componentes auxiliares. Si se cambia de arquitectura o de datos, explicar qué cambió y evitar atribuir la diferencia únicamente al tamaño.
+
+El piloto 0.9B establecerá la referencia local. Para Nano, medir todas las alternativas comparadas en la misma CPU. Para 2B, informar el F1 de filas completas en tablas multipágina. Para 4B, comparar errores críticos a igual cobertura, incluidos los impuestos asignados a la línea equivocada. Cuando no se alcance la cobertura acordada, registrar esa limitación. Conservar también los resultados generales para detectar regresiones.
+
 ## Material de reproducción
 
 Cada ejecución abierta enlaza su ficha, versión de datos apta para divulgación, entorno, parámetros, instrucciones, desglose de resultados y repetición independiente cuando exista. Las ejecuciones restringidas conservan el detalle en su entorno. Para los materiales abiertos se usarán documentos sintéticos independientes o fuentes con permisos específicos de distribución. La revisión de privacidad incluye metadatos, salidas de notebooks, errores, capturas y ejemplos.

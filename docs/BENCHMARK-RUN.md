@@ -9,6 +9,7 @@ Usar una ficha por intento bajo el [estándar de evidencia](BENCHMARK.md). Los d
 | Ejecución | ID único, fecha y hora UTC, responsable, tarea y ejecución anterior si aplica |
 | Propósito | Hipótesis, referencia de comparación, pregunta y criterio de éxito fijado previamente |
 | Tipo y estado | Piloto, validación, prueba final o réplica. Planificada, completa, parcial, fallida o cancelada |
+| Variante | Nombre propuesto o verificado, parámetros reales, versión de los pesos, configuración de referencia y beneficio mínimo esperado |
 | Versiones | Commit, protocolo, esquema, perfil, evaluador y reglas de normalización |
 | Divulgación | Abierta, agregados autorizados o interna. Responsable de la revisión y alcance permitido |
 

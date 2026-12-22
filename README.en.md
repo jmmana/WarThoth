@@ -23,7 +23,7 @@ It is a complete product made of:
 - **WarThoth Engine:** ingestion, OCR, classification, extraction, normalization and validation.
 - **WarThoth API:** REST integration for ERP, RPA and applications.
 - **WarThoth App:** visual human-review workspace.
-- **WarThoth Model:** a specialized local model for business documents.
+- [**WarThoth Model**](#model-family) covers the planned variants for local document extraction.
 - **WarThoth Schemas:** versioned JSON contracts for document families and profiles.
 
 ## Supported document families
@@ -101,6 +101,19 @@ WarThoth aims to run a compact document model locally without a per-page API fee
 We plan to compare [ten candidates](research/MODELS.md). Multiple teachers can suggest training labels for review. We will fine-tune a compatible base and evaluate the resulting WarThoth model independently on held-out issuers and layouts, with the teachers disconnected. The Engine assembles the JSON profiles, preserves evidence and reconciles totals. The base and parameter count remain open.
 
 **[Research protocol](research/README.md) · [Paper draft and abstract](research/MANUSCRIPT.md#abstract) · [Training plan](docs/ML-TRAINING.md) · [Publication track](https://github.com/jmmana/WarThoth/issues/16)**
+
+## Model family
+
+**WarThoth 0.9B is the first candidate.** The goal is to run one variant locally and keep the same JSON contract when switching models.
+
+| Proposed variant | Goal | Priority |
+| --- | --- | --- |
+| **WarThoth Nano** | Process documents on CPUs with limited memory | Future |
+| **WarThoth 0.9B** | Balance accuracy, speed and memory use on local hardware | First pilot |
+| **WarThoth 2B** | Reconstruct complex tables and line items that span pages | Future |
+| **WarThoth 4B** | Reduce critical errors in business documents with multiple taxes and withholdings | Future |
+
+Sizes are approximate targets. No weights have been released. The [family plan](model/README.md) describes the benchmark criteria for each variant.
 
 ## Benchmark
 

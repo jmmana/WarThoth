@@ -2,6 +2,8 @@
 
 **Proposed experiment.** Train a compact, specialized document model that can run locally without teacher models or paid inference services. [Own-model experiment](https://github.com/jmmana/WarThoth/issues/22) · [Study protocol](../research/README.md) · [Candidate matrix](../research/MODELS.md)
 
+The first [WarThoth family](../model/README.md) pilot targets the 0.9B size class. Select the base through evaluation and confirm its actual size before naming a release. Keep Nano, 2B and 4B as future options. Each needs its own evidence of a benefit over the reference configuration.
+
 ## Choose a base and teachers independently
 
 Select a trainable base on the development set. Evaluate extraction quality on unseen layouts, training feasibility, local memory, evidence recovery and licensing for intended use and distribution. Choose teachers for the distinct errors they can correct. The initial [LayoutLMv3 proposal](https://huggingface.co/microsoft/layoutlmv3-base/blob/main/README.md) carries CC BY-NC-SA 4.0 and is excluded from the commercial candidate pool under those terms.

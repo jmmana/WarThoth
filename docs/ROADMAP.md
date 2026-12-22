@@ -26,7 +26,7 @@ Define PDF pages, image quality, OCR tokens, coordinates, language and pluggable
 
 ## EPIC 7 — Training the WarThoth model
 
-Compare trainable bases and multiple teachers, verify training labels and evaluate the standalone student. Use Kaggle for the reproducible open track. [Training plan](ML-TRAINING.md) · [#4](https://github.com/jmmana/WarThoth/issues/4)
+Start with **WarThoth 0.9B** as the first [model family](../model/README.md) target. Compare bases and teachers, verify labels and evaluate the student locally. Use Kaggle for the reproducible open track. Consider Nano for CPU constraints, 2B for complex tables and 4B for critical extraction errors if the benchmark shows a need. [Training plan](ML-TRAINING.md) · [#4](https://github.com/jmmana/WarThoth/issues/4)
 
 ## EPIC 8 — WarThoth Engine
 

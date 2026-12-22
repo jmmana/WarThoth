@@ -5,6 +5,9 @@ This document will be completed for every published checkpoint.
 ## Model identity
 
 - model name:
+- [family variant](../model/README.md) and intended workload:
+- tested hardware, download size and peak runtime memory:
+- reference configuration and measured trade-offs:
 - version:
 - base checkpoint:
 - task:
