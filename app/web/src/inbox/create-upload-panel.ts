@@ -9,7 +9,7 @@ import { runEachLimited } from './run-each-limited';
 export function createUploadPanel(client: ApiClient, onUploaded: () => void): HTMLElement {
   const input = createElement('input', {
     className: 'visually-hidden',
-    attributes: { type: 'file', multiple: '', accept: '.pdf,.png,.jpg,.jpeg,.xml', tabindex: '-1', 'aria-hidden': 'true' },
+    attributes: { type: 'file', multiple: '', accept: '.pdf,.png,.jpg,.jpeg,.xml,.zip', tabindex: '-1', 'aria-hidden': 'true' },
   });
   const list = createElement('ul', { className: 'upload-list', attributes: { 'aria-label': 'Archivos enviados' } });
   const announcer = createElement('p', { className: 'visually-hidden', attributes: { role: 'status' } });
@@ -39,7 +39,7 @@ export function createUploadPanel(client: ApiClient, onUploaded: () => void): HT
       try {
         if (!isSupportedFile(file.name)) {
           failures++;
-          finish('✕ No se envió: solo se admiten PDF, PNG, JPG y XML.', 'danger');
+          finish('✕ No se envió: solo se admiten PDF, PNG, JPG, XML y ZIP.', 'danger');
           return;
         }
         const result = await client.uploadDocument(file, (fraction) => {
@@ -61,7 +61,7 @@ export function createUploadPanel(client: ApiClient, onUploaded: () => void): HT
   const zone = createElement('section', { className: 'drop-zone', attributes: { 'aria-label': 'Cargar documentos' } }, [
     createElement('p', {}, [
       createElement('strong', { text: 'Arrastre aquí sus facturas' }),
-      createElement('span', { text: ' PDF, PNG, JPG o XML; puede soltar varias a la vez.' }),
+      createElement('span', { text: ' PDF, PNG, JPG, XML o ZIP de la DIAN; puede soltar varias a la vez.' }),
     ]),
     createButton('Elegir archivos', () => input.click(), 'primary'),
     input,

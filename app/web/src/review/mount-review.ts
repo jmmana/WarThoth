@@ -147,7 +147,7 @@ export function mountReview(
       };
       content.append(
         renderReasonList(latest.reasons, focusPath),
-        renderInvoiceForm(context),
+        renderInvoiceForm(context, detail.metadata.cufe),
         createElement('p', { className: 'rv-muted', text: 'Teclas cuando no está escribiendo: K anterior, J siguiente, S guardar, A aprobar.' }),
       );
     }
@@ -179,7 +179,7 @@ export function mountReview(
       if (kept) say('Se recuperaron sus cambios sin guardar. Revíselos y guárdelos.', 'warning');
     }
     panes.querySelector('.rv-viewer, .rv-no-image')?.remove();
-    const hasImage = next.source !== 'xml' && next.page_count > 0;
+    const hasImage = next.page_count > 0;
     panes.classList.toggle('rv-single', !hasImage);
     panes.prepend(
       hasImage
@@ -187,7 +187,7 @@ export function mountReview(
         : createElement('p', {
             className: 'rv-no-image',
             text: next.source === 'xml'
-              ? 'Este documento es un XML: no hay imagen de página. Los datos vienen del archivo.'
+              ? 'No hay imagen de página. Los datos vienen del XML del archivo.'
               : 'Todavía no hay imagen de este documento.',
           }),
     );

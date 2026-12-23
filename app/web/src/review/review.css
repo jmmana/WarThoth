@@ -37,6 +37,8 @@
 .rv-reason { font: inherit; color: inherit; background: none; border: 0; padding: var(--war-space-2xs) 0; text-align: start; text-decoration: underline; cursor: pointer; }
 .rv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: var(--war-space-xs) var(--war-space-sm); align-items: start; }
 .rv-grid > *, .rv-tax > * { min-width: 0; }
+.rv-cufe { display: grid; gap: var(--war-space-xs); margin-block-start: var(--war-space-sm); font-size: var(--war-font-size-xs); }
+.rv-cufe textarea { resize: none; font-family: monospace; overflow-wrap: anywhere; }
 .rv-grid .rv-key-description { grid-column: 1 / -1; }
 .rv-header .rv-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .rv-totals .rv-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }

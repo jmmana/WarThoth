@@ -4,12 +4,13 @@ import { createBoundField } from './create-bound-field';
 import { createChoiceField } from './create-choice-field';
 import { createEmptyLine } from './create-empty-line';
 import { familyNames } from './field-labels';
+import { renderCufeField } from './render-cufe-field';
 import { renderLineCard } from './render-line-card';
 import { renderTaxRows } from './render-tax-rows';
 import type { FormContext } from './review-types';
 
 /** The whole editable reading: header, parties, totals, lines and document taxes. */
-export function renderInvoiceForm(context: FormContext): HTMLElement {
+export function renderInvoiceForm(context: FormContext, cufe?: string | null): HTMLElement {
   const { document } = context.draft;
   const section = (title: string, className: string, children: Node[]): HTMLElement =>
     createElement('section', { className: `rv-section ${className}` }, [createElement('h3', { text: title }), ...children]);
@@ -26,7 +27,7 @@ export function renderInvoiceForm(context: FormContext): HTMLElement {
   addLine.dataset['path'] = '/lines';
 
   return createElement('div', { className: 'rv-form' }, [
-    section('Encabezado', 'rv-header', [header]),
+    section('Encabezado', 'rv-header', cufe ? [header, renderCufeField(cufe)] : [header]),
     createElement('div', { className: 'rv-parties' }, [
       section('Emisor', 'rv-party', [grid(document.issuer, '/issuer', ['name', 'tax_id'])]),
       section('Receptor', 'rv-party', [grid(document.receiver, '/receiver', ['name', 'tax_id'])]),

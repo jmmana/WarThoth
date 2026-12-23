@@ -6,8 +6,8 @@ import { isSupportedFile } from '../src/inbox/is-supported-file';
 import { runEachLimited } from '../src/inbox/run-each-limited';
 
 describe('inbox helpers', () => {
-  it('accepts only the four file types', () => {
-    expect(['a.PDF', 'b.png', 'c.jpeg', 'd.jpg', 'e.xml'].every(isSupportedFile)).toBe(true);
+  it('accepts only the supported file types', () => {
+    expect(['a.PDF', 'b.png', 'c.jpeg', 'd.jpg', 'e.xml', 'f.ZIP'].every(isSupportedFile)).toBe(true);
     expect(isSupportedFile('a.pdf.exe')).toBe(false);
   });
   it('refreshes only while something is pending', () => {

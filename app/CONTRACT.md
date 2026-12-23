@@ -18,10 +18,10 @@ Los errores tienen la forma `{"error": {"code", "message"}}`, sin contenido de d
 | Ruta | Uso |
 | --- | --- |
 | `GET /v1/health` | `{status, engine_version, reader: {is_available, name}}` |
-| `POST /v1/documents` | Multipart, un campo `file`. 202 con `DocumentSummary`. Mismo contenido: 200 con el existente y `is_duplicate: true` |
+| `POST /v1/documents` | Multipart, un campo `file` (PDF, PNG, JPG, XML o ZIP de la DIAN). 202 con `DocumentSummary`. Mismo contenido: 200 con el existente y `is_duplicate: true` |
 | `GET /v1/documents?status=&search=&cursor=&limit=` | `{items: DocumentSummary[], next_cursor, counts: {status: n}}`, lo más nuevo primero |
 | `GET /v1/documents/{id}` | `DocumentDetail` |
-| `GET /v1/documents/{id}/pages/{n}` | Imagen PNG de la página, desde 1. Un XML no tiene páginas |
+| `GET /v1/documents/{id}/pages/{n}` | Imagen PNG de la página, desde 1. Un XML no tiene páginas; un ZIP de la DIAN tiene las de su PDF |
 | `POST /v1/documents/{id}/retry` | Repite un documento fallido. 202 |
 | `POST /v1/documents/{id}/revisions` | `{expected_revision, document, reason}`. 201 con `DocumentDetail`. 409 `revision_conflict` si cambió |
 | `POST /v1/documents/{id}/decisions` | `{expected_revision, decision: "approved" \| "returned", reason?}`. 422 `has_blocking_reasons` si hay errores de contrato o faltan datos esenciales. Un aviso aritmético se puede aprobar solo con `reason` |
@@ -52,3 +52,17 @@ type DocumentDetail = DocumentSummary & {
 ```
 
 `InvoiceExtraction` es el [contrato de extracción 0.1](../schemas/invoice-extraction/README.md). La revisión 1 es la lectura del Engine y no se modifica nunca. Cada corrección crea otra revisión, que el Engine vuelve a validar. Una revisión nueva anula la aprobación anterior. `accepted` significa que pasaron las comprobaciones automáticas, no que una persona lo aprobó.
+
+## ZIP de la DIAN
+
+Un ZIP trae un XML de factura y normalmente su PDF. Los datos salen del XML (`source: "xml"`) y el PDF solo se muestra: `page_count` cuenta sus páginas. Todo se lee en memoria, con los límites del Engine; nada se extrae a una ruta tomada del ZIP. Un ZIP rechazado queda `failed` sin páginas; un PDF ilegible deja el documento sin imagen. Con varios PDF se muestran todos y la revisión 1 lleva el aviso `several_pdfs`; si juntos superan el límite de páginas no se muestra ninguna.
+
+`DocumentDetail.metadata` puede traer, además de la identidad de la lectura:
+
+| Campo | Contenido |
+| --- | --- |
+| `cufe` | CUFE o CUDE leído del XML (también en un XML suelto). La interfaz lo muestra y no permite editarlo |
+| `container` | `"zip"` cuando el archivo era un ZIP |
+| `pdf_name` | Nombre del PDF, si el ZIP trae exactamente uno; si no, `null` |
+
+La interfaz muestra el modelo en uso con `reader.name` de `GET /v1/health`, o «sin modelo: solo XML».

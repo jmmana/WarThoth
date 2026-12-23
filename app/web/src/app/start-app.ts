@@ -120,10 +120,11 @@ export async function startApp(root: HTMLElement): Promise<void> {
 
   try {
     const health = await client.getHealth();
-    version.textContent = `Motor ${health.engine_version}`;
+    const model = health.reader.is_available ? `Modelo: ${health.reader.name}` : 'sin modelo: solo XML';
+    version.textContent = `Motor ${health.engine_version} · ${model}`;
     if (!health.reader.is_available) {
       banner.textContent =
-        'No hay un modelo de lectura disponible: por ahora solo se pueden leer archivos XML. ' +
+        'No hay un modelo de lectura disponible: por ahora solo se pueden leer archivos XML y ZIP de la DIAN. ' +
         'Los PDF y las imágenes no se podrán leer.';
       banner.hidden = false;
     }

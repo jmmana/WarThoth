@@ -56,7 +56,7 @@ export type Decision = { revision: number; decision: DecisionKind; reason: strin
 
 export type DocumentDetail = DocumentSummary & {
   failure: { stage: string; code: string; message: string } | null;
-  revisions: Revision[]; decisions: Decision[]; metadata: object;
+  revisions: Revision[]; decisions: Decision[]; metadata: { cufe?: string | null };
 };
 
 export type Health = {
