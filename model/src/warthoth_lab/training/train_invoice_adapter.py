@@ -18,8 +18,9 @@ from .compute_validation_loss import compute_validation_loss
 def train_invoice_adapter(model_name: str, manifest_path: Path, output: Path, options: dict) -> None:
     """Train an adapter until the epochs or the time limit end, saving it and a log on the way."""
     import torch
-    from peft import LoraConfig, get_peft_model
+    from peft import LoraConfig, get_peft_model, set_peft_model_state_dict
     from PIL import Image
+    from safetensors.torch import load_file
     from transformers import AutoModelForImageTextToText, AutoProcessor
 
     rank, world = int(os.environ.get("RANK", 0)), int(os.environ.get("WORLD_SIZE", 1))
@@ -49,6 +50,15 @@ def train_invoice_adapter(model_name: str, manifest_path: Path, output: Path, op
     is_cuda = device.startswith("cuda")
     scaler = torch.amp.GradScaler("cuda", enabled=is_cuda)
 
+    first_step, earlier_seconds = 1, 0.0
+    if options["resume"]:
+        previous = Path(options["resume"])
+        state = torch.load(previous / "training-state.pt", map_location="cpu", weights_only=True)
+        set_peft_model_state_dict(model, load_file(previous / "adapter" / "adapter_model.safetensors"))
+        optimizer.load_state_dict(state["optimizer"])
+        scaler.load_state_dict(state["scaler"])
+        first_step, earlier_seconds = state["step"] + 1, state["seconds"]
+
     rows = [json.loads(line) for line in manifest_path.read_text(encoding="utf-8").splitlines()]
     exam = [row for row in rows if row["split"] == "validation"][:options["exam_size"]][rank::world]
     rows = [row for row in rows if row["split"] == "train"]
@@ -68,8 +78,8 @@ def train_invoice_adapter(model_name: str, manifest_path: Path, output: Path, op
         summary = {"model": model_name, **source, **options, "rows": len(rows), "steps": steps, "world": world,
                    "trainable_parameters": sum(parameter.numel() for parameter in trainable),
                    "total_parameters_with_adapter": total, "end_token": end_token}
-        (output / "training-config.json").write_text(json.dumps(summary, indent=2) + "\n")
-        print(json.dumps(summary), flush=True)
+        (output / "training-config.json").write_text(json.dumps(summary, indent=2, default=str) + "\n")
+        print(json.dumps(summary, default=str), flush=True)
 
     def load_inputs(row: dict) -> dict:
         """Load the pages of a row and build its inputs."""
@@ -85,20 +95,25 @@ def train_invoice_adapter(model_name: str, manifest_path: Path, output: Path, op
                 yield inputs
 
     def save_adapter(step: int) -> None:
-        """Save the adapter from the first process."""
+        """Save the adapter and what another session needs to go on, from the first process."""
         if rank == 0:
             model.save_pretrained(output / "adapter")
+            torch.save({"step": step, "seconds": earlier_seconds + time.monotonic() - started,
+                        "optimizer": optimizer.state_dict(), "scaler": scaler.state_dict()},
+                       output / "training-state.pt")
             (output / "last-step.txt").write_text(f"{step}\n")
 
     model.train()
     started = last_saved = time.monotonic()
-    skipped, step, longest = 0, 0, 0
+    skipped, step, longest = 0, first_step - 1, 0
     with open(output / "training-log.jsonl" if rank == 0 else os.devnull, "w", encoding="utf-8") as log:
-        for step in range(1, steps + 1):
-            elapsed = time.monotonic() - started
+        for step in range(first_step, steps + 1):
+            session_seconds = time.monotonic() - started
+            elapsed = earlier_seconds + session_seconds
             # The schedule follows whichever ends first, steps or time, so a cut run still decays.
             progress = max((step - 1) / steps, elapsed / options["time_limit"])
-            is_finished = torch.tensor(float(elapsed > options["time_limit"]), device=device)
+            is_session_over = options["session_limit"] and session_seconds > options["session_limit"]
+            is_finished = torch.tensor(float(bool(is_session_over) or elapsed > options["time_limit"]), device=device)
             if world > 1:
                 torch.distributed.all_reduce(is_finished)
                 shared = torch.tensor(progress, device=device)

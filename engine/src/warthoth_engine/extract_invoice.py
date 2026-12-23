@@ -49,7 +49,8 @@ def extract_invoice(path: Path, reader: PageReader | None, tolerance: Decimal = 
     try:
         data = read_input_file(path, limits.max_bytes)
         result["metadata"]["input_sha256"] = hashlib.sha256(data).hexdigest()
-        lost_values, is_cut, package_reasons, found_country = [], False, [], None
+        lost_values, is_cut, package_reasons = [], False, []
+        found_country = model_country = None
         is_zip = is_zip_content(data)
         if is_zip or is_xml_content(data):
             identity, fingerprint = build_run_identity(reader, tolerance, limits, True, country)
@@ -87,7 +88,7 @@ def extract_invoice(path: Path, reader: PageReader | None, tolerance: Decimal = 
 
             stage = "normalize"
             if reader.is_standard:
-                found_country = _read_country(answer)
+                model_country = _read_country(answer)
                 answer = rename_standard_answer(answer)
             document = build_contract_document(answer, has_contract_format=reader.adapter is not None)
             lost_values = list_lost_values(answer, document)
@@ -99,7 +100,8 @@ def extract_invoice(path: Path, reader: PageReader | None, tolerance: Decimal = 
                   "arithmetic": case["checks"]}
         reasons = build_review_reasons(checks, lost_values, is_cut, case["decision"] != "auto_accepted")
         reasons += package_reasons
-        found_country = found_country or detect_country(document)
+        # A currency of a single country is printed evidence; the model sometimes guesses another one.
+        found_country = found_country or detect_country(document) or model_country
         # The declared country is kept, but a person must look when the invoice says otherwise.
         if country and found_country and country != found_country:
             reasons.append({"code": "country_mismatch", "path": "/country",

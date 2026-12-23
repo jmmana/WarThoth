@@ -26,6 +26,9 @@ def run_training_command() -> None:
     parser.add_argument("--exam-size", type=int, default=24, help="validation documents of each exam; 0 for none")
     parser.add_argument("--exam-every", type=int, default=100, help="steps between exams")
     parser.add_argument("--seed", type=int, default=7)
+    parser.add_argument("--session-limit", type=float, default=None,
+                        help="seconds before this session stops, to go on later with --resume")
+    parser.add_argument("--resume", type=Path, default=None, help="output folder of the previous session")
     options = vars(parser.parse_args())
     train_invoice_adapter(options.pop("model"), options.pop("manifest"), options.pop("output"), options)
 

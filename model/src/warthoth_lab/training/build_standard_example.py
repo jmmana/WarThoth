@@ -21,12 +21,14 @@ def build_standard_example(row: dict, lead: str) -> tuple[str, str]:
     if values is None:
         omitted.append("country_fields")
     is_hidden = int(hashlib.sha256(row["id"].encode()).hexdigest(), 16) % 100 < _SHARE_WITHOUT_COUNTRY
-    declared = None if is_hidden and not values else country
     invoice = build_standard_invoice(row["reference"], country, values)
+    if is_hidden and values is not None:
+        # Without a country the prompt cannot name its own fields, so the answer has none either.
+        invoice["country_fields"] = {}
     # Only the generator knows the printed name of a foreign tax; Colombian names come from the tax code.
     if row.get("tax_name"):
         for tax in [*invoice["taxes"], *(tax for line in invoice["lines"] for tax in line["taxes"])]:
             tax["name"] = row["tax_name"]
     del invoice["schema_version"]
     answer = json.dumps(remove_omitted_fields(invoice, omitted), ensure_ascii=False, separators=(",", ":"))
-    return build_standard_prompt(lead, declared, omitted), answer
+    return build_standard_prompt(lead, None if is_hidden else country, omitted), answer

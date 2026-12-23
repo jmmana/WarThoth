@@ -139,6 +139,19 @@ def test_standard_answer_gives_the_same_document_and_its_country(tmp_path):
     assert result["metadata"]["country"] == "CO"
 
 
+@pytest.mark.parametrize("guess", ["ES", "COP", None])
+def test_printed_currency_corrects_the_guessed_country(tmp_path, guess):
+    """An invoice in Colombian pesos is from Colombia, whatever country the model wrote."""
+    standard = extract_invoice(save_image(tmp_path / "page.png"), ReplayReader(F1))
+    answer = build_public_result(standard)["invoice"] | {"country": guess, "currency": "COP"}
+
+    class StandardReader(ReplayReader):
+        is_standard = True
+
+    result = extract_invoice(tmp_path / "page.png", StandardReader(json.dumps(answer)))
+    assert result["metadata"]["country"] == "CO"
+
+
 def test_long_invoice_keeps_the_reading_that_adds_up(tmp_path):
     """The whole reading lost the line of the second page, and the pages together have both."""
     single = extract_invoice(save_image(tmp_path / "page.png"), ReplayReader(F1))
