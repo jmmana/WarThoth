@@ -57,6 +57,12 @@ def test_disagreement_and_unprinted_values_stay_omitted(document, row):
     assert "lines.unit_price" in completed["omitted_fields"]
 
 
+def test_two_empty_answers_do_not_confirm_an_essential_field(document):
+    """An optional field may be absent, but nobody teaches an invoice without date."""
+    scalars = build_teacher_consensus(document, copy.deepcopy(document), READING)["scalars"]
+    assert "header.issue_date" not in scalars and scalars["header.due_date"] is None
+
+
 def test_annotation_and_arithmetic_have_the_last_word(document, row):
     """Lines that contradict the annotation, or amounts that do not add up, are not taught."""
     wrong = copy.deepcopy(document)
