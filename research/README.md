@@ -2,6 +2,8 @@
 
 **Protocolo en preparación** · [Resultados](RESULTS.md) · [Artículo](MANUSCRIPT.md) · [Diez candidatos](MODELS.md) · [Épica de investigación](https://github.com/jmmana/WarThoth/issues/16) · [English summary](MANUSCRIPT.md#abstract)
 
+**[Fotos y escaneos reales de facturas y recibos](REAL-IMAGES.md)** · Fuentes en español, inglés y portugués con enlaces a imágenes, anotaciones y condiciones de uso.
+
 WarThoth busca entrenar un modelo propio que extraiga datos de documentos empresariales en equipos locales. El primer experimento estudia facturas. Las órdenes de compra siguen siendo una prioridad del producto y tendrán su propia evaluación de cantidades solicitadas, fechas y condiciones de entrega.
 
 **Pregunta principal.** Con un mismo límite de errores críticos, ¿qué proporción de facturas de emisores y formatos desconocidos puede procesar un modelo compacto después de aprender de varios modelos y de ejemplos verificados?
