@@ -246,7 +246,8 @@ def test_rendered_pages_and_manifest(tmp_path):
     with sync_api.sync_playwright() as playwright:
         browser = playwright.chromium.launch()
         page = browser.new_page()
-        for document in DOCUMENTS[: len(list_layouts()) * 2]:
+        mixed = [build_document(31, index, True) for index in range(60)]
+        for document in DOCUMENTS[: len(list_layouts()) * 2] + mixed:
             page.set_viewport_size({"width": document["layout"]["width"], "height": 800})
             render_page_images(page, document["html"], document["layout"], 1)
             clipped = page.evaluate("""() => [...document.querySelectorAll('[data-field]')].filter(element => {

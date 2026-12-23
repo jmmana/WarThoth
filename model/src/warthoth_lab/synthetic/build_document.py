@@ -12,6 +12,7 @@ from .list_layouts import list_layouts
 from .list_parties import list_parties
 from .render_invoice_html import render_invoice_html
 from .vary_layout_style import vary_layout_style
+from .vary_line_columns import vary_line_columns
 
 
 def _choose_country(seed: str) -> str:
@@ -28,6 +29,8 @@ def build_document(seed: int, index: int, has_countries: bool = False) -> dict:
     layout = layouts[order[index % len(layouts)]]
     document_seed = f"{seed}:{index}"
     layout = vary_layout_style(layout, document_seed)
+    if has_countries:
+        layout = vary_line_columns(layout, document_seed)
     country = _choose_country(document_seed) if has_countries else "CO"
     style = list_country_styles().get(country)
     if style:
