@@ -22,8 +22,11 @@ def build_standard_example(row: dict, lead: str) -> tuple[str, str]:
         omitted.append("country_fields")
     is_hidden = int(hashlib.sha256(row["id"].encode()).hexdigest(), 16) % 100 < _SHARE_WITHOUT_COUNTRY
     declared = None if is_hidden and not values else country
-    document_type = row["reference"]["family"]
     invoice = build_standard_invoice(row["reference"], country, values)
+    # Only the generator knows the printed name of a foreign tax; Colombian names come from the tax code.
+    if row.get("tax_name"):
+        for tax in [*invoice["taxes"], *(tax for line in invoice["lines"] for tax in line["taxes"])]:
+            tax["name"] = row["tax_name"]
     del invoice["schema_version"]
     answer = json.dumps(remove_omitted_fields(invoice, omitted), ensure_ascii=False, separators=(",", ":"))
-    return build_standard_prompt(lead, declared, omitted, document_type), answer
+    return build_standard_prompt(lead, declared, omitted), answer

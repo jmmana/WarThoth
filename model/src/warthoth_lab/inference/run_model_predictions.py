@@ -4,7 +4,7 @@ import json
 import time
 from pathlib import Path
 
-from .build_extraction_prompt import build_extraction_prompt
+from ..training.build_training_example import build_training_example
 from .disable_grouped_attention import disable_grouped_attention
 from .list_model_settings import list_model_settings
 
@@ -13,7 +13,7 @@ _TOKEN_LIMITS = {"read": 4096, "extract": 8192}
 
 def run_model_predictions(model_name: str, manifest_path: Path, output_directory: Path, limit: int | None = None,
                           split: str | None = None, adapter: Path | None = None, shard: tuple[int, int] = (0, 1),
-                          tasks: tuple[str, ...] = ("read", "extract")) -> None:
+                          tasks: tuple[str, ...] = ("read", "extract"), is_standard: bool = False) -> None:
     """Run the tasks of a model, optionally with a trained adapter, and save raw outputs per document."""
     import torch
     from PIL import Image
@@ -46,7 +46,7 @@ def run_model_predictions(model_name: str, manifest_path: Path, output_directory
             for row in rows:
                 result = {"id": row["id"], "output": None}
                 prompt = (settings["read_prompt"] if task == "read"
-                          else build_extraction_prompt(settings["extract_lead"], row.get("omitted_fields", ())))
+                          else build_training_example(row, settings["extract_lead"], is_standard)[0])
                 torch.cuda.reset_peak_memory_stats()
                 started = time.perf_counter()
                 try:

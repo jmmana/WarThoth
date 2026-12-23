@@ -5,6 +5,7 @@ import random
 from decimal import Decimal
 
 from .compute_rounded_amount import compute_rounded_amount
+from .list_language_names import list_language_names
 from .list_products import list_products
 
 _DETAILS = ("referencia especial para bodega principal", "incluye instalación y pruebas en sitio",
@@ -57,14 +58,16 @@ def _build_document_number(generator: random.Random, prefix: str, year: int) -> 
 
 
 def _build_line(generator: random.Random, position: int, profile: str, places: int, is_dollar: bool,
-                can_discount: bool, products: list[str]) -> dict:
+                can_discount: bool, products: list[str], country: dict | None = None) -> dict:
     """Build one line with its tax."""
-    unit = generator.choice(_UNITS)
+    unit = generator.choice(country["units"] if country else _UNITS)
     quantity = Decimal(generator.randint(1, 40))
-    if unit in ("KG", "HORA", "MT", "GL") and generator.random() < 0.45:
+    if unit in ("KG", "HORA", "MT", "GL", "HR", "H", "Std", "ORE", "LT") and generator.random() < 0.45:
         places_shown = generator.choice((1, 2, 3))
         quantity += Decimal(generator.randrange(1, 10 ** places_shown)).scaleb(-places_shown)
-    if is_dollar:
+    if country:
+        unit_price = Decimal(generator.randint(80, 60000)) * country["scale"] / 100
+    elif is_dollar:
         unit_price = Decimal(generator.randint(100, 90000)) / 100
     else:
         unit_price = Decimal(generator.randint(8, 4000) * 100 + generator.choice((0, 0, 50, 90)))
@@ -74,13 +77,15 @@ def _build_line(generator: random.Random, position: int, profile: str, places: i
     discount = compute_rounded_amount(gross * percent / 100, places)
     base = gross - discount
     code, rate = "IVA", "19"
-    if profile == "mixed":
+    if country:
+        rate = generator.choice(country["rates"])
+    elif profile == "mixed":
         rate = generator.choice(("19", "19", "5", "0"))
     elif profile == "consumption":
         code, rate = generator.choice((("INC", "8"), ("INC", "8"), ("IVA", "19")))
     amount = compute_rounded_amount(base * Decimal(rate) / 100, places)
     description = generator.choice(products)
-    if generator.random() < 0.2:
+    if generator.random() < 0.2 and (not country or country["language"] == "es"):
         description += f", {generator.choice(_DETAILS).format(number=generator.randrange(100, 99999))}"
     return {
         "printed_line_number": str(position + 1),
@@ -115,16 +120,25 @@ def _build_withholdings(generator: random.Random, subtotal: Decimal, vat: Decima
             for code, rate, base, amount, per_thousand in taxes]
 
 
-def build_invoice_facts(seed: str, layout: dict, issuer: dict, receiver: dict) -> dict:
-    """Build the facts of one document from a seed, limited to what the layout can show."""
+def build_invoice_facts(seed: str, layout: dict, issuer: dict, receiver: dict,
+                        country: dict | None = None) -> dict:
+    """Build the facts of one document from a seed, limited to what the layout can show; Colombian by default."""
     generator = random.Random(f"{seed}:facts")
     family = generator.choices(("invoice", "credit_note", "debit_note"), weights=(70, 18, 12))[0]
-    is_dollar = generator.random() < 0.12 and layout["has_currency"]
+    is_dollar = generator.random() < 0.12 and layout["has_currency"] and not country
     places = 2 if is_dollar else layout["decimals"]
     profile = generator.choices(("standard", "mixed", "consumption"), weights=(35, 50, 15))[0]
     can_discount = "discount" in layout["columns"]
     products = list_products(layout["split"])
-    lines = [_build_line(generator, position, profile, places, is_dollar, can_discount, products)
+    if country:
+        names = list_language_names(country["language"], layout["split"])
+        if names["products"]:
+            products = [f"{noun} {quality} {size}" for noun in names["products"] for quality in names["qualities"]
+                        for size in names["sizes"]]
+        has_one_rate = country.get("has_single_rate") or generator.random() < 0.5
+        rates = (generator.choice(country["rates"]),) if has_one_rate else country["rates"]
+        country = {**country, "rates": rates, "units": names["units"]}
+    lines = [_build_line(generator, position, profile, places, is_dollar, can_discount, products, country)
              for position in range(min(_count_lines(generator), layout["line_limit"]))]
 
     subtotal = sum(Decimal(line["taxable_base"]) for line in lines)
@@ -141,25 +155,30 @@ def build_invoice_facts(seed: str, layout: dict, issuer: dict, receiver: dict) -
     tax_total = sum(amount for _, amount in grouped.values())
     vat = sum(amount for (code, _), (_, amount) in grouped.items() if code == "IVA")
     withholdings = []
-    if not is_dollar and generator.random() < 0.5:
+    if not is_dollar and not country and generator.random() < 0.5:
         withholdings = _build_withholdings(generator, subtotal, vat, places)
     withheld = sum(Decimal(tax["amount"]) for tax in withholdings)
     charge = None
     if "charge_total" in layout["totals"] and generator.random() < 0.2:
-        charge = compute_rounded_amount(Decimal(generator.randint(5, 90)) * (1 if is_dollar else 1000), places)
+        charge = compute_rounded_amount(Decimal(generator.randint(5, 90)) * (country["scale"] if country else 1 if is_dollar else 1000), places)
     grand_total = subtotal + tax_total + (charge or 0)
 
     issue_date = datetime.date(2025, 1, 1) + datetime.timedelta(days=generator.randrange(720))
     due_date = issue_date + datetime.timedelta(days=generator.choice((0, 15, 30, 45, 60)))
     prefix = {"invoice": "FE", "credit_note": "NC", "debit_note": "ND"}[family]
+    order_prefix = "OC"
+    if country:
+        prefix = generator.choice({"invoice": ("F", "FAC", "INV", "A"), "credit_note": ("NC", "CN"),
+                                   "debit_note": ("ND", "DN")}[family])
+        order_prefix = generator.choice(("OC", "PO", "PED"))
     return {
         "family": family,
         "header": {
             "number": _build_document_number(generator, prefix, issue_date.year),
             "issue_date": issue_date.isoformat(),
             "due_date": due_date.isoformat(),
-            "currency": "USD" if is_dollar else "COP",
-            "purchase_order_reference": f"OC-{generator.randint(1000, 999999)}" if generator.random() < 0.55 else None,
+            "currency": country["currency"] if country else "USD" if is_dollar else "COP",
+            "purchase_order_reference": f"{order_prefix}-{generator.randint(1000, 999999)}" if generator.random() < 0.55 else None,
         },
         "issuer": issuer,
         "receiver": receiver,

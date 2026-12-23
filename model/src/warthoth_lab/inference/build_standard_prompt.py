@@ -17,9 +17,11 @@ _RULES = (
 )
 
 
-def build_standard_prompt(lead: str, country: str | None = None, omitted: list[str] | tuple[str, ...] = (),
-                          document_type: str = "invoice") -> str:
+def build_standard_prompt(lead: str, country: str | None = None, omitted: list[str] | tuple[str, ...] = ()) -> str:
     """Build the prompt with the declared country and its own fields, without the omitted fields."""
+    # The document type is not known before reading, so the fields of every type are offered.
+    own_fields = {field: "" for document_type in ("invoice", "credit_note", "debit_note")
+                  for field in list_country_fields(country, document_type)}
     template = {
         "country": "", "document_type": "", "number": "", "issue_date": "", "due_date": "", "currency": "",
         "purchase_order_reference": "", "issuer": _PARTY, "receiver": _PARTY,
@@ -27,7 +29,7 @@ def build_standard_prompt(lead: str, country: str | None = None, omitted: list[s
                    "unit_price": "", "discount": "", "taxable_base": "", "total": "", "taxes": [_TAX]}],
         "taxes": [_TAX],
         "totals": {"subtotal": "", "discount": "", "charges": "", "tax": "", "withholding": "", "total": ""},
-        "country_fields": dict.fromkeys(list_country_fields(country, document_type), ""),
+        "country_fields": own_fields,
     }
     text = json.dumps(remove_omitted_fields(template, omitted), ensure_ascii=False, indent=1)
     return f"{lead}\nCountry: {country or 'not given'}\n{text}\n{_RULES}"

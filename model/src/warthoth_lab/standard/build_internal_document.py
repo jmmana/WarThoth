@@ -6,9 +6,15 @@ _CODE_BY_NAME = {name: code for code, (_, name) in TAX_KINDS.items() if name}
 _CODE_BY_TYPE = {"vat": "IVA", "consumption": "INC"}
 
 
+def find_tax_code(kind: object, name: object) -> str:
+    """Find the internal code of a tax by its local name or else by its type."""
+    return (_CODE_BY_NAME.get(name) if isinstance(name, str) else None) or (
+        _CODE_BY_TYPE.get(kind, "OTHER") if isinstance(kind, str) else "OTHER")
+
+
 def _build_taxes(taxes: list[dict]) -> list[dict]:
-    """Return the internal code of every tax, by its local name or else by its type."""
-    return [{"code": _CODE_BY_NAME.get(tax["name"]) or _CODE_BY_TYPE.get(tax["type"], "OTHER"),
+    """Return the internal code of every tax."""
+    return [{"code": find_tax_code(tax["type"], tax["name"]),
              **{field: tax[field] for field in TAX}, "is_withholding": tax["type"] == "withholding"}
             for tax in taxes]
 

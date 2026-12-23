@@ -9,6 +9,7 @@ from .build_contract_document import build_contract_document
 from .compute_reading_recall import compute_reading_recall
 from .list_model_settings import list_model_settings
 from .parse_model_json import parse_model_json
+from .rename_standard_answer import rename_standard_answer
 from .run_model_predictions import run_model_predictions
 
 
@@ -17,12 +18,16 @@ def _load_rows(path: Path) -> list[dict]:
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
 
 
-def _normalize_predictions(source: Path, target: Path, has_contract_format: bool) -> None:
+def _normalize_predictions(source: Path, target: Path, has_contract_format: bool,
+                           is_standard: bool = False) -> None:
     """Write contract documents from raw answers, keeping unreadable answers as they are."""
     with target.open("w", encoding="utf-8") as output:
         for row in _load_rows(source):
             answer = parse_model_json(row["output"] or "")
             if answer is not None:
+                if is_standard:
+                    row.update(country=answer.get("country"), country_fields=answer.get("country_fields"))
+                    answer = rename_standard_answer(answer)
                 row["output"] = build_contract_document(answer, has_contract_format)
             output.write(json.dumps(row, ensure_ascii=False) + "\n")
 
@@ -52,19 +57,22 @@ def run_inference_command() -> None:
     predict.add_argument("--adapter", type=Path, default=None)
     predict.add_argument("--shard", type=int, nargs=2, default=(0, 1), metavar=("INDEX", "COUNT"))
     predict.add_argument("--tasks", nargs="+", choices=("read", "extract"), default=("read", "extract"))
+    predict.add_argument("--standard", action="store_true", help="ask for the standard invoice with its country")
     normalize = commands.add_parser("normalize")
     normalize.add_argument("source", type=Path)
     normalize.add_argument("target", type=Path)
     normalize.add_argument("--trained", action="store_true", help="answers come from a model trained on the contract")
+    normalize.add_argument("--standard", action="store_true", help="answers use the standard invoice format")
     recall = commands.add_parser("recall")
     recall.add_argument("manifest", type=Path)
     recall.add_argument("predictions", type=Path)
     options = parser.parse_args()
     if options.command == "predict":
         run_model_predictions(options.model, options.manifest, options.output, options.limit,
-                              options.split, options.adapter, tuple(options.shard), tuple(options.tasks))
+                              options.split, options.adapter, tuple(options.shard), tuple(options.tasks), options.standard)
     elif options.command == "normalize":
-        _normalize_predictions(options.source, options.target, options.trained)
+        _normalize_predictions(options.source, options.target, options.trained or options.standard,
+                               options.standard)
     else:
         _print_reading_recall(options.manifest, options.predictions)
 

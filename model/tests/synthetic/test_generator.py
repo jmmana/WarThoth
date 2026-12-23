@@ -11,6 +11,8 @@ from warthoth_lab.contract.list_contract_errors import list_contract_errors
 from warthoth_lab.synthetic.build_document import build_document
 from warthoth_lab.synthetic.compute_check_digit import compute_check_digit
 from warthoth_lab.synthetic.compute_page_breaks import compute_page_breaks
+from warthoth_lab.synthetic.list_country_parties import list_country_parties
+from warthoth_lab.synthetic.list_country_styles import list_country_styles
 from warthoth_lab.synthetic.list_layouts import list_layouts
 from warthoth_lab.synthetic.list_parties import list_parties
 from warthoth_lab.synthetic.list_products import list_products
@@ -327,3 +329,34 @@ def test_numbers_codes_and_quantities_vary():
     assert any(number.isdigit() for number in numbers) and any("-" in number for number in numbers)
     assert any(code.isdigit() and len(code) == 13 for code in codes)
     assert any(code.isdigit() and len(code) < 13 for code in codes) and any(not code.isdigit() for code in codes)
+
+
+def test_countries_are_labelled_as_printed():
+    """Foreign documents print their own currency, tax id, tax name and amounts, and only Colombia its own fields."""
+    documents = [build_document(31, index, True) for index in range(420)]
+    assert len({document["country"] for document in documents}) == 20
+    for document in documents:
+        label, layout = document["label"], document["layout"]
+        assert list_contract_errors(label) == [], document["id"]
+        fields = read_page(document["html"]).fields
+        for field, value in document["country_values"].items():
+            assert fields.get(f"/country_values/{field}") == value
+        if document["country"] == "CO":
+            continue
+        assert document["country_values"] == {}
+        assert fields["/issuer/tax_id"] == label["issuer"]["tax_id"]
+        marks = {"latin": (".", ","), "us": (",", "."), "space": ("\u00a0", ",")}[layout["number_style"]]
+        for field, value in label["totals"].items():
+            if value is not None:
+                assert fields[f"/totals/{field}"].replace(marks[0], "").replace(marks[1], ".") == value
+        assert all(text == document["tax_name"] for pointer, text in fields.items()
+                   if re.search(r"taxes/\d+/code$", pointer))
+
+
+def test_foreign_companies_never_cross_splits():
+    """Names and tax ids of one country are divided between the splits."""
+    for country in list_country_styles():
+        pools = [list_country_parties(country, split) for split in ("train", "validation", "test")]
+        for field in ("number", "name"):
+            values = [{party[field].casefold() for party in pool} for pool in pools]
+            assert not (values[0] & values[1] or values[0] & values[2] or values[1] & values[2])

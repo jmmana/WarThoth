@@ -13,7 +13,8 @@ from .apply_degradation import apply_degradation
 PIXEL_SCALE = 1.5
 
 
-def generate_dataset(count: int, seed: int, output: Path, variants: int = 1) -> int:
+def generate_dataset(count: int, seed: int, output: Path, variants: int = 1,
+                     has_countries: bool = False) -> int:
     """Write count documents and their manifest to output; return the number of records."""
     images_folder = output / "images"
     images_folder.mkdir(parents=True, exist_ok=True)
@@ -22,7 +23,7 @@ def generate_dataset(count: int, seed: int, output: Path, variants: int = 1) -> 
         browser = playwright.chromium.launch()
         page = browser.new_page(device_scale_factor=PIXEL_SCALE)
         for index in range(count):
-            document = build_document(seed, index)
+            document = build_document(seed, index, has_countries)
             sheets = render_page_images(page, document["html"], document["layout"], PIXEL_SCALE)
             for variant in range(variants):
                 identifier = f"{document['id']}-v{variant}"
@@ -39,6 +40,7 @@ def generate_dataset(count: int, seed: int, output: Path, variants: int = 1) -> 
                     "id": identifier, "images": paths, "reference": document["label"], "split": document["split"],
                     "layout": document["layout"]["id"], "degradation": degradation, "seed": seed,
                     "groups": {**document["groups"], "document": document["id"]},
+                    **{name: document[name] for name in ("country", "country_values", "tax_name") if name in document},
                 }
                 manifest.write(json.dumps(record, ensure_ascii=False) + "\n")
                 records += 1

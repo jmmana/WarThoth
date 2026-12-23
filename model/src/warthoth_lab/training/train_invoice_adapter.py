@@ -6,10 +6,9 @@ import random
 import time
 from pathlib import Path
 
-from ..inference.build_extraction_prompt import build_extraction_prompt
 from ..inference.disable_grouped_attention import disable_grouped_attention
 from ..inference.list_model_settings import list_model_settings
-from .build_training_answer import build_training_answer
+from .build_training_example import build_training_example
 from .build_training_inputs import build_training_inputs
 from .compute_answer_loss import compute_answer_loss
 from .compute_learning_rate import compute_learning_rate
@@ -52,7 +51,8 @@ def train_invoice_adapter(model_name: str, manifest_path: Path, output: Path, op
     rows = [json.loads(line) for line in manifest_path.read_text(encoding="utf-8").splitlines()]
     rows = [row for row in rows if row["split"] == "train"]
     if options["longest_first"]:
-        rows.sort(key=lambda row: (len(row["images"]), len(build_training_answer(row["reference"]))), reverse=True)
+        rows.sort(key=lambda row: (len(row["images"]), len(build_training_example(
+            row, settings["extract_lead"], options["standard"])[1])), reverse=True)
     rows = rows[:options["limit"]]
     order = []
     for epoch in range(options["epochs"]):
@@ -101,11 +101,8 @@ def train_invoice_adapter(model_name: str, manifest_path: Path, output: Path, op
             for index in batch:
                 row = rows[index]
                 images = [Image.open(manifest_path.parent / name).convert("RGB") for name in row["images"]]
-                # Public datasets annotate fewer fields, so the page is asked only for those.
-                omitted = row.get("omitted_fields", ())
-                inputs = build_training_inputs(
-                    processor, images, build_extraction_prompt(settings["extract_lead"], omitted),
-                    build_training_answer(row["reference"], omitted), end_token)
+                prompt, answer = build_training_example(row, settings["extract_lead"], options["standard"])
+                inputs = build_training_inputs(processor, images, prompt, answer, end_token)
                 if inputs["input_ids"].shape[1] > options["token_limit"]:
                     skipped += 1
                     continue

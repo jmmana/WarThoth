@@ -17,6 +17,7 @@ def run_training_command() -> None:
     parser.add_argument("--epochs", type=int, default=2)
     parser.add_argument("--limit", type=int, default=None)
     parser.add_argument("--longest-first", action="store_true", help="use the longest documents, to test memory")
+    parser.add_argument("--standard", action="store_true", help="learn the standard invoice with its country")
     parser.add_argument("--rank", type=int, default=32)
     parser.add_argument("--learning-rate", type=float, default=1e-4)
     parser.add_argument("--accumulation", type=int, default=4, help="documents per GPU and step")

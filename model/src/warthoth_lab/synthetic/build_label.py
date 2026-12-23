@@ -1,5 +1,7 @@
 """Contract label that holds only the values the page prints."""
 
+from .format_tax_id import format_tax_id
+
 
 def build_label(facts: dict, printed: set[str]) -> dict:
     """Keep each fact whose pointer was printed and set every other field to null."""
@@ -20,11 +22,8 @@ def build_label(facts: dict, printed: set[str]) -> dict:
     def build_party(role: str) -> dict:
         """Build one party with its NIT exactly as printed."""
         party = facts[role]
-        number = party["number"]
-        if facts["has_dotted_tax_id"]:
-            number = f"{int(number):,}".replace(",", ".")
         return {"name": select_printed(f"/{role}/name", party["name"]),
-                "tax_id": select_printed(f"/{role}/tax_id", f"{number}-{party['check_digit']}")}
+                "tax_id": select_printed(f"/{role}/tax_id", format_tax_id(party, facts["has_dotted_tax_id"]))}
 
     lines = []
     for index, line in enumerate(facts["lines"]):

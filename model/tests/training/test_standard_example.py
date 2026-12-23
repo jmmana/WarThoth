@@ -31,7 +31,9 @@ def read_template(prompt: str) -> dict:
 def test_answer_has_the_fields_the_prompt_asks_for(omitted):
     row = {"id": "a", "reference": F1, "country": "CO", "country_values": {"cufe": "abc"}, "omitted_fields": omitted}
     prompt, answer = build_standard_example(row, "Read.")
-    assert "Country: CO" in prompt and collect_keys(read_template(prompt)) == collect_keys(json.loads(answer))
+    assert "Country: CO" in prompt
+    # The prompt also offers the field of the notes, because the type is unknown before reading.
+    assert collect_keys(read_template(prompt)) - {"country_fields.cude"} == collect_keys(json.loads(answer))
     assert json.loads(answer)["country_fields"] == {"cufe": "abc", "dian_resolution": None}
 
 
@@ -52,3 +54,20 @@ def test_field_names():
     assert map_standard_field("lines.line_total") == ["lines.total"]
     assert map_standard_field("lines.taxes.code") == ["lines.taxes.type", "lines.taxes.name"]
     assert map_standard_field("header_taxes") == ["taxes"] and map_standard_field("lines") == ["lines"]
+
+
+def test_trained_answer_returns_to_the_reference():
+    """The answer learned for every country, read back, is the reference it was built from."""
+    from warthoth_lab.inference.build_contract_document import build_contract_document
+    from warthoth_lab.inference.rename_standard_answer import rename_standard_answer
+    from warthoth_lab.synthetic.build_document import build_document
+
+    for index in range(120):
+        document = build_document(5, index, True)
+        row = {**document, "reference": document["label"]}
+        prompt, answer = build_standard_example(row, "Read")
+        answer = json.loads(answer)
+        assert answer["country"] == document["country"]
+        assert answer["country_fields"] == document["country_values"]
+        assert '"cude"' in prompt or document["country"] != "CO"
+        assert build_contract_document(rename_standard_answer(answer), True) == document["label"]
