@@ -2,6 +2,8 @@
 
 import json
 
+from ..contract.remove_omitted_fields import remove_omitted_fields
+
 _PARTY = {"name": "", "tax_id": ""}
 _TAX = {"code": "", "rate": "", "taxable_base": "", "amount": "", "is_withholding": False}
 _TEMPLATE = {
@@ -24,6 +26,7 @@ _RULES = (
 )
 
 
-def build_extraction_prompt(lead: str) -> str:
-    """Build the extraction prompt from the lead sentence each model was trained with."""
-    return f"{lead}\n{json.dumps(_TEMPLATE, ensure_ascii=False, indent=1)}\n{_RULES}"
+def build_extraction_prompt(lead: str, omitted: list[str] | tuple[str, ...] = ()) -> str:
+    """Build the extraction prompt from the lead sentence of a model, without the omitted fields."""
+    template = remove_omitted_fields(_TEMPLATE, omitted)
+    return f"{lead}\n{json.dumps(template, ensure_ascii=False, indent=1)}\n{_RULES}"

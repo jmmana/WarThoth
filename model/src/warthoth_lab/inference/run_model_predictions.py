@@ -36,17 +36,17 @@ def run_model_predictions(model_name: str, manifest_path: Path, output_directory
                 "longest_edge": settings["max_pixels"]}
         template_options["processor_kwargs"] = {"images_kwargs": {"size": size}}
 
-    prompts = {"read": settings["read_prompt"]}
-    if settings["extract_lead"]:
-        prompts["extract"] = build_extraction_prompt(settings["extract_lead"])
+    available = ["read", "extract"] if settings["extract_lead"] else ["read"]
 
     rows = [json.loads(line) for line in manifest_path.read_text(encoding="utf-8").splitlines()]
     rows = [row for row in rows if split in (None, row["split"])][:limit][shard[0]::shard[1]]
     label = f"{model_name}-tuned" if adapter else model_name
-    for task, prompt in ((name, text) for name, text in prompts.items() if name in tasks):
+    for task in (name for name in available if name in tasks):
         with (output_directory / f"{label}-{task}-{shard[0]}.jsonl").open("w", encoding="utf-8") as output:
             for row in rows:
                 result = {"id": row["id"], "output": None}
+                prompt = (settings["read_prompt"] if task == "read"
+                          else build_extraction_prompt(settings["extract_lead"], row.get("omitted_fields", ())))
                 torch.cuda.reset_peak_memory_stats()
                 started = time.perf_counter()
                 try:

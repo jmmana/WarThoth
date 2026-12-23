@@ -8,6 +8,7 @@ dependencies = ["jsonschema>=4.20"]
 
 [project.optional-dependencies]
 synthetic = ["pillow>=10", "playwright>=1.45"]
+public-data = ["pillow>=10", "pyarrow>=17"]
 dev = ["pytest>=8"]
 
 [build-system]
