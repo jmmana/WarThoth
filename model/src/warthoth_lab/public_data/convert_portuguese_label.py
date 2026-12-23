@@ -1,6 +1,7 @@
 """Conversion of one label of the Portuguese invoices and receipts dataset."""
 
 import re
+from decimal import Decimal
 
 from ..inference.build_contract_document import build_contract_document
 
@@ -15,11 +16,19 @@ def _read_amount(text: str) -> str:
     return text.replace(",", ".") if re.fullmatch(r"\d+([.,]\d{1,2})?", text) else ""
 
 
+def _is_whole_tax(tax: str, total: str) -> bool:
+    """Tell whether the tax fits one Portuguese rate; with two rates the dataset keeps only one of them."""
+    base = Decimal(total) - Decimal(tax)
+    return any(abs(base * rate / 100 - Decimal(tax)) <= Decimal("0.02") for rate in (6, 13, 23))
+
+
 def convert_portuguese_label(label: dict) -> tuple[dict, list[str]] | None:
     """Return the contract reference and its unannotated fields, or None without a readable total."""
     total, tax = _read_amount(label["total"]), _read_amount(label["iva_amount"])
     if not total:
         return None
+    if tax and not _is_whole_tax(tax, total):
+        tax = ""
     date = label["date"].strip() if re.fullmatch(r"\d{4}-\d{2}-\d{2}", label["date"].strip()) else ""
     values = {"header.number": label["invoice_number"].strip(), "header.issue_date": date,
               "issuer.tax_id": label["nif_seller"].strip(), "receiver.tax_id": label["nif_buyer"].strip(),

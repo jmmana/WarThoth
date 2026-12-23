@@ -63,6 +63,13 @@ def test_portuguese_label():
     assert convert_portuguese_label(build_portuguese(total="?")) is None
 
 
+@pytest.mark.parametrize("tax,expected", [("2,28", "2.28"), ("0,58", None)])
+def test_tax_of_only_one_of_two_rates_is_not_asked_for(tax, expected):
+    reference, omitted = convert_portuguese_label(build_portuguese(total="12,20", iva_amount=tax))
+    assert reference["totals"]["tax_total"] == expected
+    assert ("totals.tax_total" in omitted) == (expected is None)
+
+
 def test_test_sellers_stay_out_of_training(tmp_path):
     image = pytest.importorskip("PIL.Image")
     for record, sellers in (("7213544", ["1"]), ("6371710", ["1", "2"])):
