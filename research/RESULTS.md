@@ -10,7 +10,8 @@
 | --- | --- | --- | --- | --- | --- |
 | [001](runs/001-v0.1.md) | 2026-12-22 | Extracción de facturas, protocolo en preparación | WarThoth v0.1 (GLM-OCR con LoRA), facturas ficticias | Terminada: cumple 3 de 4 criterios | [Resultado](runs/001-v0.1.md#resultado). Sin réplica |
 | [002](runs/002-v0.2.md) | 2026-12-23 | Factura estándar v1.0 de varios países, 100 documentos de validación | WarThoth v0.2, datos públicos y ficticios | Terminada. JSON 98 %, F1 de campos 0,863 y de líneas 0,809 en ficticias; 9 de 48 aceptadas con error crítico | Cumple 3 de 6 criterios. Una página: 0,988. Varias páginas: 0,777. Emisor correcto en 20 de 24 facturas reales |
-| [003](runs/003-teachers.md) | 2026-12-23 | Propuesta de campos sin anotar, protocolo en preparación | NuExtract3, Xiaomi-OCR-0 y PaddleOCR-VL-1.8, datos públicos y ficticios | Primer ensayo sin conclusión: 1 documento comparable de 96. Segundo ensayo en cola | Sin resultado |
+| [003](runs/003-teachers.md) | 2026-12-23 | Propuesta de campos sin anotar, protocolo en preparación | NuExtract3, Xiaomi-OCR-0 y PaddleOCR-VL-1.8, datos públicos y ficticios | Terminada: no cumple el criterio de acierto y no entra en la v0.3 | [Resultado](runs/003-teachers.md#segundo-ensayo-no-cumple). Coincidencia correcta en 338 de 356 campos (94,9 %, meta 98 %), con 58 documentos comparables de 96. Sin réplica |
+| [004](runs/004-v0.3.md) | Sin ejecutar | Factura estándar v1.0 de varios países | WarThoth v0.3, 7.764 documentos de entrenamiento y 289 de validación | Preparada: criterios y mezcla registrados | Sin resultado |
 
 Cada intento publicable tendrá una fila y su propia ficha, incluidos fallos e interrupciones. Una repetición enlazará el intento anterior. Las correcciones se añadirán con referencia a la versión que corrigen. La información restringida permanece en el registro interno.
 

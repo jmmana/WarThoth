@@ -1,6 +1,6 @@
 # 003: maestros para completar anotaciones
 
-**Estado:** primer ensayo sin conclusión; segundo ensayo enviado a Kaggle el 23 de diciembre de 2026. Esta ficha se escribió antes de tener ninguna respuesta.
+**Estado:** terminada el 23 de diciembre de 2026. Los maestros no cumplen el criterio de acierto y no entran en la v0.3. Esta ficha se escribió antes de tener ninguna respuesta.
 
 ## Qué se prueba
 
@@ -78,6 +78,24 @@ Con las mismas respuestas, corregir el lector llevó a Xiaomi-OCR-0 de 0 a 17 ac
 
 Los criterios no cambian. El segundo ensayo usa los mismos 96 documentos.
 
-### Segundo ensayo
+### Segundo ensayo: no cumple
 
-Pendiente.
+Mismos 96 documentos. NuExtract3 volvió a agotar la memoria porque Kaggle usó una versión anterior del código, así que se repitió solo ese maestro. Las respuestas de Xiaomi-OCR-0 y PaddleOCR-VL-1.8 son las del segundo envío. Hubo 58 documentos con las dos propuestas y la transcripción: NuExtract3 dio 96 respuestas útiles, Xiaomi-OCR-0 61 y PaddleOCR-VL-1.8 91 transcripciones.
+
+| Medida | Meta | Resultado | Cumple |
+| --- | --- | ---: | --- |
+| Acierto de los campos en que coinciden | Al menos 98 % | 94,9 % (338 de 356) | No |
+| Comparación con cada maestro solo | Más que ambos | NuExtract3 87,3 % (2.801 de 3.207), Xiaomi-OCR-0 37,5 % (1.097 de 2.928) | Sí |
+| Fotos reales que ganan al menos un campo | Al menos 50 % | 56 % (36 de 64) | Sí |
+
+La coincidencia se mide sobre menos campos, los más fáciles, así que la segunda fila no compara los mismos valores.
+
+En las fotos reales, que son las que se querían completar, el acierto baja a 87,4 % (83 de 95). En los documentos ficticios es 97,7 % (255 de 261).
+
+La tercera medida se cumple, pero dice poco. De los 290 campos ganados en fotos reales, 212 son "no aparece" y 35 son el tipo de documento. Quedan 43 valores impresos, en 21 fotos, y solo una foto ganó datos de sus líneas. Cantidades y precios unitarios, que eran el motivo del ensayo, casi no se obtienen.
+
+Al revisar los 18 desacuerdos con la anotación, algunos son fechas con día y mes intercambiados o nombres de emisor escritos de otra forma. No se descuentan: el criterio se fijó antes y no se comprobó en la imagen quién tiene razón.
+
+**Cambio posterior a los datos.** Tras ver las respuestas del segundo envío se añadieron dos correcciones: el lector repara corchetes mal cerrados, y dos respuestas vacías ya no cuentan como coincidencia en número, fecha, emisor y total. Con ambas a favor, el criterio tampoco se cumple.
+
+**Decisión.** La v0.3 se entrena sin campos de los maestros. La comparación prevista para el artículo, con y sin maestros, no se hace con esta versión. Un nuevo intento necesitaría un segundo maestro más fiable que Xiaomi-OCR-0 y una ficha propia.
