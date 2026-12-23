@@ -17,6 +17,10 @@ export function describeReason(reason: Reason): { text: string; path: string | n
         text: path === '/lines' ? 'No hay ninguna línea de detalle. Agregue al menos una.' : `Falta un dato obligatorio: ${field}.`,
         path,
       };
+    case 'missing_issuer_id':
+      return { text: 'No se leyó el NIT o identificación del emisor. Escríbalo, o apruebe con un motivo si la factura no lo trae.', path };
+    case 'country_mismatch':
+      return { text: 'El país indicado no coincide con el de la factura.', path: null };
     case 'value_not_normalized':
       return { text: `Se leyó algo en ${field}, pero no se pudo interpretar. Compárelo con el documento.`, path };
     case 'total_not_verifiable':

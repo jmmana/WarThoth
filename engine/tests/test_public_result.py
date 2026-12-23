@@ -40,10 +40,10 @@ def test_reasons_use_the_names_of_the_answer(tmp_path):
 
 
 def test_supplier_of_another_country_keeps_its_code_out_of_cufe(tmp_path):
-    party = ("<cac:AccountingSupplierParty><cac:Party><cac:PostalAddress><cac:Country>"
-             "<cbc:IdentificationCode>PE</cbc:IdentificationCode></cac:Country></cac:PostalAddress></cac:Party>"
-             "</cac:AccountingSupplierParty>").encode()
-    data = build_invented_xml().replace(b"<cbc:ID>TEST-1</cbc:ID>", b"<cbc:ID>TEST-1</cbc:ID><cbc:UUID>u</cbc:UUID>" + party, 1)
+    address = (b"<cac:PostalAddress><cac:Country><cbc:IdentificationCode>PE</cbc:IdentificationCode>"
+               b"</cac:Country></cac:PostalAddress>")
+    data = build_invented_xml().replace(b"<cbc:ID>TEST-1</cbc:ID>", b"<cbc:ID>TEST-1</cbc:ID><cbc:UUID>u</cbc:UUID>", 1)
+    data = data.replace(b"<cac:Party>", b"<cac:Party>" + address, 1)
     _, result = run_command(tmp_path, data)
     assert (result["invoice"]["country"], result["invoice"]["country_fields"]) == ("PE", {})
 

@@ -20,7 +20,10 @@ def build_invented_xml(kind: str = "Invoice", payable: str = "119000.00", prolog
     return (f'<?xml version="1.0" encoding="UTF-8"?>{prolog}<{kind} xmlns="{_UBL}{kind}-2" '
             f'xmlns:cac="{_UBL}CommonAggregateComponents-2" xmlns:cbc="{_UBL}CommonBasicComponents-2">'
             "<cbc:ID>TEST-1</cbc:ID><cbc:IssueDate>2026-01-15</cbc:IssueDate>"
-            f"<cbc:DocumentCurrencyCode>COP</cbc:DocumentCurrencyCode>{tax}"
+            "<cbc:DocumentCurrencyCode>COP</cbc:DocumentCurrencyCode>"
+            "<cac:AccountingSupplierParty><cac:Party><cac:PartyTaxScheme><cbc:RegistrationName>Proveedor Inventado"
+            "</cbc:RegistrationName><cbc:CompanyID>999999999</cbc:CompanyID></cac:PartyTaxScheme></cac:Party>"
+            f"</cac:AccountingSupplierParty>{tax}"
             f"<cac:{monetary}><cbc:LineExtensionAmount>100000.00</cbc:LineExtensionAmount>"
             f"<cbc:PayableAmount>{payable}</cbc:PayableAmount></cac:{monetary}>"
             f"{line * line_count}</{kind}>").encode("utf-8")

@@ -136,9 +136,9 @@ def test_detects_values_swapped_between_rows() -> None:
 def test_counts_invented_value() -> None:
     """A value absent from the reference is a false positive and unsupported."""
     output = copy.deepcopy(F1)
-    output["issuer"]["tax_id"] = "999999999-4"
+    output["receiver"]["tax_id"] = "999999999-4"
     summary, document = _build_report(output)
-    scores = summary["fields"]["issuer.tax_id"]
+    scores = summary["fields"]["receiver.tax_id"]
     assert (scores["false_positives"], scores["unsupported_values"], scores["false_negatives"]) == (1, 1, 0)
     assert document["has_critical_error"]
 

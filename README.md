@@ -132,7 +132,7 @@ Este es el ejemplo F1 con los importes correctos, en el [formato 1.0](schemas/in
   "purchase_order_reference": null,
   "issuer": {
     "name": "Proveedor Ejemplo",
-    "tax_id": null
+    "tax_id": "999999999"
   },
   "receiver": {
     "name": "Cliente Ejemplo",
