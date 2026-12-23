@@ -1,6 +1,7 @@
 """Tests of the teacher labels, with fictional data only."""
 
 import copy
+import json
 
 import pytest
 
@@ -94,3 +95,14 @@ def test_typed_template_has_the_prompt_fields():
     """Both kinds of teacher are asked for the same fields."""
     prompt = build_standard_prompt("")
     assert all(f'"{name}"' in prompt for name in [*build_typed_template(), *build_typed_template()["lines"][0]])
+
+
+def test_teacher_answers_with_other_capitals_and_printed_amounts_are_read(tmp_path):
+    from warthoth_lab.teachers.load_teacher_answers import load_teacher_answers
+    answer = {"Issuer": "Papel Fantasma S.A.S.", "Receiver": {"Name": "Tienda Quimera", "Tax_ID": "000111"},
+              "lines": [{"description": "Resma", "unit_price": "1.234,50"}]}
+    (tmp_path / "t-extract-0.jsonl").write_text(json.dumps({"id": "a", "output": json.dumps(answer)}) + "\n")
+    document = load_teacher_answers(tmp_path, "t")["a"]
+    assert document["issuer"] == {"name": "Papel Fantasma S.A.S.", "tax_id": None}
+    assert document["receiver"] == {"name": "Tienda Quimera", "tax_id": "000111"}
+    assert document["lines"][0]["unit_price"] == "1234.50"

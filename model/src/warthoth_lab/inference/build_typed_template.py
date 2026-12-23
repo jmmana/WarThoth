@@ -3,7 +3,9 @@
 
 def build_typed_template() -> dict:
     """Build the standard invoice with a value type in every field, as NuExtract documents them."""
-    text, number = "verbatim-string", "number"
+    text = "verbatim-string"
+    # Asked as a number, a printed 1,385 came back as 1385; the text keeps the separators.
+    number = text
     party = {"name": text, "tax_id": text}
     tax = {"type": ["vat", "consumption", "withholding", "other"], "name": text, "rate": number,
            "taxable_base": number, "amount": number}

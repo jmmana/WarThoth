@@ -9,7 +9,7 @@ from pathlib import Path
 # Prefixes: own generator, Spanish fictional, ReceiptBench, CORD, Portugal and fictional receipts.
 SAMPLE = ["syn=16", "es=8", "rb=32", "cord=12", "pt=20", "sr=8"]
 # Task and time limit in seconds; together they stay under the weekly quota left by the training.
-TEACHERS = [("paddleocr-vl-1.8", "read", 1500), ("nuextract3", "extract", 3600), ("xiaomi-ocr-0", "extract", 2700)]
+TEACHERS = [("paddleocr-vl-1.8", "read", 1500), ("nuextract3", "extract", 4200), ("xiaomi-ocr-0", "extract", 2700)]
 
 
 def run_teachers() -> None:

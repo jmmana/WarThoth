@@ -9,6 +9,7 @@ from .build_standard_prompt import build_standard_prompt
 from .build_typed_template import build_typed_template
 from .disable_grouped_attention import disable_grouped_attention
 from .list_model_settings import list_model_settings
+from .run_attention_in_float32 import run_attention_in_float32
 
 _TOKEN_LIMITS = {"read": 4096, "extract": 8192}
 
@@ -29,6 +30,8 @@ def run_model_predictions(model_name: str, manifest_path: Path, output_directory
     deadline = time.monotonic() + time_limit if time_limit else None
     disable_grouped_attention()
     settings = list_model_settings()[model_name]
+    if settings.get("dtype") == "bfloat16":
+        run_attention_in_float32()
     source = {"pretrained_model_name_or_path": settings["repository"], "revision": settings["revision"]}
     processor = AutoProcessor.from_pretrained(**source)
     # Full precision: the T4 has no native bfloat16 and half precision is not verified for all three.
@@ -78,7 +81,9 @@ def run_model_predictions(model_name: str, manifest_path: Path, output_directory
                         messages, tokenize=True, add_generation_prompt=True, return_dict=True,
                         return_tensors="pt", **template_options).to("cuda")
                     with torch.inference_mode():
-                        tokens = model.generate(**inputs, max_new_tokens=_TOKEN_LIMITS[task], do_sample=False)
+                        # PaddleOCR-VL ships with the cache off, which made long pages take over 40 minutes.
+                        tokens = model.generate(**inputs, max_new_tokens=_TOKEN_LIMITS[task], do_sample=False,
+                                                use_cache=True)
                     new_tokens = tokens[0, inputs["input_ids"].shape[1]:]
                     result["output"] = processor.decode(new_tokens, skip_special_tokens=True)
                     result["input_tokens"] = int(inputs["input_ids"].shape[1])

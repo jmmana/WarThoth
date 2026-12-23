@@ -6,6 +6,7 @@ from pathlib import Path
 from ..inference.build_contract_document import build_contract_document
 from ..inference.parse_model_json import parse_model_json
 from ..inference.rename_standard_answer import rename_standard_answer
+from .unify_answer_keys import unify_answer_keys
 
 
 def load_teacher_answers(folder: Path, name: str) -> dict[str, dict]:
@@ -16,5 +17,6 @@ def load_teacher_answers(folder: Path, name: str) -> dict[str, dict]:
             row = json.loads(line)
             answer = parse_model_json(row["output"] or "")
             if answer is not None:
-                documents[row["id"]] = build_contract_document(rename_standard_answer(answer), has_contract_format=True)
+                # Teachers copy amounts as printed, so separators are interpreted here.
+                documents[row["id"]] = build_contract_document(rename_standard_answer(unify_answer_keys(answer)))
     return documents

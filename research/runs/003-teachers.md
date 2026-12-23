@@ -1,6 +1,6 @@
 # 003: maestros para completar anotaciones
 
-**Estado:** ensayo enviado a Kaggle el 23 de diciembre de 2026. Esta ficha se escribió antes de tener ninguna respuesta.
+**Estado:** primer ensayo sin conclusión; segundo ensayo enviado a Kaggle el 23 de diciembre de 2026. Esta ficha se escribió antes de tener ninguna respuesta.
 
 ## Qué se prueba
 
@@ -63,5 +63,21 @@ Dentro de la última fuente, las 199 fotos de facturas manuscritas de Bolivia pr
 El texto OCR que acompaña a FATURA no contiene el nombre del emisor, pero las imágenes sí. Se comprobó en las 34 plantillas que lo anotan.
 
 ## Resultado
+
+### Primer ensayo: sin conclusión
+
+Duró unas 2 h 40 min. Solo un documento tuvo las dos propuestas y la transcripción, así que ninguna medida se puede evaluar.
+
+| Maestro | Páginas leídas de 96 | Qué pasó | Corrección |
+| --- | ---: | --- | --- |
+| PaddleOCR-VL-1.8 | 5 | Su configuración trae la caché desactivada: una página de 1.635 tokens tardó 2.493 s | Se activa la caché |
+| NuExtract3 | 96, con 45 respuestas útiles | Se pedían números y un `1,385` impreso volvió como `1385`. Las otras 51 páginas agotaron la memoria de la GPU | Los importes se piden como texto impreso. La atención se calcula en `float32`, que en una T4 evita reservar unos 4 GB por página |
+| Xiaomi-OCR-0 | 28, con 20 respuestas útiles | Escribe `Issuer` y `Receiver` con mayúscula y el lector no los reconocía. Se agotó el tiempo | El lector acepta mayúsculas |
+
+Con las mismas respuestas, corregir el lector llevó a Xiaomi-OCR-0 de 0 a 17 aciertos de 19 en el nombre del emisor y de 0 a 13 de 17 en su identificador. El error era nuestro, no del modelo.
+
+Los criterios no cambian. El segundo ensayo usa los mismos 96 documentos.
+
+### Segundo ensayo
 
 Pendiente.
