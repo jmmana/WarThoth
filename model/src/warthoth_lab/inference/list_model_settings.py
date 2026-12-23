@@ -30,4 +30,15 @@ def list_model_settings() -> dict[str, dict]:
             "extract_lead": None,
             "max_pixels": 2048 * 28 * 28,
         },
+        # A teacher only: it takes a typed template instead of an example and is based on Qwen3.5-4B.
+        "nuextract3": {
+            "repository": "numind/NuExtract3",
+            "revision": "c99dc8f5641b866aa0192b6ea78f84bf9f3535f1",
+            "read_prompt": None,
+            "extract_lead": "",
+            "max_pixels": 2048 * 32 * 32,
+            "is_typed": True,
+            # Full precision needs 18 GB and a T4 has 15 GB.
+            "dtype": "bfloat16",
+        },
     }

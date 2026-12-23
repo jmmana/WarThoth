@@ -5,6 +5,8 @@ import time
 from pathlib import Path
 
 from ..training.build_training_example import build_training_example
+from .build_standard_prompt import build_standard_prompt
+from .build_typed_template import build_typed_template
 from .disable_grouped_attention import disable_grouped_attention
 from .list_model_settings import list_model_settings
 
@@ -13,18 +15,24 @@ _TOKEN_LIMITS = {"read": 4096, "extract": 8192}
 
 def run_model_predictions(model_name: str, manifest_path: Path, output_directory: Path, limit: int | None = None,
                           split: str | None = None, adapter: Path | None = None, shard: tuple[int, int] = (0, 1),
-                          tasks: tuple[str, ...] = ("read", "extract"), is_standard: bool = False) -> None:
-    """Run the tasks of a model, optionally with a trained adapter, and save raw outputs per document."""
+                          tasks: tuple[str, ...] = ("read", "extract"), is_standard: bool = False,
+                          is_complete: bool = False, time_limit: float | None = None) -> None:
+    """Run the tasks of a model, optionally with a trained adapter, and save raw outputs per document.
+
+    With is_complete every field is asked for, annotated or not, and the country is never given away.
+    The time limit, in seconds, is shared by all the tasks and stops between documents.
+    """
     import torch
     from PIL import Image
     from transformers import AutoModelForImageTextToText, AutoProcessor
 
+    deadline = time.monotonic() + time_limit if time_limit else None
     disable_grouped_attention()
     settings = list_model_settings()[model_name]
     source = {"pretrained_model_name_or_path": settings["repository"], "revision": settings["revision"]}
     processor = AutoProcessor.from_pretrained(**source)
     # Full precision: the T4 has no native bfloat16 and half precision is not verified for all three.
-    model = AutoModelForImageTextToText.from_pretrained(**source, dtype=torch.float32)
+    model = AutoModelForImageTextToText.from_pretrained(**source, dtype=getattr(torch, settings.get("dtype", "float32")))
     if adapter:
         from peft import PeftModel
         model = PeftModel.from_pretrained(model, adapter).merge_and_unload()
@@ -35,8 +43,12 @@ def run_model_predictions(model_name: str, manifest_path: Path, output_directory
         size = {"shortest_edge": processor.image_processor.size["shortest_edge"],
                 "longest_edge": settings["max_pixels"]}
         template_options["processor_kwargs"] = {"images_kwargs": {"size": size}}
+    is_typed = settings.get("is_typed", False)
+    if is_typed:
+        template_options |= {"template": json.dumps(build_typed_template(), indent=1), "enable_thinking": False}
 
-    available = ["read", "extract"] if settings["extract_lead"] else ["read"]
+    available = [task for task, key in (("read", "read_prompt"), ("extract", "extract_lead"))
+                 if settings[key] is not None]
 
     rows = [json.loads(line) for line in manifest_path.read_text(encoding="utf-8").splitlines()]
     rows = [row for row in rows if split in (None, row["split"])][:limit][shard[0]::shard[1]]
@@ -44,15 +56,24 @@ def run_model_predictions(model_name: str, manifest_path: Path, output_directory
     for task in (name for name in available if name in tasks):
         with (output_directory / f"{label}-{task}-{shard[0]}.jsonl").open("w", encoding="utf-8") as output:
             for done, row in enumerate(rows, 1):
+                if deadline and time.monotonic() > deadline:
+                    print(f"TIME LIMIT {label} {task}: {done - 1} of {len(rows)}", flush=True)
+                    break
                 result = {"id": row["id"], "output": None}
-                prompt = (settings["read_prompt"] if task == "read"
-                          else build_training_example(row, settings["extract_lead"], is_standard)[0])
+                if task == "read":
+                    prompt = settings["read_prompt"]
+                elif is_complete:
+                    prompt = build_standard_prompt(settings["extract_lead"])
+                else:
+                    prompt = build_training_example(row, settings["extract_lead"], is_standard)[0]
                 torch.cuda.reset_peak_memory_stats()
                 started = time.perf_counter()
                 try:
                     images = [Image.open(manifest_path.parent / name).convert("RGB") for name in row["images"]]
                     content = [{"type": "image", "image": image} for image in images]
-                    messages = [{"role": "user", "content": [*content, {"type": "text", "text": prompt}]}]
+                    # A typed model takes its template as an option, not as text.
+                    texts = [] if is_typed else [{"type": "text", "text": prompt}]
+                    messages = [{"role": "user", "content": [*content, *texts]}]
                     inputs = processor.apply_chat_template(
                         messages, tokenize=True, add_generation_prompt=True, return_dict=True,
                         return_tensors="pt", **template_options).to("cuda")

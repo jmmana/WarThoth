@@ -47,7 +47,7 @@ La v0.1 cumplió 3 de los 4 criterios fijados antes de medir. Falló el de riesg
 
 En una primera prueba con 12 facturas colombianas reales, todas de la misma plantilla, el total fue correcto en 10 y el emisor en 1. El modelo tomó por emisor a la entidad tributaria impresa en la página. El buen resultado con facturas ficticias no se trasladó a las reales en ese campo.
 
-Son resultados de una sola corrida, en datos de validación. No permiten estimar la variación ni la precisión general. La hipótesis sobre los docentes todavía no se ha probado: las ejecuciones 001 y 002 usan solo respuestas conocidas.
+Son resultados de una sola corrida, en datos de validación. No permiten estimar la variación ni la precisión general. La hipótesis sobre los docentes todavía no se ha probado: las ejecuciones 001 y 002 usan solo respuestas conocidas. La [ejecución 003](runs/003-teachers.md) fija cómo se medirá a los docentes.
 
 ### 4.2 Tablas previstas para el informe
 

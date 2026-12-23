@@ -58,6 +58,8 @@ def run_inference_command() -> None:
     predict.add_argument("--shard", type=int, nargs=2, default=(0, 1), metavar=("INDEX", "COUNT"))
     predict.add_argument("--tasks", nargs="+", choices=("read", "extract"), default=("read", "extract"))
     predict.add_argument("--standard", action="store_true", help="ask for the standard invoice with its country")
+    predict.add_argument("--complete", action="store_true", help="ask for every field, annotated or not")
+    predict.add_argument("--time-limit", type=float, default=None, help="seconds shared by all the tasks")
     normalize = commands.add_parser("normalize")
     normalize.add_argument("source", type=Path)
     normalize.add_argument("target", type=Path)
@@ -69,7 +71,8 @@ def run_inference_command() -> None:
     options = parser.parse_args()
     if options.command == "predict":
         run_model_predictions(options.model, options.manifest, options.output, options.limit,
-                              options.split, options.adapter, tuple(options.shard), tuple(options.tasks), options.standard)
+                              options.split, options.adapter, tuple(options.shard), tuple(options.tasks), options.standard,
+                              options.complete, options.time_limit)
     elif options.command == "normalize":
         _normalize_predictions(options.source, options.target, options.trained or options.standard,
                                options.standard)

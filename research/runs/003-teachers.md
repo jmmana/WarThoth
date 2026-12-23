@@ -1,0 +1,64 @@
+# 003: maestros para completar anotaciones
+
+**Estado:** ensayo enviado a Kaggle el 23 de diciembre de 2026. Esta ficha se escribió antes de tener ninguna respuesta.
+
+## Qué se prueba
+
+Las fotos reales de los datos públicos vienen anotadas a medias: casi ninguna trae cantidades, precios unitarios, impuestos por línea o datos del cliente. El modelo no puede aprender en fotos lo que nadie anotó. La pregunta es si varios modelos maestros pueden proponer esos campos con suficiente acierto.
+
+| Maestro | Familia | Papel |
+| --- | --- | --- |
+| NuExtract3, revisión `c99dc8f5` | Qwen3.5-4B | Propone todos los campos |
+| Xiaomi-OCR-0, revisión `3ab30844` | Xiaomi | Propone todos los campos, sin ver la otra respuesta |
+| PaddleOCR-VL-1.8, revisión `7ce6ff8e` | PaddleOCR | Transcribe la página para confirmar los valores |
+
+Los tres declaran licencia Apache 2.0. No se usan respuestas de modelos comerciales cerrados.
+
+## Regla de aceptación
+
+Un campo propuesto se añade al entrenamiento solo si:
+
+1. Los dos maestros dan el mismo valor, o los dos dicen que no aparece.
+2. La transcripción contiene el valor. No se comprueban así las fechas, la moneda ni el tipo de documento, que se escriben de otra forma.
+3. En las líneas, los maestros encuentran la misma cantidad y el campo coincide en todas.
+4. No contradice la anotación original, que nunca se cambia.
+5. Las sumas cuadran. Si la fuente no anota ninguna línea, además un subtotal o total debe confirmarlas.
+
+## Datos
+
+96 documentos de entrenamiento de la v0.2: 24 ficticios de facturas, 8 recibos ficticios y 64 fotos reales públicas. Ninguno es de validación ni de prueba, y ninguno es de empresas propias. Los ficticios tienen todas las respuestas conocidas, así que permiten medir los campos que las fotos no anotan.
+
+## Cómo se decide si funciona
+
+Se mide en los campos cuya respuesta ya se conoce.
+
+| Medida | Para usar los maestros en la v0.3 |
+| --- | --- |
+| Acierto de los campos en que coinciden los maestros | Al menos 98 % |
+| Comparación con cada maestro solo | La coincidencia acierta más que ambos |
+| Fotos reales que ganan al menos un campo | Al menos 50 % |
+
+Un campo por debajo de 95 % queda fuera aunque el promedio cumpla.
+
+## Comparación prevista para el artículo
+
+El mismo alumno, con la misma base, los mismos documentos y el mismo presupuesto, entrenado con y sin los campos de los maestros. La diferencia medirá cuánto aportan.
+
+## Límites conocidos
+
+- La muestra es pequeña y buena parte de los campos medibles viene de documentos ficticios, más fáciles de leer que una foto.
+- Que ambos maestros digan que un campo no aparece no se puede confirmar con la transcripción.
+- NuExtract3 se ejecuta en `bfloat16`, que la GPU T4 emula.
+
+## Fuentes nuevas preparadas
+
+| Fuente | Contenido | Estado |
+| --- | --- | --- |
+| FATURA | 1.125 facturas ficticias de 45 plantillas: 900 de entrenamiento, 125 de validación y 100 de prueba, sin plantillas ni emisores compartidos | Convertida. CC BY 4.0. 114 traen líneas confirmadas por el subtotal |
+| RVL-CDIP, clase factura | Unas 20.000 páginas reales escaneadas, en su mayoría de archivos de la industria del tabaco, sin campos anotados | Descargada. En una revisión de 6 páginas, solo 3 eran facturas: hay que filtrarla. Condiciones de uso por revisar; nunca se publica |
+
+El texto OCR que acompaña a FATURA no contiene el nombre del emisor, pero las imágenes sí. Se comprobó en las 34 plantillas que lo anotan.
+
+## Resultado
+
+Pendiente.

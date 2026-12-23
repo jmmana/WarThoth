@@ -1,0 +1,20 @@
+"""Reading of the raw answers of one teacher."""
+
+import json
+from pathlib import Path
+
+from ..inference.build_contract_document import build_contract_document
+from ..inference.parse_model_json import parse_model_json
+from ..inference.rename_standard_answer import rename_standard_answer
+
+
+def load_teacher_answers(folder: Path, name: str) -> dict[str, dict]:
+    """Return the contract documents of every readable answer in the shards of an extraction."""
+    documents = {}
+    for path in sorted(folder.glob(f"{name}-extract-*.jsonl")):
+        for line in path.read_text(encoding="utf-8").splitlines():
+            row = json.loads(line)
+            answer = parse_model_json(row["output"] or "")
+            if answer is not None:
+                documents[row["id"]] = build_contract_document(rename_standard_answer(answer), has_contract_format=True)
+    return documents

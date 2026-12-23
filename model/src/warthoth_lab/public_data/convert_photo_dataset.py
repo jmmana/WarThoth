@@ -8,11 +8,12 @@ from zipfile import ZipFile
 
 from .convert_portuguese_label import convert_portuguese_label
 from .convert_receiptbench_label import convert_receiptbench_label
+from .list_fatura_invoices import list_fatura_invoices
 from .list_parquet_receipts import list_parquet_receipts
 from .list_template_invoices import list_template_invoices
 from .write_photo_manifest import write_photo_manifest
 
-PHOTO_DATASETS = ("receiptbench", "invoices-receipts-pt", "receipts-ocr", "parquet-receipts")
+PHOTO_DATASETS = ("receiptbench", "invoices-receipts-pt", "receipts-ocr", "parquet-receipts", "fatura")
 
 
 def _map_members(archive: ZipFile) -> dict[str, str]:
@@ -62,5 +63,6 @@ def _list_portuguese(source: Path) -> Iterator[dict]:
 def convert_photo_dataset(name: str, source: Path, output: Path, limit: int | None = None) -> dict[str, int]:
     """Convert one dataset and count its documents per split."""
     list_documents = {"receiptbench": _list_receiptbench, "invoices-receipts-pt": _list_portuguese,
-                      "receipts-ocr": list_template_invoices, "parquet-receipts": list_parquet_receipts}[name]
+                      "receipts-ocr": list_template_invoices, "parquet-receipts": list_parquet_receipts,
+                      "fatura": list_fatura_invoices}[name]
     return write_photo_manifest(islice(list_documents(source), limit), output)
