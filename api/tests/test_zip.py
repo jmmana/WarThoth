@@ -59,3 +59,12 @@ def test_zip_with_a_bad_pdf_or_refused(make_client):
     assert (broken["source"], broken["page_count"], broken["failure"]) == ("xml", 0, None)
     refused = send(client, {"../a.xml": build_xml(), "a.pdf": build_pdf()})
     assert (refused["status"], refused["source"], refused["page_count"]) == ("failed", None, 0)
+
+
+def test_several_pdfs_stays_after_a_correction(make_client):
+    client = make_client()
+    detail = send(client, {"a.xml": build_xml(), "a.pdf": build_pdf(), "b.pdf": build_pdf()})
+    revision = {"expected_revision": 1, "reason": "Prueba", "document": detail["revisions"][-1]["document"]}
+    corrected = client.post(f"/v1/documents/{detail['id']}/revisions", json=revision).json()
+    assert [item["code"] for item in corrected["revisions"][-1]["reasons"]].count("several_pdfs") == 1
+    assert corrected["status"] == "needs_review"

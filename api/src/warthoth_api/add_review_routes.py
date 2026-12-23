@@ -14,6 +14,8 @@ from .document_store import DocumentStore
 from .parse_json_body import parse_json_body
 
 _MAX_REASON = 500
+# Facts about the file itself, which no correction of the data can solve.
+_FILE_REASONS = ("several_pdfs",)
 
 
 def _read_expected(body: dict) -> int:
@@ -49,7 +51,9 @@ def add_review_routes(app: FastAPI, store: DocumentStore, tolerance: Decimal, li
             checks, reasons = check_revision_document(document, tolerance)
         except Exception as error:  # Unusual values can break the arithmetic; nothing is kept.
             raise ApiError(400, "invalid_document", "El documento no se puede validar.") from error
-        store.add_revision(document_id, expected, document, reason, checks, reasons)
+        revisions = store.get_detail(document_id)["revisions"]
+        file_reasons = [item for item in revisions[-1]["reasons"] if item["code"] in _FILE_REASONS] if revisions else []
+        store.add_revision(document_id, expected, document, reason, checks, file_reasons + reasons)
         return store.get_detail(document_id)
 
     @app.post("/v1/documents/{document_id}/revisions")

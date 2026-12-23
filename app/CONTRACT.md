@@ -55,7 +55,7 @@ type DocumentDetail = DocumentSummary & {
 
 ## ZIP de la DIAN
 
-Un ZIP trae un XML de factura y normalmente su PDF. Los datos salen del XML (`source: "xml"`) y el PDF solo se muestra: `page_count` cuenta sus páginas. Todo se lee en memoria, con los límites del Engine; nada se extrae a una ruta tomada del ZIP. Un ZIP rechazado queda `failed` sin páginas; un PDF ilegible deja el documento sin imagen. Con varios PDF se muestran todos y la revisión 1 lleva el aviso `several_pdfs`; si juntos superan el límite de páginas no se muestra ninguna.
+Un ZIP trae un XML de factura y normalmente su PDF. Los datos salen del XML (`source: "xml"`) y el PDF solo se muestra: `page_count` cuenta sus páginas. Todo se lee en memoria, con los límites del Engine; nada se extrae a una ruta tomada del ZIP. Un ZIP rechazado queda `failed` sin páginas; un PDF ilegible deja el documento sin imagen. Con varios PDF se muestran todos y todas las revisiones llevan el aviso `several_pdfs`; si juntos superan el límite de páginas no se muestra ninguna.
 
 `DocumentDetail.metadata` puede traer, además de la identidad de la lectura:
 

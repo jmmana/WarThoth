@@ -32,6 +32,8 @@ export function describeReason(reason: Reason): { text: string; path: string | n
         path: pointer,
       };
     }
+    case 'several_pdfs':
+      return { text: 'El ZIP trae varios PDF: confirma cuál corresponde a esta factura.', path: null };
     case 'answer_cut':
       return { text: 'La lectura quedó cortada: pueden faltar líneas o datos del final.', path: null };
     case 'rejected_by_checks':
