@@ -15,6 +15,7 @@ Una sola estructura para integrar documentos de distintos proveedores en tu ERP.
 [![Licencia](https://img.shields.io/badge/licencia-Apache--2.0-2563EB)](LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/jmmana/WarThoth?logo=github)](https://github.com/jmmana/WarThoth/stargazers)
 [![GitHub issues](https://img.shields.io/github/issues/jmmana/WarThoth)](https://github.com/jmmana/WarThoth/issues)
+[![Patrocinar a Juan Castillo en GitHub](https://img.shields.io/badge/Patrocinar-db61a2?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/jmmana)
 
 **Español** · [English](README.en.md)
 
@@ -302,6 +303,8 @@ Cada entorno conserva su propia copia de los documentos. El diagrama representa 
 
 El primer estudio evaluará facturas en español de emisores y plantillas desconocidos. Compararemos [diez candidatos](research/MODELS.md) para elegir una base compacta y varios modelos docentes. La selección dependerá de la calidad por línea, el coste de ejecución y los permisos de distribución.
 
+**Fuentes de datos.** Consulta el [índice de los 35 países de América](research/AMERICAS.md), las [47 fuentes latinoamericanas](research/LATAM.md) y las [37 referencias internacionales](research/DATASETS.md). Las fichas distinguen fotos, escaneos, PDF y simulaciones, e indican qué campos se pueden comprobar. Cada uso requiere revisar los permisos.
+
 ~~~mermaid
 flowchart TD
     A["Documentos autorizados"] --> B["Separar por emisor y plantilla"]
@@ -382,6 +385,8 @@ docs/             Arquitectura, perfiles, datos y roadmap
 - [Roadmap](docs/ROADMAP.md)
 
 ## Contribuir
+
+[Haz una pregunta](https://github.com/jmmana/WarThoth/discussions/categories/q-a) · [Propón una idea](https://github.com/jmmana/WarThoth/discussions/categories/ideas) · [Guía de ayuda](.github/SUPPORT.md) · [Patrocina a Juan Castillo](https://github.com/sponsors/jmmana)
 
 Puedes revisar el [caso de la factura](docs/ACCEPTANCE.md), proponer fuentes con licencia clara o ayudar a definir qué campos necesita cada país. Consulta las [tareas](https://github.com/jmmana/WarThoth/issues), la [guía de contribución](CONTRIBUTING.md) y las [reglas del repositorio](AGENTS.md). Si te interesa seguir el proyecto, puedes darle una estrella en GitHub.
 

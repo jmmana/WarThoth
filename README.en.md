@@ -15,6 +15,7 @@ One data structure for documents from different suppliers. WarThoth aims to pres
 [![License](https://img.shields.io/badge/license-Apache--2.0-2563EB)](LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/jmmana/WarThoth?logo=github)](https://github.com/jmmana/WarThoth/stargazers)
 [![GitHub issues](https://img.shields.io/github/issues/jmmana/WarThoth)](https://github.com/jmmana/WarThoth/issues)
+[![Sponsor Juan Castillo on GitHub](https://img.shields.io/badge/Sponsor-db61a2?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/jmmana)
 
 **English** · [Español](README.md)
 
@@ -253,6 +254,8 @@ Each environment retains its own documents. The shared part of the diagram descr
 
 The first study will examine Spanish-language invoices from unseen issuers and layouts. We will compare [ten candidates](research/MODELS.md) to choose a compact base and complementary teachers. Selection depends on line accuracy, execution cost and distribution rights.
 
+**Data sources.** Explore the [35 countries of the Americas](research/AMERICAS.md), [47 Latin American sources](research/LATAM.md) and [37 international references](research/DATASETS.md). The Spanish catalogs distinguish photos, scans, PDFs and simulations, and identify which fields each source can help check. Each use requires a permissions review.
+
 ~~~mermaid
 flowchart TD
     A["Authorized documents"] --> B["Split by issuer and layout"]
@@ -315,6 +318,8 @@ Sizes are approximate targets. No weights have been released. The [family plan](
 - [Roadmap](docs/ROADMAP.md)
 
 ## Contributing
+
+[Ask a question](https://github.com/jmmana/WarThoth/discussions/categories/q-a) · [Share an idea](https://github.com/jmmana/WarThoth/discussions/categories/ideas) · [Get help](.github/SUPPORT.md) · [Sponsor Juan Castillo](https://github.com/sponsors/jmmana)
 
 Review the [invoice case](docs/ACCEPTANCE.md), suggest datasets with clear permissions or help define fields for a country. See the [issues](https://github.com/jmmana/WarThoth/issues), [contribution guide](CONTRIBUTING.md) and [repository rules](AGENTS.md).
 

@@ -1,8 +1,14 @@
 blank_issues_enabled: true
 contact_links:
-  - name: WarThoth documentation
+  - name: Preguntas y respuestas · Q&A
+    url: https://github.com/jmmana/WarThoth/discussions/categories/q-a
+    about: Consulta un campo o una regla de validación. Ask about a field or validation rule.
+  - name: Ideas
+    url: https://github.com/jmmana/WarThoth/discussions/categories/ideas
+    about: Propón un perfil de país o una integración. Suggest a country profile or integration.
+  - name: Documentación · Documentation
     url: https://github.com/jmmana/WarThoth/blob/main/README.md
-    about: Read the product scope, architecture and JSON profile strategy first.
-  - name: WarThoth roadmap
-    url: https://github.com/jmmana/WarThoth/issues
-    about: Review existing epics before opening a duplicate request.
+    about: Consulta el alcance y los ejemplos de JSON. Review the scope and JSON examples.
+  - name: Hoja de ruta · Roadmap
+    url: https://github.com/jmmana/WarThoth/blob/main/docs/ROADMAP.md
+    about: Revisa las etapas del proyecto. Check the planned milestones.

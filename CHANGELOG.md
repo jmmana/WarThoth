@@ -6,6 +6,8 @@ All notable changes to WarThoth will be documented here.
 
 ### Repository presentation
 
+- Added the [social preview](art/warthoth-social.jpg) signed by Juan Castillo, [GitHub Sponsors](https://github.com/sponsors/jmmana) and [bilingual support](.github/SUPPORT.md) with separate forms for questions and ideas.
+
 - Updated the Spanish and English landing pages with the two-tax invoice, purchase order, review flow, training and [Hugging Face distribution plan](docs/HUGGING-FACE.md). The shared WarlockCode Showcase renders navigation buttons and author cards. No model release is implied.
 
 ### Product specifications
@@ -13,6 +15,9 @@ All notable changes to WarThoth will be documented here.
 - Documented [15 planned components](docs/COMPONENTS.md) and [cross-channel acceptance cases](docs/ACCEPTANCE.md). Separated local Desktop from team Web, with an integrated runtime, offline model import and explicit controls for distribution and training reuse.
 
 ### Research and reproducibility
+
+- Indexed [all 35 countries in the Americas](research/AMERICAS.md) by available evidence and documented a line-item discrepancy in a Belize sample invoice. Updated the references for Cuba and Haiti.
+- Added [47 Latin American sources by country](research/LATAM.md) and [37 international references](research/DATASETS.md) for invoice and receipt research. The catalogs cover capture methods, annotations, reuse constraints and duplicate checks. No third-party documents were imported.
 
 - Documented the [WarThoth model family](model/README.md), the 0.9B pilot and the benchmark criteria for future Nano, 2B and 4B variants.
 - Added the study protocol, comparison of ten candidates, plan for an independent WarThoth model and draft manuscript.

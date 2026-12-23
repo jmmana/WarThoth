@@ -1,0 +1,23 @@
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Usa solo ejemplos ficticios.** No adjuntes facturas, ZIP, datos fiscales ni credenciales.
+
+        **Use fictional examples only.** Never attach invoices, ZIP files, tax IDs or credentials.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problema que quieres resolver · Problem to solve
+      description: Describe el proceso y quién se beneficiaría. Describe the workflow and who would benefit.
+      placeholder: Necesito cotejar una orden de compra con varias facturas parciales.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Resultado esperado · Expected outcome
+      description: Explica cómo comprobarías la mejora. How would you verify the improvement?
+      placeholder: Una orden de diez unidades con dos entregas de tres y cinco debería mostrar dos pendientes.
+    validations:
+      required: true
