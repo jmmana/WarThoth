@@ -15,11 +15,14 @@ def run_generator_cli(arguments: list[str] | None = None) -> None:
     parser.add_argument("--variants", type=int, default=1, help="degraded variants per document")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--countries", action="store_true", help="mix invoices of several countries")
+    parser.add_argument("--hard-cases", action="store_true",
+                        help="add coded units, long tables and pages without products")
     options = parser.parse_args(arguments)
     output = options.output.resolve()
     if any((folder / ".git").exists() for folder in (output, *output.parents)):
         parser.error("--output must be outside any git repository")
     started = time.perf_counter()
-    records = generate_dataset(options.count, options.seed, output, options.variants, options.countries)
+    records = generate_dataset(options.count, options.seed, output, options.variants, options.countries,
+                               options.hard_cases)
     elapsed = time.perf_counter() - started
     print(f"{records} records in {output} ({elapsed:.1f} s, {options.count / elapsed:.2f} documents/s)")

@@ -373,3 +373,21 @@ def test_third_parties_are_printed_but_never_labelled():
                                                        "Tributaria Imaginaria", "Imaginary Revenue", "Proveedor"))
         assert document["label"]["issuer"]["name"] != document["label"]["receiver"]["name"]
     assert printed > 40
+
+
+def test_hard_cases_print_what_the_label_says():
+    """Coded units and long tables are labelled as printed, notes never are, and test documents do not change."""
+    has_code = has_long_table = has_notes = False
+    for index in range(120):
+        document = build_document(77, index, True, True)
+        if document["layout"]["split"] == "test":
+            assert document == build_document(77, index, True)
+            continue
+        lines = document["label"]["lines"]
+        assert not list_contract_errors(document["label"])
+        if document["layout"].get("has_unit_codes"):
+            has_code = True
+            assert all(f'>{line["unit"]}<' in document["html"] for line in lines)
+        has_long_table |= len(lines) > 30
+        has_notes |= bool(document["layout"].get("note_count"))
+    assert has_code and has_long_table and has_notes

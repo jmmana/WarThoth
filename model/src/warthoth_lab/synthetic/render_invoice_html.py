@@ -36,7 +36,7 @@ def render_invoice_html(facts: dict, layout: dict) -> tuple[str, set[str]]:
     if layout["header"] == "sidebar":
         body = (f'<div class="with-sidebar"><div class="sidebar">{blocks["header"]}{blocks["parties"]}</div>'
                 f'<div class="content">{body}</div></div>')
-    body = outside.get("top", "") + body + outside.get("bottom", "")
+    body = outside.get("top", "") + body + outside.get("bottom", "") + facts.get("notes", "")
     page = (f'<!doctype html><html lang="{layout.get("language", "es")}"><head><meta charset="utf-8">'
             f'<style>{render_style_sheet(layout)}</style></head><body>{body}</body></html>')
     return page, printed

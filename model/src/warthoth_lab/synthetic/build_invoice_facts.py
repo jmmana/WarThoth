@@ -139,7 +139,7 @@ def build_invoice_facts(seed: str, layout: dict, issuer: dict, receiver: dict,
         rates = (generator.choice(country["rates"]),) if has_one_rate else country["rates"]
         country = {**country, "rates": rates, "units": names["units"]}
     lines = [_build_line(generator, position, profile, places, is_dollar, can_discount, products, country)
-             for position in range(min(_count_lines(generator), layout["line_limit"]))]
+             for position in range(min(layout.get("line_count") or _count_lines(generator), layout["line_limit"]))]
 
     subtotal = sum(Decimal(line["taxable_base"]) for line in lines)
     discount = sum(Decimal(line["discount"]) for line in lines)
