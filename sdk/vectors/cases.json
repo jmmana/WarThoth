@@ -1,0 +1,423 @@
+[
+ {
+  "name": "health_ok",
+  "operation": "health",
+  "token": "invented-token-health_ok-xxxxxxxxxxxxxxxxxxxxxxxx",
+  "timeout_seconds": 10,
+  "response": {
+   "status": 200,
+   "body": {
+    "status": "ok",
+    "engine_version": "0.0.0",
+    "has_reader": false
+   },
+   "headers": {},
+   "delay_seconds": 0,
+   "close_without_answer": false
+  },
+  "expected_error": null,
+  "expected_result": {
+   "status": "ok",
+   "engine_version": "0.0.0",
+   "has_reader": false
+  }
+ },
+ {
+  "name": "extract_accepted",
+  "operation": "extract",
+  "token": "invented-token-extract_accepted-xxxxxxxxxxxxxxxxxxxxxxxx",
+  "timeout_seconds": 10,
+  "response": {
+   "status": 200,
+   "body": {
+    "decision": "accepted",
+    "reasons": [],
+    "failure": null,
+    "document": {
+     "header": {
+      "number": "000017",
+      "currency": "COP",
+      "issue_date": "2026-01-15"
+     },
+     "issuer": {
+      "name": "Proveedor Inventado",
+      "tax_id": "999999999"
+     },
+     "totals": {
+      "subtotal": "150000.00",
+      "tax_total": "21500.10",
+      "grand_total": "12345678901234567.89"
+     }
+    },
+    "metadata": {
+     "input_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "seconds": 0.5
+    }
+   },
+   "headers": {},
+   "delay_seconds": 0,
+   "close_without_answer": false
+  },
+  "expected_error": null,
+  "expected_result": {
+   "decision": "accepted",
+   "reasons": [],
+   "failure": null,
+   "document": {
+    "header": {
+     "number": "000017",
+     "currency": "COP",
+     "issue_date": "2026-01-15"
+    },
+    "issuer": {
+     "name": "Proveedor Inventado",
+     "tax_id": "999999999"
+    },
+    "totals": {
+     "subtotal": "150000.00",
+     "tax_total": "21500.10",
+     "grand_total": "12345678901234567.89"
+    }
+   },
+   "metadata": {
+    "input_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "seconds": 0.5
+   }
+  }
+ },
+ {
+  "name": "extract_needs_review",
+  "operation": "extract",
+  "token": "invented-token-extract_needs_review-xxxxxxxxxxxxxxxxxxxxxxxx",
+  "timeout_seconds": 10,
+  "response": {
+   "status": 200,
+   "body": {
+    "decision": "needs_review",
+    "reasons": [
+     "invented_reason"
+    ],
+    "failure": null,
+    "document": {
+     "header": {
+      "number": "000017",
+      "currency": "COP",
+      "issue_date": "2026-01-15"
+     },
+     "issuer": {
+      "name": "Proveedor Inventado",
+      "tax_id": "999999999"
+     },
+     "totals": {
+      "subtotal": "150000.00",
+      "tax_total": "21500.10",
+      "grand_total": "12345678901234567.89"
+     }
+    },
+    "metadata": {
+     "input_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "seconds": 0.5
+    }
+   },
+   "headers": {},
+   "delay_seconds": 0,
+   "close_without_answer": false
+  },
+  "expected_error": null,
+  "expected_result": {
+   "decision": "needs_review",
+   "reasons": [
+    "invented_reason"
+   ],
+   "failure": null,
+   "document": {
+    "header": {
+     "number": "000017",
+     "currency": "COP",
+     "issue_date": "2026-01-15"
+    },
+    "issuer": {
+     "name": "Proveedor Inventado",
+     "tax_id": "999999999"
+    },
+    "totals": {
+     "subtotal": "150000.00",
+     "tax_total": "21500.10",
+     "grand_total": "12345678901234567.89"
+    }
+   },
+   "metadata": {
+    "input_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "seconds": 0.5
+   }
+  }
+ },
+ {
+  "name": "unauthorized",
+  "operation": "health",
+  "token": "invented-token-unauthorized-xxxxxxxxxxxxxxxxxxxxxxxx",
+  "timeout_seconds": 10,
+  "response": {
+   "status": 401,
+   "body": {
+    "error": {
+     "code": "unauthorized"
+    }
+   },
+   "headers": {},
+   "delay_seconds": 0,
+   "close_without_answer": false
+  },
+  "expected_error": {
+   "type": "request_refused",
+   "code": "unauthorized",
+   "status": 401,
+   "stage": null,
+   "retry_after": null
+  },
+  "expected_result": null
+ },
+ {
+  "name": "file_too_large",
+  "operation": "extract",
+  "token": "invented-token-file_too_large-xxxxxxxxxxxxxxxxxxxxxxxx",
+  "timeout_seconds": 10,
+  "response": {
+   "status": 413,
+   "body": {
+    "error": {
+     "code": "file_too_large"
+    }
+   },
+   "headers": {},
+   "delay_seconds": 0,
+   "close_without_answer": false
+  },
+  "expected_error": {
+   "type": "request_refused",
+   "code": "file_too_large",
+   "status": 413,
+   "stage": null,
+   "retry_after": null
+  },
+  "expected_result": null
+ },
+ {
+  "name": "unsupported_format",
+  "operation": "extract",
+  "token": "invented-token-unsupported_format-xxxxxxxxxxxxxxxxxxxxxxxx",
+  "timeout_seconds": 10,
+  "response": {
+   "status": 415,
+   "body": {
+    "decision": "failed",
+    "error": {
+     "stage": "input",
+     "code": "unsupported_format",
+     "message": "Invented message."
+    }
+   },
+   "headers": {},
+   "delay_seconds": 0,
+   "close_without_answer": false
+  },
+  "expected_error": {
+   "type": "request_refused",
+   "code": "unsupported_format",
+   "status": 415,
+   "stage": "input",
+   "retry_after": null
+  },
+  "expected_result": null
+ },
+ {
+  "name": "busy",
+  "operation": "extract",
+  "token": "invented-token-busy-xxxxxxxxxxxxxxxxxxxxxxxx",
+  "timeout_seconds": 10,
+  "response": {
+   "status": 503,
+   "body": {
+    "error": {
+     "code": "busy"
+    }
+   },
+   "headers": {
+    "retry-after": "5"
+   },
+   "delay_seconds": 0,
+   "close_without_answer": false
+  },
+  "expected_error": {
+   "type": "service_unavailable",
+   "code": "busy",
+   "status": 503,
+   "stage": null,
+   "retry_after": 5
+  },
+  "expected_result": null
+ },
+ {
+  "name": "no_reader",
+  "operation": "extract",
+  "token": "invented-token-no_reader-xxxxxxxxxxxxxxxxxxxxxxxx",
+  "timeout_seconds": 10,
+  "response": {
+   "status": 503,
+   "body": {
+    "decision": "failed",
+    "error": {
+     "stage": "model",
+     "code": "no_reader",
+     "message": "Invented message."
+    }
+   },
+   "headers": {},
+   "delay_seconds": 0,
+   "close_without_answer": false
+  },
+  "expected_error": {
+   "type": "service_unavailable",
+   "code": "no_reader",
+   "status": 503,
+   "stage": "model",
+   "retry_after": null
+  },
+  "expected_result": null
+ },
+ {
+  "name": "internal_error",
+  "operation": "extract",
+  "token": "invented-token-internal_error-xxxxxxxxxxxxxxxxxxxxxxxx",
+  "timeout_seconds": 10,
+  "response": {
+   "status": 500,
+   "body": {
+    "error": {
+     "code": "internal_error"
+    }
+   },
+   "headers": {},
+   "delay_seconds": 0,
+   "close_without_answer": false
+  },
+  "expected_error": {
+   "type": "service",
+   "code": "internal_error",
+   "status": 500,
+   "stage": null,
+   "retry_after": null
+  },
+  "expected_result": null
+ },
+ {
+  "name": "not_json",
+  "operation": "extract",
+  "token": "invented-token-not_json-xxxxxxxxxxxxxxxxxxxxxxxx",
+  "timeout_seconds": 10,
+  "response": {
+   "status": 200,
+   "body": "not json",
+   "headers": {},
+   "delay_seconds": 0,
+   "close_without_answer": false
+  },
+  "expected_error": {
+   "type": "service",
+   "code": "invalid_response",
+   "status": 200,
+   "stage": null,
+   "retry_after": null
+  },
+  "expected_result": null
+ },
+ {
+  "name": "redirect_not_followed",
+  "operation": "extract",
+  "token": "invented-token-redirect_not_followed-xxxxxxxxxxxxxxxxxxxxxxxx",
+  "timeout_seconds": 10,
+  "response": {
+   "status": 302,
+   "body": null,
+   "headers": {
+    "location": "/v1/health"
+   },
+   "delay_seconds": 0,
+   "close_without_answer": false
+  },
+  "expected_error": {
+   "type": "service",
+   "code": "unexpected_status",
+   "status": 302,
+   "stage": null,
+   "retry_after": null
+  },
+  "expected_result": null
+ },
+ {
+  "name": "timeout",
+  "operation": "extract",
+  "token": "invented-token-timeout-xxxxxxxxxxxxxxxxxxxxxxxx",
+  "timeout_seconds": 0.3,
+  "response": {
+   "status": 200,
+   "body": {
+    "decision": "accepted",
+    "reasons": [],
+    "failure": null,
+    "document": {
+     "header": {
+      "number": "000017",
+      "currency": "COP",
+      "issue_date": "2026-01-15"
+     },
+     "issuer": {
+      "name": "Proveedor Inventado",
+      "tax_id": "999999999"
+     },
+     "totals": {
+      "subtotal": "150000.00",
+      "tax_total": "21500.10",
+      "grand_total": "12345678901234567.89"
+     }
+    },
+    "metadata": {
+     "input_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "seconds": 0.5
+    }
+   },
+   "headers": {},
+   "delay_seconds": 2,
+   "close_without_answer": false
+  },
+  "expected_error": {
+   "type": "timeout",
+   "code": "timeout",
+   "status": null,
+   "stage": null,
+   "retry_after": null
+  },
+  "expected_result": null
+ },
+ {
+  "name": "connection_closed",
+  "operation": "extract",
+  "token": "invented-token-connection_closed-xxxxxxxxxxxxxxxxxxxxxxxx",
+  "timeout_seconds": 10,
+  "response": {
+   "status": 200,
+   "body": null,
+   "headers": {},
+   "delay_seconds": 0,
+   "close_without_answer": true
+  },
+  "expected_error": {
+   "type": "service",
+   "code": "connection_failed",
+   "status": null,
+   "stage": null,
+   "retry_after": null
+  },
+  "expected_result": null
+ }
+]
