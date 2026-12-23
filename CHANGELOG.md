@@ -4,6 +4,12 @@ All notable changes to WarThoth will be documented here.
 
 ## Unreleased
 
+### Model
+
+- Trained and measured v0.1 and v0.2, LoRA fine-tunes of GLM-OCR, and started v0.3. [What each version contains](docs/VERSIONS.md) · [Results](research/RESULTS.md)
+- Added a trainer that resumes after a cut on Kaggle and Google Colab.
+- Updated both landing pages, which still described the project as design only.
+
 ### Repository presentation
 
 - Added the [social preview](art/warthoth-social.jpg) signed by Juan Castillo, [GitHub Sponsors](https://github.com/sponsors/jmmana) and [bilingual support](.github/SUPPORT.md) with separate forms for questions and ideas.

@@ -11,7 +11,7 @@ Una sola estructura para integrar documentos de distintos proveedores en tu ERP.
 <a href="https://github.com/jmmana/WarThoth/blob/main/docs/HUGGING-FACE.md"><img alt="Plan de Hugging Face" src="https://raw.githubusercontent.com/jmmana/WarThoth/badges/button-hugging-face-plan-es.svg" height="36"></a>
 <a href="https://github.com/jmmana/WarThoth/blob/main/docs/BENCHMARK.md"><img alt="Benchmark" src="https://raw.githubusercontent.com/jmmana/WarThoth/badges/button-benchmark-es.svg" height="36"></a>
 
-[![Estado](https://img.shields.io/badge/estado-en%20dise%C3%B1o-7C3AED)](docs/ROADMAP.md)
+[![Estado](https://img.shields.io/badge/estado-modelo%20en%20entrenamiento-7C3AED)](docs/VERSIONS.md)
 [![Licencia](https://img.shields.io/badge/licencia-Apache--2.0-2563EB)](LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/jmmana/WarThoth?logo=github)](https://github.com/jmmana/WarThoth/stargazers)
 [![GitHub issues](https://img.shields.io/github/issues/jmmana/WarThoth)](https://github.com/jmmana/WarThoth/issues)
@@ -25,7 +25,7 @@ Una sola estructura para integrar documentos de distintos proveedores en tu ERP.
 
 ---
 
-> **En diseño.** Puedes explorar los [15 componentes](docs/COMPONENTS.md), los ejemplos y el [protocolo del benchmark](docs/BENCHMARK.md). Aún no hay instaladores, pesos de WarThoth ni resultados propios publicados.
+> **Modelo en entrenamiento.** Hay dos versiones terminadas y la v0.3 se está entrenando. El [motor](engine/README.md) ya convierte PDF, fotos y XML en JSON en pruebas locales. Aún no hay instaladores ni pesos para descargar. [Qué tiene cada versión](docs/VERSIONS.md) · [Resultados](research/RESULTS.md)
 
 ## Factura de ejemplo
 
@@ -106,75 +106,111 @@ WarThoth está diseñado para manejar varias familias documentales, no solamente
 | **Contrato** | Compras y operaciones | Partes, vigencia, obligaciones, valores y cláusulas | Futuro |
 | **Documento configurable** | Formularios empresariales | Campos y estructuras definidas por el usuario | Futuro |
 
-Estas familias forman parte del plan. Cada una tendrá su perfil JSON sobre el mismo contrato canónico.
+Estas familias forman parte del plan. Cada una tendrá su JSON con las mismas reglas.
 
-## Perfiles JSON
+## Un solo JSON para todos los países
 
-Un documento puede generar varias vistas estructuradas sin ser procesado nuevamente:
+Quien envía la factura puede decir el país (`CO`, `MX`…), o dejar que se detecte. La parte común es siempre igual. Lo que solo existe en un país va aparte, en `country_fields`: por ejemplo, el CUFE solo aparece en facturas de Colombia. Lo que no se pudo leer queda `null`; nunca se inventa.
 
-| Perfil | Para quién sirve |
-| --- | --- |
-| **Canónico** | Contrato neutral y estable para todas las familias |
-| **Factura** | Cabecera, detalle, impuestos, totales, pago y referencias |
-| **Orden de compra** | Comprador, proveedor, líneas solicitadas, entrega y condiciones |
-| **Recibo** | Comercio, artículos, pagos y total |
-| **Contabilidad** | Bases, impuestos, cuentas sugeridas y conciliación |
-| **Compras** | Proveedor, artículos, cantidades, precios y fechas |
-| **DIAN** | Identificadores y conceptos orientados a documentos colombianos |
-| **SAT** | Conceptos orientados a CFDI y documentos mexicanos |
-| **Evidencia** | OCR, coordenadas, confianza, modelo y trazabilidad |
-
-Los perfiles DIAN y SAT son mapeos de extracción. No representan certificación fiscal ni reemplazan la validación oficial de cada autoridad.
+Hoy solo Colombia tiene campos propios registrados, y se leen del XML electrónico, todavía no de un PDF o una foto. Añadir otro país es añadir su lista de campos y facturas de ejemplo para probarla. Esto no representa certificación fiscal ni reemplaza la validación de cada autoridad.
 
 ## Estructura JSON
 
-La misma factura puede alimentar varias vistas sin repetir la extracción. Este es el ejemplo F1 con los importes correctos. La validación aritmética y la aprobación de una persona se registrarán por separado.
+Este es el ejemplo F1 con los importes correctos, en el [formato 1.0](schemas/invoice/README.md) que devuelve el Engine. La decisión y los motivos de revisión van fuera de `invoice`. El CUFE y la resolución son inventados.
 
 <details>
-<summary><strong>Factura F-00017 · cabecera, detalle, impuestos y evidencia</strong></summary>
+<summary><strong>Factura F-00017 · cabecera, detalle, impuestos y campos del país</strong></summary>
 
 ~~~json
 {
-  "document": { "family": "invoice", "profile": "invoice" },
-  "issuer": { "name": "Proveedor Ejemplo" },
-  "receiver": { "name": "Cliente Ejemplo" },
-  "header": {
-    "number": "F-00017",
-    "currency": "COP",
-    "subtotal": 150000,
-    "discount_total": 0,
-    "charge_total": 0
+  "schema_version": "1.0",
+  "country": "CO",
+  "document_type": "invoice",
+  "number": "F-00017",
+  "issue_date": "2026-12-22",
+  "due_date": null,
+  "currency": "COP",
+  "purchase_order_reference": null,
+  "issuer": {
+    "name": "Proveedor Ejemplo",
+    "tax_id": "999999999"
+  },
+  "receiver": {
+    "name": "Cliente Ejemplo",
+    "tax_id": null
   },
   "lines": [
-    { "line_number": 1, "product_code": "A", "quantity": 2, "unit_price": 50000, "taxable_base": 100000, "line_total": 119000 },
-    { "line_number": 2, "product_code": "B", "quantity": 1, "unit_price": 50000, "taxable_base": 50000, "line_total": 52500 }
+    {
+      "line_number": null,
+      "product_code": "A",
+      "description": "Producto A",
+      "quantity": "2",
+      "unit": null,
+      "unit_price": "50000",
+      "discount": null,
+      "taxable_base": "100000",
+      "total": "119000",
+      "taxes": [
+        {
+          "type": "vat",
+          "name": "IVA",
+          "rate": "19",
+          "taxable_base": "100000",
+          "amount": "19000"
+        }
+      ]
+    },
+    {
+      "line_number": null,
+      "product_code": "B",
+      "description": "Producto B",
+      "quantity": "1",
+      "unit": null,
+      "unit_price": "50000",
+      "discount": null,
+      "taxable_base": "50000",
+      "total": "52500",
+      "taxes": [
+        {
+          "type": "vat",
+          "name": "IVA",
+          "rate": "5",
+          "taxable_base": "50000",
+          "amount": "2500"
+        }
+      ]
+    }
   ],
-  "taxes": {
-    "line": [
-      { "line_number": 1, "code": "IVA", "rate": 19, "taxable_base": 100000, "amount": 19000 },
-      { "line_number": 2, "code": "IVA", "rate": 5, "taxable_base": 50000, "amount": 2500 }
-    ],
-    "header": [
-      { "code": "IVA", "scope": "summary", "amount": 21500 }
-    ]
-  },
+  "taxes": [
+    {
+      "type": "vat",
+      "name": "IVA",
+      "rate": "19",
+      "taxable_base": "100000",
+      "amount": "19000"
+    },
+    {
+      "type": "vat",
+      "name": "IVA",
+      "rate": "5",
+      "taxable_base": "50000",
+      "amount": "2500"
+    }
+  ],
   "totals": {
-    "extracted_subtotal": 150000,
-    "calculated_subtotal": 150000,
-    "extracted_tax_total": 21500,
-    "calculated_tax_total": 21500,
-    "extracted_grand_total": 171500,
-    "calculated_grand_total": 171500,
-    "reconciliation_status": "matched"
+    "subtotal": "150000",
+    "discount": null,
+    "charges": null,
+    "tax": "21500",
+    "withholding": null,
+    "total": "171500"
   },
-  "evidence": {
-    "invoice_number": { "page": 1, "text": "F-00017", "bounding_box": [0.62, 0.08, 0.83, 0.12] }
-  },
-  "validation": { "status": "validated", "requires_review": true }
+  "country_fields": {
+    "cufe": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "dian_resolution": "99999999999999"
+  }
 }
 ~~~
-
-La cabecera resume el IVA ya incluido en las líneas. Sumárselo de nuevo al total duplicaría el impuesto. Este caso exige aprobación humana antes de exportar al ERP.
 
 </details>
 
@@ -289,12 +325,12 @@ El XML ayudará a comprobar los campos visibles cuando esté disponible. La prue
 
 ## Familia de modelos
 
-**WarThoth 0.9B será la primera candidata.** Queremos que una empresa pueda elegir una sola variante para su equipo y conservar el mismo contrato JSON al cambiar de modelo.
+**WarThoth 0.9B es la primera.** Es un ajuste fino de [GLM-OCR](https://huggingface.co/zai-org/GLM-OCR), un modelo abierto. Queremos que una empresa pueda elegir una sola variante para su equipo y conservar el mismo contrato JSON al cambiar de modelo.
 
 | Variante propuesta | Objetivo | Prioridad |
 | --- | --- | --- |
 | **WarThoth Nano** | Procesar documentos en CPU con poca memoria | Futura |
-| **WarThoth 0.9B** | Equilibrar precisión, velocidad y memoria en equipos locales | Primer piloto |
+| **WarThoth 0.9B** | Equilibrar precisión, velocidad y memoria en equipos locales | [v0.2 terminada, v0.3 en entrenamiento](docs/VERSIONS.md) |
 | **WarThoth 2B** | Reconstruir tablas complejas y líneas que continúan en otra página | Futura |
 | **WarThoth 4B** | Reducir errores críticos en documentos empresariales con varios impuestos y retenciones | Futura |
 
@@ -311,7 +347,8 @@ Los tamaños son objetivos aproximados. Aún no hay pesos publicados. El [plan d
 | Trabajo | Estado y evidencia |
 | --- | --- |
 | Producto y contratos | [15 especificaciones](docs/COMPONENTS.md) y [pruebas previstas](docs/ACCEPTANCE.md) documentadas |
-| Datos y entrenamiento | [Protocolo en preparación](research/README.md) y [elección de la base pendiente](https://github.com/jmmana/WarThoth/issues/19) |
+| Datos y entrenamiento | [v0.1 y v0.2 medidas, v0.3 en entrenamiento](docs/VERSIONS.md). La v0.2 cumplió 3 de sus 6 metas |
+| Motor | [Lectura de PDF, fotos, XML y carpetas, con API local](engine/README.md), en pruebas |
 | Aplicaciones e integraciones | [Plan de implementación](https://github.com/jmmana/WarThoth/issues/24) |
 | Paquetes y modelos | [Distribución planificada](docs/components/DISTRIBUTION.md) en Hugging Face, PyPI, npm y NuGet |
 | Beta pública | [Criterios de lanzamiento](https://github.com/jmmana/WarThoth/issues/1) pendientes |
@@ -340,6 +377,7 @@ docs/             Arquitectura, perfiles, datos y roadmap
 - [Arquitectura](docs/ARCHITECTURE.md)
 - [Modelo documental](docs/DOCUMENT-MODEL.md)
 - [Perfiles JSON](docs/DOCUMENT-PROFILES.md)
+- [Versiones del modelo y qué es un peso](docs/VERSIONS.md)
 - [Entrenamiento ML](docs/ML-TRAINING.md)
 - [Gobernanza del dataset](docs/DATASET-GOVERNANCE.md)
 - [Benchmark](docs/BENCHMARK.md)

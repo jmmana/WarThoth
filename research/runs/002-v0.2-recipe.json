@@ -1,0 +1,11 @@
+[
+ {"name": "generated-201", "manifest": "~/Documents/WarlockCode/warthoth-work/gen201/manifest.jsonl", "train": 1000, "validation": 40},
+ {"name": "generated-202", "manifest": "~/Documents/WarlockCode/warthoth-work/gen202/manifest.jsonl", "train": 1000, "validation": 40},
+ {"name": "generated-203", "manifest": "~/Documents/WarlockCode/warthoth-work/gen203/manifest.jsonl", "train": 1000, "validation": 40},
+ {"name": "invoices-es-synthetic", "manifest": "~/Documents/WarlockCode/warthoth-work/es/train/manifest.jsonl", "train": 600, "country": "ES"},
+ {"name": "invoices-es-synthetic-validation", "manifest": "~/Documents/WarlockCode/warthoth-work/es/val/manifest.jsonl", "validation": 30, "country": "ES"},
+ {"name": "receiptbench", "manifest": "~/Documents/WarlockCode/warthoth-work/pub/receiptbench/manifest.jsonl", "train": 900, "validation": 40, "has_lines": true},
+ {"name": "cord-v2", "manifest": "~/Documents/WarlockCode/warthoth-work/pub/cord/manifest.jsonl", "train": 155},
+ {"name": "synthetic-receipts-ocr", "manifest": "~/Documents/WarlockCode/warthoth-work/pub/sr/manifest.jsonl", "train": 300, "validation": 15},
+ {"name": "invoices-receipts-pt", "manifest": "~/Documents/WarlockCode/warthoth-work/pub/pt/manifest.jsonl", "train": 300}
+]

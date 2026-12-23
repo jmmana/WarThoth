@@ -1,0 +1,14 @@
+{
+  "id": "maktub83/warthoth-teacher-trial",
+  "title": "WarThoth teacher trial",
+  "code_file": "run_teachers.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "machine_shape": "NvidiaTeslaT4",
+  "dataset_sources": ["maktub83/warthoth-training-v0-2", "maktub83/warthoth-teacher-code"],
+  "competition_sources": [],
+  "kernel_sources": []
+}
