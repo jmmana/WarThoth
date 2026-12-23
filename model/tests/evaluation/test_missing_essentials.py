@@ -39,3 +39,14 @@ def test_a_lost_line_goes_to_review_even_without_line_bases():
     result = build_case_result({"id": "case", "reference": complete, "prediction": {"output": predicted}})
     assert result["decision"] == "needs_review"
     assert [check["name"] for check in result["checks"] if check["status"] == "failed"].count("/lines") == 1
+
+
+def test_a_unit_code_read_as_the_quantity_goes_to_review():
+    complete = copy.deepcopy(F1)
+    for line in complete["lines"]:
+        line["taxable_base"] = None
+    predicted = copy.deepcopy(complete)
+    predicted["lines"][0]["quantity"] = "94"
+    result = build_case_result({"id": "case", "reference": complete, "prediction": {"output": predicted}})
+    assert result["decision"] == "needs_review"
+    assert "/lines/0/line_total" in [check["name"] for check in result["checks"] if check["status"] == "failed"]

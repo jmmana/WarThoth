@@ -6,6 +6,8 @@ from .normalize_text import normalize_text
 from .parse_decimal_value import parse_decimal_value
 from .select_object_items import select_object_items
 
+_LARGEST_HIDDEN_TAX = Decimal("1.4")
+
 
 def _build_check(name: str, observed: Decimal | None, candidates: list, tolerance: Decimal) -> dict:
     """Build one check result from the observed amount and the accepted expectations."""
@@ -34,13 +36,35 @@ def _build_tax_key(tax: dict) -> tuple:
     return (normalize_text(tax.get("code")), parse_decimal_value(tax.get("rate")))
 
 
+def _check_line_total(index: int, line: dict, net: Decimal | None, header_taxes: list[dict],
+                      tolerance: Decimal) -> dict:
+    """Check a line without a printed base: its quantity and price must reach its total, with or without taxes."""
+    name = f"/lines/{index}/line_total"
+    if net is None:
+        return _build_check(name, None, [], tolerance)
+    taxes = _list_charged_taxes(select_object_items(line, "taxes"))
+    amounts = [parse_decimal_value(tax.get("amount")) or Decimal(0) for tax in taxes]
+    # A page may print the rates only in its tax summary, and a line may bear one of them or several.
+    rates = [parse_decimal_value(tax.get("rate")) or Decimal(0) for tax in taxes or _list_charged_taxes(header_taxes)]
+    shares = [Decimal(0), sum(rates, Decimal(0)), *([] if taxes else rates)]
+    gross = net + (parse_decimal_value(line.get("discount")) or Decimal(0))
+    candidates = [base * (1 + share / 100) for base in (net, gross) for share in shares]
+    candidates += [base + sum(amounts, Decimal(0)) for base in (net, gross)]
+    total = parse_decimal_value(line.get("line_total"))
+    # Without any printed rate, a total somewhat above the net may include a tax that the page does not show.
+    if not rates and total is not None and net < total <= net * _LARGEST_HIDDEN_TAX:
+        candidates = []
+    return _build_check(name, total, candidates, tolerance)
+
+
 def _check_line_total_sum(line_totals: list, amounts: dict, tolerance: Decimal) -> dict:
     """Check that the line totals reach some printed total, which fails when lines were left out."""
     grand_total = amounts["grand_total"]
     if grand_total is None or not line_totals or None in line_totals:
         return _build_check("/lines", None, [], tolerance)
     charges, discount, tax_total, withholding = (
-        abs(amounts[name] or Decimal(0)) for name in ("charge_total", "discount_total", "tax_total", "withholding_total"))
+        abs(amounts[name] or Decimal(0))
+        for name in ("charge_total", "discount_total", "tax_total", "withholding_total"))
     # Line totals come with or without taxes, and before or after the document discount and charges.
     candidates = [grand_total + kept + added - charged - taxed for taxed in (Decimal(0), tax_total)
                   for charged in (Decimal(0), charges) for added in (Decimal(0), discount)
@@ -54,7 +78,7 @@ def check_invoice_arithmetic(predicted: dict, tolerance: Decimal = Decimal(0)) -
     """Check line, tax, subtotal and total arithmetic of one extraction."""
     checks = []
     lines = select_object_items(predicted, "lines")
-    line_taxes = []
+    line_taxes, nets = [], []
     for index, line in enumerate(lines):
         quantity = parse_decimal_value(line.get("quantity"))
         unit_price = parse_decimal_value(line.get("unit_price"))
@@ -62,6 +86,10 @@ def check_invoice_arithmetic(predicted: dict, tolerance: Decimal = Decimal(0)) -
         is_known = quantity is not None and unit_price is not None and discount is not None
         checks.append(_build_check(f"/lines/{index}/taxable_base", parse_decimal_value(line.get("taxable_base")),
                                    [quantity * unit_price - discount] if is_known else [], tolerance))
+        nets.append(quantity * unit_price - discount if is_known else None)
+        if line.get("taxable_base") is None:
+            checks.append(_check_line_total(index, line, nets[-1], select_object_items(predicted, "header_taxes"),
+                                            tolerance))
         for tax_index, tax in enumerate(select_object_items(line, "taxes")):
             line_taxes.append(tax)
             checks.append(_build_check(
@@ -119,7 +147,9 @@ def check_invoice_arithmetic(predicted: dict, tolerance: Decimal = Decimal(0)) -
     if is_tax_free and total_check["status"] == "failed":
         total_check = {"name": "/totals/grand_total", "status": "insufficient_data"}
     checks.append(total_check)
-    checks.append(_check_line_total_sum(line_totals, {
+    # Lines that print neither a base nor a total are added up from their quantities and prices.
+    is_bare = bool(lines) and all(line.get("taxable_base") is None and line.get("line_total") is None for line in lines)
+    checks.append(_check_line_total_sum(nets if is_bare else line_totals, {
         "subtotal": subtotal, "discount_total": discount, "charge_total": charges, "tax_total": tax_total,
         "withholding_total": withholding, "grand_total": grand_total}, tolerance))
     return checks
