@@ -12,6 +12,7 @@ from .build_training_example import build_training_example
 from .build_training_inputs import build_training_inputs
 from .compute_answer_loss import compute_answer_loss
 from .compute_learning_rate import compute_learning_rate
+from .compute_validation_loss import compute_validation_loss
 
 
 def train_invoice_adapter(model_name: str, manifest_path: Path, output: Path, options: dict) -> None:
@@ -49,6 +50,7 @@ def train_invoice_adapter(model_name: str, manifest_path: Path, output: Path, op
     scaler = torch.amp.GradScaler("cuda", enabled=is_cuda)
 
     rows = [json.loads(line) for line in manifest_path.read_text(encoding="utf-8").splitlines()]
+    exam = [row for row in rows if row["split"] == "validation"][:options["exam_size"]][rank::world]
     rows = [row for row in rows if row["split"] == "train"]
     if options["longest_first"]:
         rows.sort(key=lambda row: (len(row["images"]), len(build_training_example(
@@ -68,6 +70,19 @@ def train_invoice_adapter(model_name: str, manifest_path: Path, output: Path, op
                    "total_parameters_with_adapter": total, "end_token": end_token}
         (output / "training-config.json").write_text(json.dumps(summary, indent=2) + "\n")
         print(json.dumps(summary), flush=True)
+
+    def load_inputs(row: dict) -> dict:
+        """Load the pages of a row and build its inputs."""
+        images = [Image.open(manifest_path.parent / name).convert("RGB") for name in row["images"]]
+        prompt, answer = build_training_example(row, settings["extract_lead"], options["standard"])
+        return build_training_inputs(processor, images, prompt, answer, end_token)
+
+    def list_exam_inputs():
+        """List the inputs of the exam, one at a time, without the documents that are too long."""
+        for row in exam:
+            inputs = load_inputs(row)
+            if inputs["input_ids"].shape[1] <= options["token_limit"]:
+                yield inputs
 
     def save_adapter(step: int) -> None:
         """Save the adapter from the first process."""
@@ -99,10 +114,7 @@ def train_invoice_adapter(model_name: str, manifest_path: Path, output: Path, op
             batch = order[first:first + options["accumulation"] * world][rank::world]
             total_loss = torch.zeros(2, device=device)
             for index in batch:
-                row = rows[index]
-                images = [Image.open(manifest_path.parent / name).convert("RGB") for name in row["images"]]
-                prompt, answer = build_training_example(row, settings["extract_lead"], options["standard"])
-                inputs = build_training_inputs(processor, images, prompt, answer, end_token)
+                inputs = load_inputs(rows[index])
                 if inputs["input_ids"].shape[1] > options["token_limit"]:
                     skipped += 1
                     continue
@@ -126,6 +138,9 @@ def train_invoice_adapter(model_name: str, manifest_path: Path, output: Path, op
                 scaler.step(optimizer)
                 scaler.update()
             optimizer.zero_grad(set_to_none=True)
+            exam_loss = None
+            if options["exam_size"] and (step == 1 or step % options["exam_every"] == 0 or step == steps):
+                exam_loss = compute_validation_loss(model, list_exam_inputs(), device, world)
             if rank == 0:
                 entry = {"step": step, "loss": round(float(total_loss[0] / total_loss[1].clamp(min=1)), 4),
                          "learning_rate": learning_rate, "skipped": skipped,
@@ -136,6 +151,10 @@ def train_invoice_adapter(model_name: str, manifest_path: Path, output: Path, op
                 log.flush()
                 if step % 10 == 0 or step <= 3:
                     print(json.dumps(entry), flush=True)
+                if exam_loss is not None:
+                    result = json.dumps({"step": step, "validation_loss": exam_loss})
+                    log.write(result + "\n")
+                    print(result, flush=True)
                 if time.monotonic() - last_saved > 900:
                     save_adapter(step)
                     last_saved = time.monotonic()

@@ -27,3 +27,13 @@ El [Engine](../engine/README.md) conservará los mismos [perfiles JSON](../docs/
 2. **Identificar el problema.** Si el límite es la memoria en CPU, estudiar Nano. Si fallan filas complejas, estudiar 2B. Si persisten errores críticos en los impuestos, evaluar 4B. Registrar la decisión de continuar o descartar cada propuesta.
 3. **Comprobar la mejora.** Aplicar el [benchmark por variante](../docs/BENCHMARK.md#comparación-de-variantes) y conservar una [ficha por intento](../docs/BENCHMARK-RUN.md), incluidos fallos y regresiones. Usar una prueba independiente si el análisis de resultados anteriores influyó en el diseño.
 4. **Preparar la distribución.** Completar una [ficha de modelo](../docs/MODEL-CARD.md) por versión, con sus requisitos, licencia y resultados reproducibles. Verificar los permisos de cada base, adaptador y conjunto de datos. Mantener los pesos de origen restringido separados de los experimentos abiertos según la [política de datos](../docs/DATASET-GOVERNANCE.md).
+
+## Seguir un entrenamiento
+
+Este comando lee en vivo el registro de un cuaderno de Kaggle y mantiene al día una página local con la etapa, el paso, el tiempo restante y las curvas. Necesita la CLI de Kaggle con la sesión iniciada.
+
+```bash
+python -m warthoth_lab.progress USUARIO/CUADERNO avance.html --title "WarThoth v0.2"
+```
+
+Desde la versión siguiente a la v0.2, el entrenamiento también hace un examen con 24 documentos de validación cada 100 pasos (`--exam-size`, `--exam-every`) y la lectura final cuenta los documentos terminados. El examen mide el error de predicción, no los campos correctos: sirve para ver si el modelo deja de mejorar, no como resultado.

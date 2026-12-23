@@ -43,7 +43,7 @@ def run_model_predictions(model_name: str, manifest_path: Path, output_directory
     label = f"{model_name}-tuned" if adapter else model_name
     for task in (name for name in available if name in tasks):
         with (output_directory / f"{label}-{task}-{shard[0]}.jsonl").open("w", encoding="utf-8") as output:
-            for row in rows:
+            for done, row in enumerate(rows, 1):
                 result = {"id": row["id"], "output": None}
                 prompt = (settings["read_prompt"] if task == "read"
                           else build_training_example(row, settings["extract_lead"], is_standard)[0])
@@ -70,3 +70,5 @@ def run_model_predictions(model_name: str, manifest_path: Path, output_directory
                 result["peak_gpu_gb"] = round(torch.cuda.max_memory_allocated() / 1e9, 2)
                 output.write(json.dumps(result, ensure_ascii=False) + "\n")
                 output.flush()
+                print(json.dumps({"phase": "prediction", "task": task, "shard": shard[0], "done": done,
+                                  "total": len(rows)}), flush=True)

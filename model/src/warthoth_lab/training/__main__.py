@@ -23,6 +23,8 @@ def run_training_command() -> None:
     parser.add_argument("--accumulation", type=int, default=4, help="documents per GPU and step")
     parser.add_argument("--token-limit", type=int, default=16384)
     parser.add_argument("--time-limit", type=float, default=8 * 3600, help="seconds of training")
+    parser.add_argument("--exam-size", type=int, default=24, help="validation documents of each exam; 0 for none")
+    parser.add_argument("--exam-every", type=int, default=100, help="steps between exams")
     parser.add_argument("--seed", type=int, default=7)
     options = vars(parser.parse_args())
     train_invoice_adapter(options.pop("model"), options.pop("manifest"), options.pop("output"), options)
