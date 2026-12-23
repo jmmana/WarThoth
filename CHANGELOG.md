@@ -16,6 +16,8 @@ All notable changes to WarThoth will be documented here.
 
 ### Research and reproducibility
 
+- Added [47 Latin American sources by country](research/LATAM.md) and [37 international references](research/DATASETS.md) for invoice and receipt research. The catalogs cover capture methods, annotations, reuse constraints and duplicate checks. No third-party documents were imported.
+
 - Documented the [WarThoth model family](model/README.md), the 0.9B pilot and the benchmark criteria for future Nano, 2B and 4B variants.
 - Added the study protocol, comparison of ten candidates, plan for an independent WarThoth model and draft manuscript.
 - Separated open and restricted experiments and documented evidence requirements for every benchmark attempt.

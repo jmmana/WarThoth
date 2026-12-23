@@ -92,6 +92,10 @@ El [inventario de modelos](MODELS.md) distingue lectura de páginas de extracci�
 
 ## 5. Ampliación internacional
 
+El [catálogo latinoamericano por país](LATAM.md) reúne 47 fuentes en 11 países y documenta las zonas sin cobertura confirmada. El [catálogo internacional](DATASETS.md) compara 37 referencias para recorte, OCR y extracción de cabeceras, filas e impuestos. Ambos identifican variantes que conviene mantener en la misma partición.
+
+La selección inicial de esta tabla se conserva para seguir los permisos de cada fuente en [R02](https://github.com/jmmana/WarThoth/issues/18). Las dos primeras ya figuran en los catálogos.
+
 | Fuente por revisar | Uso potencial | Límite |
 | --- | --- | --- |
 | [Facturas argentinas](https://huggingface.co/datasets/mauroibz/facturas-argentinas) | Imágenes JPG y JSON, comprobantes A, B y C | La ficha no aclara la licencia. Excluir hasta confirmar los permisos necesarios. |
