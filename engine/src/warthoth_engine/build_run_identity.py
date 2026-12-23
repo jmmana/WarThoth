@@ -5,9 +5,9 @@ from dataclasses import asdict
 from decimal import Decimal
 
 from warthoth_lab.contract.list_contract_errors import SCHEMA_PATH
-from warthoth_lab.inference.build_extraction_prompt import build_extraction_prompt
 
 from . import __version__
+from .build_reader_prompt import build_reader_prompt
 from .build_settings_fingerprint import build_settings_fingerprint
 from .input_limits import InputLimits
 from .page_reader import PageReader
@@ -25,7 +25,7 @@ def build_run_identity(reader: PageReader | None, tolerance: Decimal, limits: In
                 "schema_version": SCHEMA_VERSION, "engine_version": __version__}
     fingerprint = build_settings_fingerprint({
         **identity, "tolerance": tolerance, "limits": asdict(limits), "country": country,
-        "prompt": build_extraction_prompt(model.extract_lead) if model else None,
+        "prompt": build_reader_prompt(model, country) if model else None,
         "reader": model and model.settings,
         "schema_sha256": hashlib.sha256(SCHEMA_PATH.read_bytes()).hexdigest()})
     return identity, fingerprint

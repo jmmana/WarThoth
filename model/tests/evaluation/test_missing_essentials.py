@@ -19,3 +19,23 @@ def test_prediction_without_an_essential_part_goes_to_review(pointer):
         predicted[section][name] = None
     result = build_case_result({"id": "case", "reference": F1, "prediction": {"output": predicted}})
     assert (result["decision"], result["missing_essentials"]) == ("needs_review", [pointer])
+
+
+def test_a_unit_price_without_its_quantity_goes_to_review():
+    predicted = copy.deepcopy(F1)
+    predicted["lines"][0]["quantity"] = None
+    result = build_case_result({"id": "case", "reference": F1, "prediction": {"output": predicted}})
+    assert (result["decision"], result["missing_essentials"]) == ("needs_review", ["/lines/0/quantity"])
+
+
+def test_a_lost_line_goes_to_review_even_without_line_bases():
+    complete = copy.deepcopy(F1)
+    for line in complete["lines"]:
+        line["taxable_base"] = None
+    assert build_case_result({"id": "case", "reference": complete, "prediction": {"output": complete}})[
+        "decision"] == "auto_accepted"
+    predicted = copy.deepcopy(complete)
+    predicted["lines"].pop()
+    result = build_case_result({"id": "case", "reference": complete, "prediction": {"output": predicted}})
+    assert result["decision"] == "needs_review"
+    assert [check["name"] for check in result["checks"] if check["status"] == "failed"].count("/lines") == 1

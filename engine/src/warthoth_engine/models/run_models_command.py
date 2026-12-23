@@ -26,6 +26,8 @@ def run_models_command(arguments: list[str] | None = None) -> int:
     for name in ("--name", "--version", "--base"):
         install.add_argument(name, required=True)
     install.add_argument("--licence", default="not declared")
+    install.add_argument("--answer-format", choices=("internal", "standard"), default="internal",
+                         help="what the model was trained to write; standard since v0.2")
     for command in ("verify", "activate"):
         chosen = commands.add_parser(command, help=f"{command} an installed version")
         chosen.add_argument("name")
@@ -36,7 +38,8 @@ def run_models_command(arguments: list[str] | None = None) -> int:
     root = resolve_models_root(options.root)
     try:
         if options.command == "install":
-            install_model(root, options.folder, options.name, options.version, options.base, options.licence)
+            install_model(root, options.folder, options.name, options.version, options.base, options.licence,
+                          options.answer_format)
             print(f"installed {options.name} {options.version}")
         elif options.command == "verify":
             verify_model(root, options.name, options.version)

@@ -15,7 +15,7 @@ from .list_adapter_files import list_adapter_files
 
 
 def install_model(root: Path, folder: Path, name: str, version: str, base_name: str,
-                  licence: str = "not declared") -> dict:
+                  licence: str = "not declared", answer_format: str = "internal") -> dict:
     """Copy the adapter into ROOT/NAME/VERSION with a manifest; never overwrite a version."""
     target = build_model_directory(root, name, version)
     base = list_model_settings().get(base_name)
@@ -33,7 +33,7 @@ def install_model(root: Path, folder: Path, name: str, version: str, base_name: 
         manifest = {
             "name": name, "version": version,
             "base": {"name": base_name, "repository": base["repository"], "revision": base["revision"]},
-            "licence": licence,
+            "licence": licence, "answer_format": answer_format,
             "origin": {"kind": "local-folder", "folder": str(folder.resolve())},
             "files": {source.name: hash_model_file(staging / source.name) for source in sources},
         }

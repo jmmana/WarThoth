@@ -13,6 +13,7 @@ class ReplayReader:
 
     model_id = "replay"
     adapter = None
+    is_standard = False
 
     def __init__(self, answer: str, is_cut: bool = False) -> None:
         """Keep the answer; its hash is the revision."""

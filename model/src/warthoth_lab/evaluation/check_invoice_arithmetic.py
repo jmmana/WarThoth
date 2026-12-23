@@ -34,6 +34,22 @@ def _build_tax_key(tax: dict) -> tuple:
     return (normalize_text(tax.get("code")), parse_decimal_value(tax.get("rate")))
 
 
+def _check_line_total_sum(line_totals: list, amounts: dict, tolerance: Decimal) -> dict:
+    """Check that the line totals reach some printed total, which fails when lines were left out."""
+    grand_total = amounts["grand_total"]
+    if grand_total is None or not line_totals or None in line_totals:
+        return _build_check("/lines", None, [], tolerance)
+    charges, discount, tax_total, withholding = (
+        abs(amounts[name] or Decimal(0)) for name in ("charge_total", "discount_total", "tax_total", "withholding_total"))
+    # Line totals come with or without taxes, and before or after the document discount and charges.
+    candidates = [grand_total + kept + added - charged - taxed for taxed in (Decimal(0), tax_total)
+                  for charged in (Decimal(0), charges) for added in (Decimal(0), discount)
+                  for kept in (Decimal(0), withholding)]
+    if amounts["subtotal"] is not None:
+        candidates += [amounts["subtotal"], amounts["subtotal"] + discount]
+    return _build_check("/lines", sum(line_totals), candidates, tolerance * max(1, len(line_totals)))
+
+
 def check_invoice_arithmetic(predicted: dict, tolerance: Decimal = Decimal(0)) -> list[dict]:
     """Check line, tax, subtotal and total arithmetic of one extraction."""
     checks = []
@@ -103,4 +119,7 @@ def check_invoice_arithmetic(predicted: dict, tolerance: Decimal = Decimal(0)) -
     if is_tax_free and total_check["status"] == "failed":
         total_check = {"name": "/totals/grand_total", "status": "insufficient_data"}
     checks.append(total_check)
+    checks.append(_check_line_total_sum(line_totals, {
+        "subtotal": subtotal, "discount_total": discount, "charge_total": charges, "tax_total": tax_total,
+        "withholding_total": withholding, "grand_total": grand_total}, tolerance))
     return checks

@@ -19,6 +19,8 @@ class PageReader(Protocol):
     revision: str
     adapter: dict | None
     extract_lead: str
+    # Whether it answers with the standard invoice instead of the internal document.
+    is_standard: bool
     settings: dict
 
     def read_pages(self, images: list[Image.Image], prompt: str) -> Reading:

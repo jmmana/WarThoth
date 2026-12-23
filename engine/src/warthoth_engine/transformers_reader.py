@@ -1,6 +1,7 @@
 """Reader that runs a pinned base model, optionally with a LoRA adapter, on this machine."""
 
 import hashlib
+import json
 from pathlib import Path
 
 from PIL import Image
@@ -26,6 +27,13 @@ def _build_adapter_identity(directory: Path) -> dict:
     return {"name": name, "sha256": digest.hexdigest()}
 
 
+def _has_standard_answers(directory: Path | None) -> bool:
+    """Tell from its manifest whether an installed model answers with the standard invoice."""
+    manifest = directory and directory / "manifest.json"
+    return bool(manifest and manifest.is_file()
+                and json.loads(manifest.read_text(encoding="utf-8")).get("answer_format") == "standard")
+
+
 class TransformersReader:
     """Loads the model on first use; torch and transformers are imported only then."""
 
@@ -38,6 +46,7 @@ class TransformersReader:
         self.model_id, self.revision = base["repository"], base["revision"]
         self.extract_lead = base["extract_lead"]
         self.adapter = None if adapter_directory is None else _build_adapter_identity(adapter_directory)
+        self.is_standard = _has_standard_answers(adapter_directory)
         self.settings = {"max_new_tokens": max_new_tokens}
         self._adapter_directory, self._can_download = adapter_directory, can_download
         self._max_pixels, self._max_new_tokens = base["max_pixels"], max_new_tokens

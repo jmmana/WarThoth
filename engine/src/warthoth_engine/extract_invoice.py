@@ -7,10 +7,12 @@ from pathlib import Path
 
 from warthoth_lab.evaluation.build_case_result import build_case_result
 from warthoth_lab.inference.build_contract_document import build_contract_document
-from warthoth_lab.inference.build_extraction_prompt import build_extraction_prompt
 from warthoth_lab.inference.parse_model_json import parse_model_json
+from warthoth_lab.inference.rename_standard_answer import rename_standard_answer
 from warthoth_lab.standard.detect_country import detect_country
+from warthoth_lab.standard.parse_country_code import parse_country_code
 
+from .build_reader_prompt import build_reader_prompt
 from .build_review_reasons import build_review_reasons
 from .build_run_identity import build_run_identity
 from .engine_error import EngineError
@@ -23,6 +25,14 @@ from .read_input_file import read_input_file
 from .read_xml_document import read_xml_document
 from .read_zip_package import read_zip_package
 from .render_input_pages import render_input_pages
+
+
+def _read_country(answer: dict) -> str | None:
+    """Return the country code the model wrote, or None when it is not one."""
+    try:
+        return parse_country_code(answer.get("country") or "")
+    except (ValueError, AttributeError, TypeError):
+        return None
 
 
 def extract_invoice(path: Path, reader: PageReader | None, tolerance: Decimal = Decimal(1),
@@ -65,7 +75,7 @@ def extract_invoice(path: Path, reader: PageReader | None, tolerance: Decimal = 
                 raise EngineError("model", "no_reader", "No model is configured; only XML can be read.")
 
             stage = "read"
-            prompt = build_extraction_prompt(reader.extract_lead)
+            prompt = build_reader_prompt(reader, country)
             raw_text, is_cut = reader.read_pages(images, prompt)
             result["raw_output"], result["is_cut"] = raw_text, is_cut
             result["metadata"]["is_model_used"] = reader.model_id != "replay"
@@ -77,6 +87,9 @@ def extract_invoice(path: Path, reader: PageReader | None, tolerance: Decimal = 
                 raise EngineError(stage, code, "The answer holds no complete JSON object.")
 
             stage = "normalize"
+            if reader.is_standard:
+                found_country = _read_country(answer)
+                answer = rename_standard_answer(answer)
             document = build_contract_document(answer, has_contract_format=reader.adapter is not None)
             lost_values = list_lost_values(answer, document)
 

@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 from PIL import Image
 
+from warthoth_engine.build_public_result import build_public_result
 from warthoth_engine.extract_invoice import extract_invoice
 from warthoth_engine.input_limits import InputLimits
 from warthoth_engine.replay_reader import ReplayReader
@@ -116,3 +117,22 @@ def test_command_writes_result_and_protects_input(tmp_path):
     assert json.loads(output.read_text(encoding="utf-8"))["decision"] == "needs_review"
     with pytest.raises(SystemExit):
         run_engine_command([str(path), "--output", str(path), "--replay", str(answer)])
+
+
+def test_standard_answer_gives_the_same_document_and_its_country(tmp_path):
+    """A model trained on the standard invoice is asked for it and its answer is translated."""
+    standard = extract_invoice(save_image(tmp_path / "page.png"), ReplayReader(F1))
+    answer = build_public_result(standard)["invoice"] | {"country": "CO"}
+
+    class StandardReader(ReplayReader):
+        is_standard = True
+
+        def read_pages(self, images, prompt):
+            self.prompt = prompt
+            return super().read_pages(images, prompt)
+
+    reader = StandardReader(json.dumps(answer))
+    result = extract_invoice(tmp_path / "page.png", reader)
+    assert "country is a two letter code" in reader.prompt
+    assert (result["decision"], result["document"]) == ("accepted", standard["document"])
+    assert result["metadata"]["country"] == "CO"
