@@ -24,6 +24,8 @@ uv venv && uv pip install -e '.[api]'
 curl -H "Authorization: Bearer $(cat ~/.warthoth/api-token)" -F file=@factura.xml http://127.0.0.1:8765/v1/extractions
 ```
 
+Modelos instalados: `python -m warthoth_engine.models install CARPETA --name warthoth-invoice --version 0.1.0 --base glm-ocr`, después `activate warthoth-invoice 0.1.0`, y se usa con `--model active`. `rollback` vuelve al anterior.
+
 Opciones de lector: `--model NOMBRE` (con `--adapter DIR` y `--can-download`) o `--replay respuesta.json` para probar sin modelo. Sin lector solo se leen XML. Las decisiones son `accepted`, `needs_review` y `failed`; `metadata.source` indica `xml` o `pages`.
 
 - **ZIP DIAN:** un solo XML y, si viene, su PDF (`metadata.pdf_name`; el PDF no se lee ni se compara). Todo en memoria. Se rechaza con código propio: más de 10 entradas, más de 50 MiB expandidos, ZIP anidado, rutas que salen del paquete, cifrado, sin XML o con varios XML (`several_xml`). Varios PDF dan `needs_review`.

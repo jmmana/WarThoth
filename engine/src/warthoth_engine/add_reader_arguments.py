@@ -25,7 +25,8 @@ def add_reader_arguments(parser: argparse.ArgumentParser) -> None:
     defaults = InputLimits()
     source = parser.add_mutually_exclusive_group()
     source.add_argument("--model", choices=[name for name, base in list_model_settings().items()
-                                            if base["extract_lead"]])
+                                            if base["extract_lead"]] + ["active"],
+                        help="base model, or active for the one chosen with warthoth_engine.models")
     source.add_argument("--replay", type=Path, help="saved model answer, used instead of a model")
     parser.add_argument("--adapter", type=Path, help="LoRA adapter directory")
     parser.add_argument("--can-download", action="store_true", help="allow fetching the pinned base model")

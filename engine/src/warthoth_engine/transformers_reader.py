@@ -20,7 +20,10 @@ def _build_adapter_identity(directory: Path) -> dict:
     for name in _ADAPTER_FILES:
         with (directory / name).open("rb") as source:
             digest.update(hashlib.file_digest(source, "sha256").digest())
-    return {"name": directory.resolve().name, "sha256": digest.hexdigest()}
+    resolved = directory.resolve()
+    # An installed model lives in NAME/VERSION.
+    name = f"{resolved.parent.name}/{resolved.name}" if (resolved / "manifest.json").is_file() else resolved.name
+    return {"name": name, "sha256": digest.hexdigest()}
 
 
 class TransformersReader:
