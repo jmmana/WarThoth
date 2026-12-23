@@ -36,7 +36,8 @@ def test_folder_processes_skips_and_keeps_originals(tmp_path, capsys):
     assert run(source, target, *replay) == 1
     assert "accepted: 2, needs_review: 1, failed: 1, skipped: 0" in capsys.readouterr().out
     results = sorted(str(path.relative_to(target)) for path in target.rglob("*") if path.is_file())
-    assert results == ["a.png.json", "a.xml.json", "broken.pdf.json", "sub/a.xml.json"]
+    assert results == ["a.png.json", "a.xml.json", "batch-report.csv", "batch-report.json", "broken.pdf.json",
+                       "sub/a.xml.json"]
     assert stat.S_IMODE((target / "a.xml.json").stat().st_mode) == 0o600
     assert snapshot(source) == before
 
@@ -96,7 +97,7 @@ def test_watch_loads_nothing_twice_and_ends_on_interrupt(tmp_path, monkeypatch, 
         if seconds == 1:
             rounds.append(None)
             if len(rounds) == 1:
-                (source / "b.xml").write_bytes(build_invented_xml())
+                (source / "b.xml").write_bytes(build_invented_xml(payable="119000.50"))
             if len(rounds) == 3:
                 raise KeyboardInterrupt
 

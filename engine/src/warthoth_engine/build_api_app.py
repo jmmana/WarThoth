@@ -23,7 +23,8 @@ _LOGGER = logging.getLogger("warthoth_engine")
 _WAITING_REQUESTS = 4
 _MULTIPART_OVERHEAD = 65_536
 _STATUS_BY_CODE = {"file_too_large": 413, "xml_too_large": 413, "too_many_pixels": 413, "too_many_pages": 413,
-                   "too_many_lines": 413, "unsupported_format": 415, "unsupported_document": 415}
+                   "too_many_lines": 413, "too_many_entries": 413, "zip_too_large": 413,
+                   "unsupported_format": 415, "unsupported_document": 415}
 
 
 def _build_answer(result: dict) -> JSONResponse:

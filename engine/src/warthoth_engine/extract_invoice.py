@@ -15,10 +15,12 @@ from .build_run_identity import build_run_identity
 from .engine_error import EngineError
 from .input_limits import InputLimits
 from .is_xml_content import is_xml_content
+from .is_zip_content import is_zip_content
 from .list_lost_values import list_lost_values
 from .page_reader import PageReader
 from .read_input_file import read_input_file
 from .read_xml_document import read_xml_document
+from .read_zip_package import read_zip_package
 from .render_input_pages import render_input_pages
 
 
@@ -35,12 +37,20 @@ def extract_invoice(path: Path, reader: PageReader | None, tolerance: Decimal = 
     try:
         data = read_input_file(path, limits.max_bytes)
         result["metadata"]["input_sha256"] = hashlib.sha256(data).hexdigest()
-        lost_values, is_cut = [], False
-        if is_xml_content(data):
+        lost_values, is_cut, package_reasons = [], False, []
+        is_zip = is_zip_content(data)
+        if is_zip or is_xml_content(data):
             identity, fingerprint = build_run_identity(reader, tolerance, limits, is_xml=True)
             result["metadata"] |= identity | {"settings_fingerprint": fingerprint}
+            if is_zip:
+                data, pdf_names = read_zip_package(data)
+                result["metadata"] |= {"container": "zip", "pdf_name": pdf_names[0] if len(pdf_names) == 1 else None}
+                # Several PDFs may mean several invoices, so a person decides.
+                if len(pdf_names) > 1:
+                    package_reasons = [{"code": "several_pdfs"}]
             stage = "parse"
             reading = read_xml_document(data, limits)
+            result["metadata"]["cufe"] = reading.cufe
             document = reading.extraction
             result["metadata"]["reading_warnings"] = reading.warnings
             lost_values = [warning.partition(":")[2] for warning in reading.warnings
@@ -73,6 +83,7 @@ def extract_invoice(path: Path, reader: PageReader | None, tolerance: Decimal = 
         checks = {"contract_errors": case["contract_errors"], "missing_essentials": case["missing_essentials"],
                   "arithmetic": case["checks"]}
         reasons = build_review_reasons(checks, lost_values, is_cut, case["decision"] != "auto_accepted")
+        reasons += package_reasons
         result |= {"document": document, "checks": checks, "reasons": reasons,
                    "decision": "needs_review" if reasons else "accepted"}
     except EngineError as error:

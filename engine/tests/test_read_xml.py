@@ -99,7 +99,7 @@ def test_undeclared_entity_is_malformed(tmp_path):
     (b"<a>" + b" " * (10 * 1024 * 1024), InputLimits(), "xml_too_large"),
     (build_invented_xml(line_count=3), InputLimits(max_lines=2), "too_many_lines"),
     (build_invented_xml(), InputLimits(max_bytes=10), "file_too_large"),
-    (b"PK\x03\x04zip", InputLimits(), "unsupported_format")])
+    (b"PK\x03\x04zip", InputLimits(), "damaged_zip")])
 def test_bad_or_large_input_fails(tmp_path, data, limits, code):
     result = extract(tmp_path, data, limits=limits)
     assert (result["decision"], result["failure"]["code"], result["document"]) == ("failed", code, None)
