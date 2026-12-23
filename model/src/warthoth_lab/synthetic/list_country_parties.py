@@ -20,12 +20,15 @@ def list_country_parties(country: str, split: str) -> tuple[dict, ...]:
     """List the companies of a country reserved for one split."""
     style = list_country_styles()[country]
     names = list_language_names(style["language"], split)
-    parties = []
+    parties, taken = [], set()
     for position in range(_POOL_SIZES[split]):
         generator = random.Random(f"party:{country}:{split}:{position}")
-        name = names["pattern"].format(
-            kind=generator.choice(names["kinds"]), creature=generator.choice(names["creatures"]),
-            trait=generator.choice(names["traits"]), suffix=generator.choice(style["suffixes"]))
+        name = None
+        while name is None or name in taken:
+            name = names["pattern"].format(
+                kind=generator.choice(names["kinds"]), creature=generator.choice(names["creatures"]),
+                trait=generator.choice(names["traits"]), suffix=generator.choice(style["suffixes"]))
+        taken.add(name)
         street, house = generator.choice(names["streets"]), generator.randrange(1, 400)
         tax_id = _build_tax_id(generator, style["tax_id"])
         parties.append({

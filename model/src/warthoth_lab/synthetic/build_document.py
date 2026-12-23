@@ -5,6 +5,7 @@ import random
 from .build_country_values import build_country_values
 from .build_invoice_facts import build_invoice_facts
 from .build_label import build_label
+from .build_third_parties import build_third_parties
 from .choose_country_layout import choose_country_layout
 from .list_country_parties import list_country_parties
 from .list_country_styles import list_country_styles
@@ -41,6 +42,8 @@ def build_document(seed: int, index: int, has_countries: bool = False) -> dict:
     own = {}
     if has_countries:
         facts["country_values"] = build_country_values(document_seed, country, facts["family"])
+        facts["third_parties"] = build_third_parties(
+            document_seed, layout.get("language", "es"), parties, (issuer, receiver))
         own = {"country": country, "country_values": facts["country_values"],
                "tax_name": style["tax_name"] if style else None}
     page, printed = render_invoice_html(facts, layout)

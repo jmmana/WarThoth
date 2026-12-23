@@ -6,6 +6,7 @@ from .render_document_header import render_document_header
 from .render_line_table import render_line_table
 from .render_style_sheet import render_style_sheet
 from .render_tax_summary import render_tax_summary
+from .render_third_party import render_third_party
 from .render_totals_block import render_totals_block
 
 _FOOTER = "Documento ficticio generado para entrenamiento. Sin validez comercial ni tributaria."
@@ -21,6 +22,8 @@ def render_invoice_html(facts: dict, layout: dict) -> tuple[str, set[str]]:
     blocks["totals"] = render_totals_block(printed, layout, wording, facts)
     footer = f'<div class="footer keep">{wording.get("footer", _FOOTER)}</div>'
     blocks["footer"] = render_country_values(printed, facts.get("country_values") or {}) + footer
+    outside = {place: render_third_party(party, wording, facts["has_dotted_tax_id"])
+               for place, party in facts.get("third_parties", {}).items()}
     blocks["spacer"] = '<div class="spacer"></div>'
 
     sections = layout["sections"]
@@ -33,6 +36,7 @@ def render_invoice_html(facts: dict, layout: dict) -> tuple[str, set[str]]:
     if layout["header"] == "sidebar":
         body = (f'<div class="with-sidebar"><div class="sidebar">{blocks["header"]}{blocks["parties"]}</div>'
                 f'<div class="content">{body}</div></div>')
+    body = outside.get("top", "") + body + outside.get("bottom", "")
     page = (f'<!doctype html><html lang="{layout.get("language", "es")}"><head><meta charset="utf-8">'
             f'<style>{render_style_sheet(layout)}</style></head><body>{body}</body></html>')
     return page, printed

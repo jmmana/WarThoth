@@ -2,7 +2,7 @@
 
 [Protocolo](README.md) · [Candidatos](MODELS.md) · [Norma de evidencia](../docs/BENCHMARK.md) · [Ficha por intento](../docs/BENCHMARK-RUN.md) · [Artículo](MANUSCRIPT.md)
 
-**Solo hay una medición propia, con facturas ficticias de validación.** Todavía no hay resultados con la prueba reservada ni con facturas reales. Las fichas de los fabricantes y los ejemplos ficticios quedan fuera del registro de resultados.
+**Solo hay una medición propia, con facturas ficticias de validación.** Todavía no hay resultados con la prueba reservada, y la primera prueba con facturas reales es de solo 12, de una misma plantilla. Las fichas de los fabricantes y los ejemplos ficticios quedan fuera del registro de resultados.
 
 ## Ejecuciones
 

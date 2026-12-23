@@ -361,3 +361,15 @@ def test_foreign_companies_never_cross_splits():
         for field in ("number", "name"):
             values = [{party[field].casefold() for party in pool} for pool in pools]
             assert not (values[0] & values[1] or values[0] & values[2] or values[1] & values[2])
+
+
+def test_third_parties_are_printed_but_never_labelled():
+    """The tax authority and the software provider are on some pages and in no label."""
+    printed = 0
+    for index in range(200):
+        document = build_document(31, index, True)
+        unlabelled = " ".join(read_page(document["html"]).unlabelled)
+        printed += any(name in unlabelled for name in ("Tributos de Fantasía", "Impuestos de Ensueño",
+                                                       "Tributaria Imaginaria", "Imaginary Revenue", "Proveedor"))
+        assert document["label"]["issuer"]["name"] != document["label"]["receiver"]["name"]
+    assert printed > 40
