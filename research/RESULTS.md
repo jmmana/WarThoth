@@ -2,13 +2,14 @@
 
 [Protocolo](README.md) · [Candidatos](MODELS.md) · [Norma de evidencia](../docs/BENCHMARK.md) · [Ficha por intento](../docs/BENCHMARK-RUN.md) · [Artículo](MANUSCRIPT.md)
 
-**Aún no hay mediciones propias publicadas.** Las fichas de los fabricantes y los ejemplos ficticios quedan fuera del registro de resultados.
+**Solo hay una medición propia, con facturas ficticias de validación.** Todavía no hay resultados con la prueba reservada ni con facturas reales. Las fichas de los fabricantes y los ejemplos ficticios quedan fuera del registro de resultados.
 
 ## Ejecuciones
 
 | ID y ficha | Fecha UTC | Tarea y versión del protocolo | Sistema y datos | Estado | Evidencia y réplica |
 | --- | --- | --- | --- | --- | --- |
-| [001](runs/001-v0.1.md) | 2026-12-22 | Extracción de facturas, protocolo en preparación | WarThoth v0.1 (GLM-OCR con LoRA), facturas ficticias | En curso | Sin réplica |
+| [001](runs/001-v0.1.md) | 2026-12-22 | Extracción de facturas, protocolo en preparación | WarThoth v0.1 (GLM-OCR con LoRA), facturas ficticias | Terminada: cumple 3 de 4 criterios | [Resultado](runs/001-v0.1.md#resultado). Sin réplica |
+| [002](runs/002-v0.2.md) | Pendiente | Factura estándar v1.0 de varios países, protocolo en preparación | WarThoth v0.2, datos públicos y ficticios | Datos listos, sin entrenar | Sin resultado |
 
 Cada intento publicable tendrá una fila y su propia ficha, incluidos fallos e interrupciones. Una repetición enlazará el intento anterior. Las correcciones se añadirán con referencia a la versión que corrigen. La información restringida permanece en el registro interno.
 
