@@ -56,6 +56,9 @@ El mismo alumno, con la misma base, los mismos documentos y el mismo presupuesto
 | --- | --- | --- |
 | FATURA | 1.125 facturas ficticias de 45 plantillas: 900 de entrenamiento, 125 de validación y 100 de prueba, sin plantillas ni emisores compartidos | Convertida. CC BY 4.0. 114 traen líneas confirmadas por el subtotal |
 | RVL-CDIP, clase factura | Unas 20.000 páginas reales escaneadas, en su mayoría de archivos de la industria del tabaco, sin campos anotados | Descargada. En una revisión de 6 páginas, solo 3 eran facturas: hay que filtrarla. Condiciones de uso por revisar; nunca se publica |
+| Imágenes reales reunidas el 23 de diciembre | 158 escaneos (20 de España, 138 en inglés) y 180 capturas de recibos en inglés, más 302 imágenes enlazadas de 15 fuentes | Descargadas con la huella verificada. Permisos distintos por fuente; ninguna imagen se publica |
+
+Dentro de la última fuente, las 199 fotos de facturas manuscritas de Bolivia proceden de un solo talonario de un mismo emisor, con números entre 1222 y 1400. Sirven para estudiar escritura a mano, sombras e inclinación, no para medir emisores o formatos nuevos. Su partición original comparte emisor y plantilla entre entrenamiento y prueba. El identificador anotado es el del cliente, viene de un registro externo y en 47 fotos es 0; en una foto revisada no coincide con el papel. En el entrenamiento se limitarán a una parte pequeña y se contrastarán con la imagen.
 
 El texto OCR que acompaña a FATURA no contiene el nombre del emisor, pero las imágenes sí. Se comprobó en las 34 plantillas que lo anotan.
 
