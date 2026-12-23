@@ -1,4 +1,4 @@
-"""Kaggle entry point: fine-tune one base on fictional invoices and evaluate it on unseen layouts."""
+"""Kaggle entry point: fine-tune one base on fictional and public documents and read the validation split."""
 
 import os
 import shutil
@@ -7,8 +7,8 @@ import sys
 from pathlib import Path
 
 MODEL = "glm-ocr"
-TRAINING_OPTIONS = ["--accumulation", "2", "--epochs", "2", "--time-limit", "28800"]
-VALIDATION_LIMIT = 40
+TRAINING_OPTIONS = ["--standard", "--accumulation", "2", "--epochs", "1", "--time-limit", "32400"]
+VALIDATION_LIMIT = 100
 
 
 def run_training() -> None:
@@ -30,7 +30,7 @@ def run_training() -> None:
     running = [subprocess.Popen(
         [sys.executable, "-m", "warthoth_lab.inference", "predict", MODEL, str(manifest), str(output),
          "--adapter", str(output / "adapter"), "--split", "validation", "--limit", str(VALIDATION_LIMIT),
-         "--tasks", "extract", "--shard", str(gpu), str(gpu_count)],
+         "--tasks", "extract", "--standard", "--shard", str(gpu), str(gpu_count)],
         env=environment | {"CUDA_VISIBLE_DEVICES": str(gpu)}) for gpu in range(gpu_count)]
     if any([process.wait() for process in running]):
         raise SystemExit("A prediction process failed; the adapter is saved.")

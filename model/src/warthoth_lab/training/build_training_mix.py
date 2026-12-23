@@ -24,30 +24,33 @@ def build_training_mix(recipe: list[dict], output: Path, seed: int = 7) -> dict[
     companies = {split: {row["groups"]["issuer"].casefold() for _, rows in sources for row in rows
                          if row["split"] == split} for split in ("validation", "test")}
     (output / "images").mkdir(parents=True)
-    counts, seen = {}, set()
-    with (output / "manifest.jsonl").open("w", encoding="utf-8") as manifest:
-        for entry, rows in sources:
-            count = Counter()
-            random.Random(f"{seed}:{entry['name']}").shuffle(rows)
-            for row in rows:
-                split, company = row["split"], row["groups"]["issuer"].casefold()
-                if split == "test" or count[split] >= entry.get(split, 0):
-                    continue
-                if entry.get("has_lines") and not row["reference"]["lines"]:
-                    continue
-                if company in companies["test"] or (split == "train" and company in companies["validation"]):
-                    count["shared_company"] += 1
-                    continue
-                if row["id"] in seen:
-                    raise ValueError(f"repeated id {row['id']}")
-                seen.add(row["id"])
-                folder = row.pop("folder")
-                if entry.get("country"):
-                    row.setdefault("country", entry["country"])
-                for name in row["images"]:
-                    shutil.copyfile(folder / name, output / "images" / Path(name).name)
-                row["images"] = [f"images/{Path(name).name}" for name in row["images"]]
-                manifest.write(json.dumps({**row, "source": entry["name"]}, ensure_ascii=False) + "\n")
-                count[split] += 1
-            counts[entry["name"]] = dict(count)
+    counts, seen, written = {}, set(), []
+    for entry, rows in sources:
+        count = Counter()
+        random.Random(f"{seed}:{entry['name']}").shuffle(rows)
+        for row in rows:
+            split, company = row["split"], row["groups"]["issuer"].casefold()
+            if split == "test" or count[split] >= entry.get(split, 0):
+                continue
+            if entry.get("has_lines") and not row["reference"]["lines"]:
+                continue
+            if company in companies["test"] or (split == "train" and company in companies["validation"]):
+                count["shared_company"] += 1
+                continue
+            if row["id"] in seen:
+                raise ValueError(f"repeated id {row['id']}")
+            seen.add(row["id"])
+            folder = row.pop("folder")
+            if entry.get("country"):
+                row.setdefault("country", entry["country"])
+            for name in row["images"]:
+                shutil.copyfile(folder / name, output / "images" / Path(name).name)
+            row["images"] = [f"images/{Path(name).name}" for name in row["images"]]
+            written.append({**row, "source": entry["name"]})
+            count[split] += 1
+        counts[entry["name"]] = dict(count)
+    # A run may stop early or validate only the first rows, so every source is spread over the whole file.
+    random.Random(seed).shuffle(written)
+    (output / "manifest.jsonl").write_text("".join(json.dumps(row, ensure_ascii=False) + "\n" for row in written),
+                                           encoding="utf-8")
     return counts
