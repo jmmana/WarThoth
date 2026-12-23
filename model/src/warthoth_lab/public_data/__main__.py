@@ -21,7 +21,7 @@ def run_conversion_command() -> None:
     parser.add_argument("--seed", type=int, default=7)
     options = parser.parse_args()
     if options.dataset in PHOTO_DATASETS:
-        counts = convert_photo_dataset(options.dataset, options.source, options.output)
+        counts = convert_photo_dataset(options.dataset, options.source, options.output, options.limit)
     elif options.split and options.family_split:
         counts = convert_spanish_dataset(options.source, options.output, options.split, options.family_split,
                                          options.limit, options.seed)

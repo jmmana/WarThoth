@@ -41,6 +41,7 @@ def write_photo_manifest(documents: Iterable[dict], output: Path) -> dict[str, i
             manifest.write(json.dumps({
                 "id": document["id"], "images": [name], "reference": document["reference"],
                 "omitted_fields": document["omitted_fields"], "country": document["country"], "split": split,
+                **({"tax_name": document["tax_name"]} if document.get("tax_name") else {}),
                 "layout": document["layout"], "groups": {"document": document["id"], "issuer": document["seller"]},
             }, ensure_ascii=False) + "\n")
             counts[split] = counts.get(split, 0) + 1

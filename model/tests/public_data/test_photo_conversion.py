@@ -100,3 +100,30 @@ def test_template_invoice():
         "taxes": [{"rate": "10"}], "line_total": "2805.00"}]
     label["items"][0]["item_vat"] = "?"
     assert convert_template_invoice(label) is None
+
+
+def test_cord_label_keeps_only_safe_values():
+    """Rupiah marks are thousands, and receipts with nested products are left out."""
+    from warthoth_lab.public_data.convert_cord_label import convert_cord_label
+
+    label = {"menu": {"nm": "DONAT", "unitprice": "@11000", "cnt": "2X", "price": "22,000"},
+             "sub_total": {"subtotal_price": "22.000"}, "total": {"total_price": "Rp 22.000,00"}}
+    reference, omitted = convert_cord_label(label)
+    line = reference["lines"][0]
+    assert (line["quantity"], line["unit_price"], line["line_total"]) == ("2", "11000", "22000")
+    assert reference["totals"]["grand_total"] == "22000" and "issuer" in omitted
+    assert convert_cord_label({**label, "menu": {**label["menu"], "sub": {"nm": "EXTRA"}}}) is None
+
+
+def test_receipt_fields_follow_the_country():
+    """Dates follow the country, and a quantity of one is not invented."""
+    from warthoth_lab.public_data.convert_receipt_fields import convert_receipt_fields
+
+    fields = {"locale": "US", "merchant": "SAMPLE SHOP", "tax_id": None, "date": "03/18/2021", "receipt_no": "4-1",
+              "lines": [{"name": "A", "qty": 1, "unit_price": 5.99, "total": 5.99},
+                        {"name": "B", "qty": 2, "unit_price": 1.5, "total": 3.0}],
+              "subtotal": 8.99, "taxes": [{"label": "TAX", "rate": 0.07, "amount": 0.63}], "total": 9.62}
+    reference, _, country, tax_name = convert_receipt_fields(fields)
+    assert (country, tax_name, reference["header"]["issue_date"]) == ("US", "TAX", "2021-03-18")
+    assert [line["quantity"] for line in reference["lines"]] == [None, "2"]
+    assert reference["header_taxes"][0]["rate"] is None
