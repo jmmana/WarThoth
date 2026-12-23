@@ -9,6 +9,7 @@ from PIL import Image
 from warthoth_lab.contract.list_contract_errors import list_contract_errors
 from warthoth_lab.public_data.convert_photo_dataset import convert_photo_dataset
 from warthoth_lab.public_data.convert_wildreceipt_label import convert_wildreceipt_label
+from warthoth_lab.public_data.write_photo_manifest import write_photo_manifest
 
 _ITEM = {"codigo": "A-1", "descripcion": "Pan", "cantidad": 2.0, "unidad": "kg", "precio_unitario": 50.0,
          "importe_bonificacion": 0.0, "subtotal": 100.0}
@@ -52,3 +53,17 @@ def test_receipt_keeps_only_certain_values(texts, date, subtotal):
 
 def test_receipt_without_clear_total_is_left_out():
     assert convert_wildreceipt_label(build_receipt(date="3/17/2026", total="590")) is None
+
+
+def test_documents_with_the_same_name_keep_their_own_image(tmp_path):
+    """A repeated name must not leave two labels pointing to one image."""
+    def build_document(shade: int) -> dict:
+        """Build a document whose image has one shade."""
+        photo = io.BytesIO()
+        Image.new("RGB", (20, 20), (shade, shade, shade)).save(photo, "PNG")
+        return {"id": "same", "read_image": photo.getvalue, "reference": {}, "omitted_fields": [], "country": None,
+                "seller": "x", "layout": "x"}
+    write_photo_manifest([build_document(0), build_document(200)], tmp_path)
+    rows = [json.loads(line) for line in (tmp_path / "manifest.jsonl").read_text().splitlines()]
+    assert [row["id"] for row in rows] == ["same", "same-2"]
+    assert Image.open(tmp_path / rows[0]["images"][0]).getpixel((5, 5))[0] < 50
