@@ -2,7 +2,7 @@
 
 **Borrador de investigación** · [Protocolo](README.md) · [Comparación prevista](MODELS.md) · [Revisión del artículo](https://github.com/jmmana/WarThoth/issues/20)
 
-**Estado editorial.** Estudio en diseño. Faltan los experimentos, la revisión de resultados y la confirmación de autores. Sin envío editorial ni preprint.
+**Estado editorial.** Hay una ejecución terminada (001) y otra en curso (002). Faltan la prueba reservada, las repeticiones, la comparación con docentes, la revisión de resultados y la confirmación de autores. Sin envío editorial ni preprint.
 
 ## Resumen
 
@@ -30,9 +30,28 @@ La unidad de análisis será una factura completa con todas sus páginas. Antes 
 
 Para cada sistema, el umbral de revisión se elegirá en validación. El estudio principal comparará el alumno ajustado con etiquetas verificadas frente al que aprende también de sugerencias revisadas. La comparación mantendrá la misma base y el mismo presupuesto. Se informará el efecto de retirar cada docente. El [protocolo](README.md) define las métricas, los controles contra filtraciones y el tratamiento de abstenciones.
 
-## 4. Resultados previstos para el informe
+## 4. Resultados
 
-Los experimentos siguen pendientes. Cada cifra remitirá al [registro de ejecuciones](RESULTS.md). El informe presentará tres tablas con denominadores y medidas de incertidumbre cuando proceda.
+### 4.1 Resultados preliminares
+
+La [ejecución 001](runs/001-v0.1.md) comparó GLM-OCR sin ajustar con WarThoth v0.1, su ajuste fino con LoRA, en 40 facturas ficticias de validación (649 líneas, 2 formatos ausentes del entrenamiento).
+
+| Medida | GLM-OCR sin ajustar | WarThoth v0.1 |
+| --- | --- | --- |
+| Respuestas que cumplen el contrato JSON | 12 de 40 | 40 de 40 |
+| F1 de campos | 0,055 | 0,917 |
+| F1 de líneas completas | 0 | 0,626 |
+| Facturas aceptadas con un error crítico | 0 de 0 | 16 de 34 |
+
+La v0.1 cumplió 3 de los 4 criterios fijados antes de medir. Falló el de riesgo: casi la mitad de las facturas aceptadas tenía un error crítico, aunque sus totales cuadraban. En 11 de las 16 solo faltaba el impuesto por línea.
+
+En una primera prueba con 12 facturas colombianas reales, todas de la misma plantilla, el total fue correcto en 10 y el emisor en 1. El modelo tomó por emisor a la entidad tributaria impresa en la página. El buen resultado con facturas ficticias no se trasladó a las reales en ese campo.
+
+Son resultados de una sola corrida, en datos de validación. No permiten estimar la variación ni la precisión general. La hipótesis sobre los docentes todavía no se ha probado: las ejecuciones 001 y 002 usan solo respuestas conocidas.
+
+### 4.2 Tablas previstas para el informe
+
+Cada cifra remitirá al [registro de ejecuciones](RESULTS.md). El informe presentará tres tablas con denominadores y medidas de incertidumbre cuando proceda.
 
 | Tabla | Comparación | Variables |
 | --- | --- | --- |
