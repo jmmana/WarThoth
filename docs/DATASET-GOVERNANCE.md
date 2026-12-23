@@ -4,7 +4,7 @@
 
 Build a legally usable and scientifically credible multi-family dataset without publishing private invoices or undocumented third-party documents.
 
-The [Latin American directory](../research/LATAM.md) and [international catalog](../research/DATASETS.md) list candidates. Before importing any files, document permissions for the intended use in a [dataset card](DATASET-CARD.md). Check rights to images, annotations and code separately.
+The [Americas index](../research/AMERICAS.md) distinguishes document collections from format guides. The [Latin American directory](../research/LATAM.md) and [international catalog](../research/DATASETS.md) list candidates. Before importing any files, document permissions for the intended use in a [dataset card](DATASET-CARD.md). Check rights to images, annotations and code separately.
 
 ## Accepted sources
 

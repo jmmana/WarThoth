@@ -16,6 +16,7 @@ All notable changes to WarThoth will be documented here.
 
 ### Research and reproducibility
 
+- Indexed [all 35 countries in the Americas](research/AMERICAS.md) by available evidence and documented a line-item discrepancy in a Belize sample invoice. Updated the references for Cuba and Haiti.
 - Added [47 Latin American sources by country](research/LATAM.md) and [37 international references](research/DATASETS.md) for invoice and receipt research. The catalogs cover capture methods, annotations, reuse constraints and duplicate checks. No third-party documents were imported.
 
 - Documented the [WarThoth model family](model/README.md), the 0.9B pilot and the benchmark criteria for future Nano, 2B and 4B variants.

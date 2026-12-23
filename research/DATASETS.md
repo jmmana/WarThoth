@@ -4,7 +4,7 @@
 
 Para evaluar una factura completa necesitamos saber qué campos anotó cada fuente. Una foto con el total correcto puede servir para comprobar la cabecera y dejar sin respuesta si el modelo asignó el IVA al producto correcto. Este catálogo distingue esas tareas y señala qué falta verificar en cada colección.
 
-Para buscar por país, consulta las [47 fuentes de América Latina](LATAM.md). Allí se separan las fotos de facturas manuscritas de Bolivia, los PDF de prueba de Colombia y las boletas simuladas de Chile, entre otros casos.
+Para buscar por país, consulta el [índice de América](AMERICAS.md) y las [47 fuentes de América Latina](LATAM.md). Allí se separan las fotos de facturas manuscritas de Bolivia, los PDF de prueba de Colombia y las boletas simuladas de Chile, entre otros casos.
 
 [Facturas y servicios](#facturas-y-servicios) · [Recibos con productos](#recibos-con-productos) · [Lectura y calidad visual](#lectura-y-calidad-visual)
 
