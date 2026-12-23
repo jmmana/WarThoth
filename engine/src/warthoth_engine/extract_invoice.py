@@ -7,7 +7,6 @@ from pathlib import Path
 
 from warthoth_lab.evaluation.build_case_result import build_case_result
 from warthoth_lab.inference.build_contract_document import build_contract_document
-from warthoth_lab.inference.parse_model_json import parse_model_json
 from warthoth_lab.inference.rename_standard_answer import rename_standard_answer
 from warthoth_lab.standard.detect_country import detect_country
 from warthoth_lab.standard.parse_country_code import parse_country_code
@@ -22,6 +21,7 @@ from .is_zip_content import is_zip_content
 from .list_lost_values import list_lost_values
 from .page_reader import PageReader
 from .read_input_file import read_input_file
+from .read_invoice_answer import read_invoice_answer
 from .read_xml_document import read_xml_document
 from .read_zip_package import read_zip_package
 from .render_input_pages import render_input_pages
@@ -76,12 +76,11 @@ def extract_invoice(path: Path, reader: PageReader | None, tolerance: Decimal = 
 
             stage = "read"
             prompt = build_reader_prompt(reader, country)
-            raw_text, is_cut = reader.read_pages(images, prompt)
+            answer, raw_text, is_cut = read_invoice_answer(reader, images, prompt)
             result["raw_output"], result["is_cut"] = raw_text, is_cut
             result["metadata"]["is_model_used"] = reader.model_id != "replay"
 
             stage = "parse"
-            answer = parse_model_json(raw_text)
             if answer is None:
                 code = "answer_cut" if is_cut else "invalid_json"
                 raise EngineError(stage, code, "The answer holds no complete JSON object.")

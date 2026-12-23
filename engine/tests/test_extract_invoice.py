@@ -8,6 +8,7 @@ from PIL import Image
 from warthoth_engine.build_public_result import build_public_result
 from warthoth_engine.extract_invoice import extract_invoice
 from warthoth_engine.input_limits import InputLimits
+from warthoth_engine.page_reader import Reading
 from warthoth_engine.replay_reader import ReplayReader
 from warthoth_engine.run_engine_command import run_engine_command
 
@@ -136,3 +137,23 @@ def test_standard_answer_gives_the_same_document_and_its_country(tmp_path):
     assert "country is a two letter code" in reader.prompt
     assert (result["decision"], result["document"]) == ("accepted", standard["document"])
     assert result["metadata"]["country"] == "CO"
+
+
+def test_long_invoice_keeps_the_reading_that_adds_up(tmp_path):
+    """The whole reading lost the line of the second page, and the pages together have both."""
+    single = extract_invoice(save_image(tmp_path / "page.png"), ReplayReader(F1))
+    complete = build_public_result(single)["invoice"]
+    blank_totals = dict.fromkeys(complete["totals"])
+    answers = {2: {**complete, "lines": complete["lines"][:1]}}
+    first, second = ({**complete, "lines": complete["lines"][:1], "taxes": [], "totals": blank_totals},
+                     {**complete, "issuer": None, "number": None, "lines": complete["lines"][1:]})
+
+    class PagedReader(ReplayReader):
+        is_standard = True
+        alone = iter((first, second))
+
+        def read_pages(self, images, prompt):
+            return Reading(json.dumps(answers[2] if len(images) == 2 else next(self.alone)), False)
+
+    result = extract_invoice(save_image(tmp_path / "long.pdf", "PDF", pages=2), PagedReader("{}"))
+    assert (result["decision"], result["document"]) == ("accepted", single["document"])
