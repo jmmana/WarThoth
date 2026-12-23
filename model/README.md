@@ -1,8 +1,8 @@
 # Familia de modelos WarThoth
 
-[English overview](../README.en.md#model-family) · [Entrenamiento](../docs/ML-TRAINING.md) · [Épica #4](https://github.com/jmmana/WarThoth/issues/4) · [Resultados](../research/RESULTS.md) · [Hugging Face y descarga sin conexión](../docs/HUGGING-FACE.md)
+[English overview](../README.en.md#model-family) · [Versiones](../docs/VERSIONS.md) · [Entrenamiento](../docs/ML-TRAINING.md) · [Épica #4](https://github.com/jmmana/WarThoth/issues/4) · [Resultados](../research/RESULTS.md) · [Hugging Face y descarga sin conexión](../docs/HUGGING-FACE.md)
 
-**Estado de planificación.** El primer piloto se centrará en **WarThoth 0.9B**. La familia propone cuatro opciones para distintos equipos y documentos. Todavía no hay pesos publicados ni mediciones propias. La elección de la base sigue abierta.
+**Estado.** De **WarThoth 0.9B** hay dos versiones medidas, v0.1 y v0.2, y la v0.3 está en entrenamiento. Son ajustes finos de GLM-OCR. [Qué tiene cada versión y qué es un peso](../docs/VERSIONS.md). Nano, 2B y 4B siguen en planificación y no tienen base elegida. Todavía no hay pesos publicados.
 
 ## Cuándo tendría sentido cada variante
 
@@ -37,3 +37,14 @@ python -m warthoth_lab.progress USUARIO/CUADERNO avance.html --title "WarThoth v
 ```
 
 Desde la versión siguiente a la v0.2, el entrenamiento también hace un examen con 24 documentos de validación cada 100 pasos (`--exam-size`, `--exam-every`) y la lectura final cuenta los documentos terminados. El examen mide el error de predicción, no los campos correctos: sirve para ver si el modelo deja de mejorar, no como resultado.
+
+## Entrenar en Google Colab
+
+[run_colab_session.py](colab/run_colab_session.py) entrena con una GPU, guarda dos copias alternas del avance y continúa desde la más reciente si la máquina se corta. Con `--minutes 15` hace una prueba corta, dice cuánto falta y esos pasos ya cuentan.
+
+```bash
+python model/colab/run_colab_session.py DATOS/manifest.jsonl CARPETA_DE_COPIAS --minutes 15
+python model/colab/run_colab_session.py DATOS/manifest.jsonl CARPETA_DE_COPIAS
+```
+
+Las copias se pierden con la máquina si no se guardan fuera de ella.

@@ -11,7 +11,7 @@ Una sola estructura para integrar documentos de distintos proveedores en tu ERP.
 <a href="https://github.com/jmmana/WarThoth/blob/main/docs/HUGGING-FACE.md"><img alt="Plan de Hugging Face" src="https://raw.githubusercontent.com/jmmana/WarThoth/badges/button-hugging-face-plan-es.svg" height="36"></a>
 <a href="https://github.com/jmmana/WarThoth/blob/main/docs/BENCHMARK.md"><img alt="Benchmark" src="https://raw.githubusercontent.com/jmmana/WarThoth/badges/button-benchmark-es.svg" height="36"></a>
 
-[![Estado](https://img.shields.io/badge/estado-en%20dise%C3%B1o-7C3AED)](docs/ROADMAP.md)
+[![Estado](https://img.shields.io/badge/estado-modelo%20en%20entrenamiento-7C3AED)](docs/VERSIONS.md)
 [![Licencia](https://img.shields.io/badge/licencia-Apache--2.0-2563EB)](LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/jmmana/WarThoth?logo=github)](https://github.com/jmmana/WarThoth/stargazers)
 [![GitHub issues](https://img.shields.io/github/issues/jmmana/WarThoth)](https://github.com/jmmana/WarThoth/issues)
@@ -25,7 +25,7 @@ Una sola estructura para integrar documentos de distintos proveedores en tu ERP.
 
 ---
 
-> **En diseño.** Puedes explorar los [15 componentes](docs/COMPONENTS.md), los ejemplos y el [protocolo del benchmark](docs/BENCHMARK.md). Aún no hay instaladores, pesos de WarThoth ni resultados propios publicados.
+> **Modelo en entrenamiento.** Hay dos versiones terminadas y la v0.3 se está entrenando. El [motor](engine/README.md) ya convierte PDF, fotos y XML en JSON en pruebas locales. Aún no hay instaladores ni pesos para descargar. [Qué tiene cada versión](docs/VERSIONS.md) · [Resultados](research/RESULTS.md)
 
 ## Factura de ejemplo
 
@@ -325,12 +325,12 @@ El XML ayudará a comprobar los campos visibles cuando esté disponible. La prue
 
 ## Familia de modelos
 
-**WarThoth 0.9B será la primera candidata.** Queremos que una empresa pueda elegir una sola variante para su equipo y conservar el mismo contrato JSON al cambiar de modelo.
+**WarThoth 0.9B es la primera.** Es un ajuste fino de [GLM-OCR](https://huggingface.co/zai-org/GLM-OCR), un modelo abierto. Queremos que una empresa pueda elegir una sola variante para su equipo y conservar el mismo contrato JSON al cambiar de modelo.
 
 | Variante propuesta | Objetivo | Prioridad |
 | --- | --- | --- |
 | **WarThoth Nano** | Procesar documentos en CPU con poca memoria | Futura |
-| **WarThoth 0.9B** | Equilibrar precisión, velocidad y memoria en equipos locales | Primer piloto |
+| **WarThoth 0.9B** | Equilibrar precisión, velocidad y memoria en equipos locales | [v0.2 terminada, v0.3 en entrenamiento](docs/VERSIONS.md) |
 | **WarThoth 2B** | Reconstruir tablas complejas y líneas que continúan en otra página | Futura |
 | **WarThoth 4B** | Reducir errores críticos en documentos empresariales con varios impuestos y retenciones | Futura |
 
@@ -347,7 +347,8 @@ Los tamaños son objetivos aproximados. Aún no hay pesos publicados. El [plan d
 | Trabajo | Estado y evidencia |
 | --- | --- |
 | Producto y contratos | [15 especificaciones](docs/COMPONENTS.md) y [pruebas previstas](docs/ACCEPTANCE.md) documentadas |
-| Datos y entrenamiento | [Protocolo en preparación](research/README.md) y [elección de la base pendiente](https://github.com/jmmana/WarThoth/issues/19) |
+| Datos y entrenamiento | [v0.1 y v0.2 medidas, v0.3 en entrenamiento](docs/VERSIONS.md). La v0.2 cumplió 3 de sus 6 metas |
+| Motor | [Lectura de PDF, fotos, XML y carpetas, con API local](engine/README.md), en pruebas |
 | Aplicaciones e integraciones | [Plan de implementación](https://github.com/jmmana/WarThoth/issues/24) |
 | Paquetes y modelos | [Distribución planificada](docs/components/DISTRIBUTION.md) en Hugging Face, PyPI, npm y NuGet |
 | Beta pública | [Criterios de lanzamiento](https://github.com/jmmana/WarThoth/issues/1) pendientes |
@@ -376,6 +377,7 @@ docs/             Arquitectura, perfiles, datos y roadmap
 - [Arquitectura](docs/ARCHITECTURE.md)
 - [Modelo documental](docs/DOCUMENT-MODEL.md)
 - [Perfiles JSON](docs/DOCUMENT-PROFILES.md)
+- [Versiones del modelo y qué es un peso](docs/VERSIONS.md)
 - [Entrenamiento ML](docs/ML-TRAINING.md)
 - [Gobernanza del dataset](docs/DATASET-GOVERNANCE.md)
 - [Benchmark](docs/BENCHMARK.md)

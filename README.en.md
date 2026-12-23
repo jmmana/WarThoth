@@ -11,7 +11,7 @@ One data structure for documents from different suppliers. WarThoth aims to pres
 <a href="https://github.com/jmmana/WarThoth/blob/main/README.en.md#hugging-face"><img alt="Hugging Face plan" src="https://raw.githubusercontent.com/jmmana/WarThoth/badges/button-hugging-face-plan.svg" height="36"></a>
 <a href="https://github.com/jmmana/WarThoth/blob/main/research/RESULTS.md"><img alt="Benchmark" src="https://raw.githubusercontent.com/jmmana/WarThoth/badges/button-benchmark.svg" height="36"></a>
 
-[![Status](https://img.shields.io/badge/stage-design-7C3AED)](docs/ROADMAP.md)
+[![Status](https://img.shields.io/badge/stage-model%20in%20training-7C3AED)](docs/VERSIONS.md)
 [![License](https://img.shields.io/badge/license-Apache--2.0-2563EB)](LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/jmmana/WarThoth?logo=github)](https://github.com/jmmana/WarThoth/stargazers)
 [![GitHub issues](https://img.shields.io/github/issues/jmmana/WarThoth)](https://github.com/jmmana/WarThoth/issues)
@@ -25,7 +25,7 @@ One data structure for documents from different suppliers. WarThoth aims to pres
 
 ---
 
-> **Design stage.** Explore the [15 component specifications](docs/COMPONENTS.md), examples and [benchmark protocol](docs/BENCHMARK.md). WarThoth installers, weights and measured results are still pending.
+> **Model in training.** Two versions are finished and v0.3 is being trained. The [engine](engine/README.md) already turns PDFs, photos and XML into JSON in local tests. There are no installers or downloadable weights yet. [What each version contains (Spanish)](docs/VERSIONS.md) · [Results](research/RESULTS.md)
 
 ## Invoice example
 
@@ -276,12 +276,12 @@ Paired XML can help verify visible fields where available. The visual test will 
 
 ## Model family
 
-**WarThoth 0.9B is the first candidate.** The goal is to run one variant locally and keep the same JSON contract when switching models.
+**WarThoth 0.9B comes first.** It is a fine-tuned [GLM-OCR](https://huggingface.co/zai-org/GLM-OCR), an open model. The goal is to run one variant locally and keep the same JSON contract when switching models.
 
 | Proposed variant | Goal | Priority |
 | --- | --- | --- |
 | **WarThoth Nano** | Process documents on CPUs with limited memory | Future |
-| **WarThoth 0.9B** | Balance accuracy, speed and memory use on local hardware | First pilot |
+| **WarThoth 0.9B** | Balance accuracy, speed and memory use on local hardware | [v0.2 finished, v0.3 in training](docs/VERSIONS.md) |
 | **WarThoth 2B** | Reconstruct complex tables and line items that span pages | Future |
 | **WarThoth 4B** | Reduce critical errors in business documents with multiple taxes and withholdings | Future |
 
@@ -298,7 +298,8 @@ Sizes are approximate targets. No weights have been released. The [family plan](
 | Work | Status and evidence |
 | --- | --- |
 | Product and contracts | [15 specifications](docs/COMPONENTS.md) and [planned acceptance tests](docs/ACCEPTANCE.md) documented |
-| Data and training | [Protocol in preparation](research/README.md) and [base selection pending](https://github.com/jmmana/WarThoth/issues/19) |
+| Data and training | [v0.1 and v0.2 measured, v0.3 in training](docs/VERSIONS.md). v0.2 met 3 of its 6 targets |
+| Engine | [PDF, photo, XML and folder reading with a local API](engine/README.md), in testing |
 | Apps and integrations | [Implementation plan](https://github.com/jmmana/WarThoth/issues/24) |
 | Packages and weights | [Distribution planned](docs/components/DISTRIBUTION.md) on Hugging Face, PyPI, npm and NuGet |
 | Public beta | [Release criteria](https://github.com/jmmana/WarThoth/issues/1) pending |
