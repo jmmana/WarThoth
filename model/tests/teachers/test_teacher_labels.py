@@ -106,3 +106,9 @@ def test_teacher_answers_with_other_capitals_and_printed_amounts_are_read(tmp_pa
     assert document["issuer"] == {"name": "Papel Fantasma S.A.S.", "tax_id": None}
     assert document["receiver"] == {"name": "Tienda Quimera", "tax_id": "000111"}
     assert document["lines"][0]["unit_price"] == "1234.50"
+
+
+@pytest.mark.parametrize("text", ['{"a": [{"b": "]"}, {"c": 1], "d": 2}', '{"a": [{"b": "]"}, {"c": 1}]], "d": 2}\n```'])
+def test_a_wrong_bracket_does_not_lose_the_answer(text):
+    from warthoth_lab.teachers.repair_json_brackets import repair_json_brackets
+    assert json.loads(repair_json_brackets(text)) == {"a": [{"b": "]"}, {"c": 1}], "d": 2}
