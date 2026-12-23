@@ -267,6 +267,8 @@ Cada entorno conserva su propia copia de los documentos. El diagrama representa 
 
 El primer estudio evaluará facturas en español de emisores y plantillas desconocidos. Compararemos [diez candidatos](research/MODELS.md) para elegir una base compacta y varios modelos docentes. La selección dependerá de la calidad por línea, el coste de ejecución y los permisos de distribución.
 
+**Fuentes de datos.** Explora [47 fuentes de América Latina por país](research/LATAM.md) y [37 referencias internacionales](research/DATASETS.md). Las fichas distinguen fotos, escaneos, PDF y simulaciones, e indican qué campos se pueden comprobar. Cada uso requiere revisar los permisos.
+
 ~~~mermaid
 flowchart TD
     A["Documentos autorizados"] --> B["Separar por emisor y plantilla"]

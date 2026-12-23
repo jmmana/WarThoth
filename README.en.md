@@ -254,6 +254,8 @@ Each environment retains its own documents. The shared part of the diagram descr
 
 The first study will examine Spanish-language invoices from unseen issuers and layouts. We will compare [ten candidates](research/MODELS.md) to choose a compact base and complementary teachers. Selection depends on line accuracy, execution cost and distribution rights.
 
+**Data sources.** Browse [47 Latin American sources by country](research/LATAM.md) and [37 international references](research/DATASETS.md). The Spanish catalogs distinguish photos, scans, PDFs and simulations, and identify which fields each source can help check. Each use requires a permissions review.
+
 ~~~mermaid
 flowchart TD
     A["Authorized documents"] --> B["Split by issuer and layout"]
