@@ -1,6 +1,6 @@
 # Facturas y recibos de América Latina por país
 
-**47 fuentes en 11 países** · 22 de diciembre de 2026 · [Catálogo internacional](DATASETS.md) · [Otros países y territorios](#otros-países-y-territorios) · [Permisos](../docs/DATASET-GOVERNANCE.md) · [English summary](#english-summary)
+**47 fuentes en 11 países** · 23 de diciembre de 2026 · [35 países de América](AMERICAS.md) · [Catálogo internacional](DATASETS.md) · [Otros países y territorios](#otros-países-y-territorios) · [Permisos](../docs/DATASET-GOVERNANCE.md) · [English summary](#english-summary)
 
 Para evaluar **fotos reales con sombras o inclinación**, conviene empezar por [Bolivia](#bolivia). El autor de BO01 documenta 199 fotografías de facturas manuscritas. No especifica el dispositivo de captura. Para medir la extracción de **líneas en español**, CO01 en [Colombia](#colombia) aporta 68 líneas de referencia en su primer lote de prueba. Para probar desenfoque y sombras con respuestas conocidas, se pueden usar CL01 y CL02 en [Chile](#chile).
 
@@ -133,7 +133,7 @@ En **26 fuentes** la selección incluye JPG, JPEG o PNG, a veces junto con PDF. 
 
 La búsqueda abarcó 20 países latinoamericanos y Puerto Rico. En los siguientes casos se localizaron guías o ejemplos de formato. Estas referencias quedan fuera de las 47 fuentes y sirven para identificar campos antes de buscar muestras locales.
 
-| País o territorio | Referencia visual | Para qué sirve |
+| País o territorio | Referencia de formato | Para qué sirve |
 | --- | --- | --- |
 | Costa Rica | [CNFL](https://luzydiversion.cnfl.go.cr/recursos/docentes/Recurso2/identificacin_de_datos_en_las_facturas_elctricas.html) | Ubicar el consumo y los importes en una factura eléctrica. |
 | Guatemala | [Universidad Rafael Landívar](https://elearning.url.edu.gt/pluginfile.php/784/mod_folder/content/0/Guia%20para%20llenado%20de%20facturas%20Final%20Final.pdf#page=5) | Comparar facturas horizontales con columnas de cantidad, descripción y total. |
@@ -143,8 +143,8 @@ La búsqueda abarcó 20 países latinoamericanos y Puerto Rico. En los siguiente
 | República Dominicana | [DGII, modelos de e-CF](https://dgii.gov.do/cicloContribuyente/facturacion/comprobantesFiscalesElectronicosE-CF/Documentacin%20sobre%20eCF/Informe%20y%20Descripci%C3%B3n%20T%C3%A9cnica/Representaci%C3%B3n%20Impresa%20%28Modelos%20ilustrativos%29.pdf#page=3) | Comparar representaciones impresas de comprobantes electrónicos. |
 | Uruguay | [Gobierno de Uruguay, ejemplo de UTE](https://www.gub.uy/ministerio-vivienda-ordenamiento-territorial/sites/ministerio-vivienda-ordenamiento-territorial/files/2021-08/Manual%20de%20Uso%20y%20Cuidado%20de%20la%20Vivienda%20%28Manual%20de%20referencia%29.pdf#page=20) | Ubicar los datos del suministro y el importe del período. |
 | Puerto Rico | [LUMA](https://lumapr.com/tu-nueva-factura/) | Comparar la disposición de campos de la factura eléctrica. |
-| Cuba | Sin colección visual verificable en esta revisión | Buscar facturas de servicios y tickets con procedencia y permiso documentados. |
-| Haití | Sin colección visual verificable en esta revisión | Priorizar recibos en francés y criollo haitiano con moneda y campos anotados. |
+| Cuba | [Gaceta de 2021, modelo SC-2-12](https://www.directoriocubano.com/servicios/gaceta-oficial/2021/ordinaria/37/) | Descripción histórica de cantidad, unidad, precio, importe y moneda. Sigue pendiente una colección visual. |
+| Haití | [CROSE, ejemplo de factura de venta](https://solidaridadsi.org/files/2024-05/iii-1-9-plan-de-gestion-de-unidades-de-transformacion-de-cereales-compressed.pdf?8b8ace9d0a=#page=33) | Estudiar la estructura en francés y los importes en gourdes. El manual incluye un modelo de factura y otro de recibo. |
 
 ## Dónde buscar más fotografías
 

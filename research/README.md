@@ -92,6 +92,8 @@ El [inventario de modelos](MODELS.md) distingue lectura de páginas de extracci�
 
 ## 5. Ampliación internacional
 
+El [índice de los 35 países de América](AMERICAS.md) separa colecciones de documentos y referencias de formato. Incluye un [ejemplo de Belice](AMERICAS.md#cuando-el-total-cuadra-y-una-línea-falla) para comprobar qué ocurre cuando el total concuerda y una línea contiene una diferencia.
+
 El [catálogo latinoamericano por país](LATAM.md) reúne 47 fuentes en 11 países y documenta las zonas sin cobertura confirmada. El [catálogo internacional](DATASETS.md) compara 37 referencias para recorte, OCR y extracción de cabeceras, filas e impuestos. Ambos identifican variantes que conviene mantener en la misma partición.
 
 La selección inicial de esta tabla se conserva para seguir los permisos de cada fuente en [R02](https://github.com/jmmana/WarThoth/issues/18). Las dos primeras ya figuran en los catálogos.
