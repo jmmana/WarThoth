@@ -1,6 +1,6 @@
 {
-  "id": "maktub83/warthoth-v0-2-training",
-  "title": "WarThoth v0.2 training",
+  "id": "maktub83/warthoth-v0-3-training",
+  "title": "WarThoth v0.3 training",
   "code_file": "run_training.py",
   "language": "python",
   "kernel_type": "script",
@@ -8,7 +8,10 @@
   "enable_gpu": true,
   "enable_internet": true,
   "machine_shape": "NvidiaTeslaT4",
-  "dataset_sources": ["maktub83/warthoth-training-v0-2", "maktub83/warthoth-lab-code"],
+  "dataset_sources": [
+    "maktub83/warthoth-training-v0-3",
+    "maktub83/warthoth-lab-code"
+  ],
   "competition_sources": [],
   "kernel_sources": []
 }
