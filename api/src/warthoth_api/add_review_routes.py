@@ -6,6 +6,8 @@ from decimal import Decimal
 from fastapi import FastAPI, Request, Response
 from fastapi.responses import JSONResponse
 from warthoth_engine.input_limits import InputLimits
+from warthoth_lab.standard.build_standard_invoice import build_standard_invoice
+from warthoth_lab.standard.detect_country import detect_country
 
 from .api_error import ApiError
 from .build_csv_export import build_csv_export
@@ -73,12 +75,16 @@ def add_review_routes(app: FastAPI, store: DocumentStore, tolerance: Decimal, li
 
     @app.get("/v1/documents/{document_id}/export")
     def export_document(document_id: str) -> Response:
-        """Return the approved extraction."""
+        """Return the approved invoice in the standard format."""
         store.get_summary(document_id)
         approved = store.list_approved(document_id)
         if not approved:
             raise ApiError(409, "not_approved", "El documento no está aprobado.")
-        content = json.dumps(approved[0]["document"], ensure_ascii=False, indent=1)
+        document, metadata = approved[0]["document"], approved[0]["metadata"]
+        # A correction may change the currency, so an undeclared country is looked up again when unknown.
+        country = metadata.get("country") or detect_country(document)
+        invoice = build_standard_invoice(document, country, metadata.get("country_values"))
+        content = json.dumps(invoice, ensure_ascii=False, indent=1)
         return Response(content, media_type="application/json",
                         headers={"content-disposition": f'attachment; filename="{approved[0]["id"]}.json"'})
 

@@ -1,7 +1,6 @@
 """Command that processes a folder of invoices."""
 
 import argparse
-import json
 import time
 from pathlib import Path
 
@@ -12,9 +11,7 @@ from .extract_folder_file import extract_folder_file
 from .list_input_files import list_input_files
 from .list_stable_files import list_stable_files
 from .move_file_safely import move_file_safely
-from .project_profile import PROFILES, project_profile
 from .write_batch_report import write_batch_report
-from .write_result_file import write_result_file
 
 _MAXIMUM_WAIT_ROUNDS = 30
 
@@ -27,7 +24,6 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument("output", type=Path, help="one JSON per input file, keeping subfolders, and a batch report")
     parser.add_argument("--processed", type=Path, help="move accepted and needs_review originals here")
     parser.add_argument("--errors", type=Path, help="move failed originals here")
-    parser.add_argument("--profile", choices=PROFILES, help="also write NAME.PROFILE.json for each result")
     parser.add_argument("--maximum-attempts", type=int, default=2,
                         help="tries per run when the model or the machine fails")
     parser.add_argument("--watch", action="store_true", help="keep watching until interrupted")
@@ -39,15 +35,11 @@ def _build_parser() -> argparse.ArgumentParser:
 
 def _process_file(path: Path, source: Path, target: Path, options: argparse.Namespace, reader, limits,
                   index: dict) -> dict:
-    """Extract one file, write its view and move the original as asked."""
+    """Extract one file and move the original as asked."""
     name = path.relative_to(source)
     before = path.stat()
     entry = extract_folder_file(path, target, name.as_posix(), reader, options.tolerance, limits, index,
-                                options.maximum_attempts, bool(options.processed or options.errors))
-    if options.profile and entry["result"]:
-        output = target / entry["result"]
-        view = project_profile(json.loads(output.read_bytes()), options.profile)
-        write_result_file(output.with_name(f"{output.stem}.{options.profile}.json"), view)
+                                options.maximum_attempts, bool(options.processed or options.errors), options.country)
     decision = entry["result_decision"]
     folder = options.errors if decision == "failed" else options.processed
     # Without a model the file was never tried, so it waits in the input.

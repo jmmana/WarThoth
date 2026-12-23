@@ -23,11 +23,11 @@ before(async () => {
 after(() => server.kill());
 
 test("shared vectors, one request each", async () => {
-  for (const { name, operation, token, timeout_seconds: seconds, expected_error: expected,
+  for (const { name, operation, token, timeout_seconds: seconds, country, expected_error: expected,
     expected_result: result } of cases) {
     const options = { token, port, timeoutMs: seconds * 1000 };
     const call = operation === "health" ? client.checkHealth(options)
-      : client.extractDocument(join(vectors, "sample.xml"), options);
+      : client.extractDocument(join(vectors, "sample.xml"), { ...options, country });
     if (expected === null) {
       assert.deepEqual(await call, result, name);
       continue;

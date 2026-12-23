@@ -16,7 +16,7 @@ SCHEMA_VERSION = "0.1"
 
 
 def build_run_identity(reader: PageReader | None, tolerance: Decimal, limits: InputLimits,
-                       is_xml: bool) -> tuple[dict, str]:
+                       is_xml: bool, country: str | None = None) -> tuple[dict, str]:
     """Build what a result says about its producer; an XML run never depends on the model."""
     model = None if is_xml else reader
     identity = {"source": "xml" if is_xml else "pages",
@@ -24,7 +24,7 @@ def build_run_identity(reader: PageReader | None, tolerance: Decimal, limits: In
                 "adapter": model and model.adapter,
                 "schema_version": SCHEMA_VERSION, "engine_version": __version__}
     fingerprint = build_settings_fingerprint({
-        **identity, "tolerance": tolerance, "limits": asdict(limits),
+        **identity, "tolerance": tolerance, "limits": asdict(limits), "country": country,
         "prompt": build_extraction_prompt(model.extract_lead) if model else None,
         "reader": model and model.settings,
         "schema_sha256": hashlib.sha256(SCHEMA_PATH.read_bytes()).hexdigest()})

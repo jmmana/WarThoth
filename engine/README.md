@@ -29,18 +29,19 @@ Modelos instalados: `python -m warthoth_engine.models install CARPETA --name war
 Opciones de lector: `--model NOMBRE` (con `--adapter DIR` y `--can-download`) o `--replay respuesta.json` para probar sin modelo. Sin lector solo se leen XML. Las decisiones son `accepted`, `needs_review` y `failed`; `metadata.source` indica `xml` o `pages`.
 
 - **ZIP DIAN:** un solo XML y, si viene, su PDF (`metadata.pdf_name`; el PDF no se lee ni se compara). Todo en memoria. Se rechaza con código propio: más de 10 entradas, más de 50 MiB expandidos, ZIP anidado, rutas que salen del paquete, cifrado, sin XML o con varios XML (`several_xml`). Varios PDF dan `needs_review`.
-- **Perfiles:** `--profile canonical|accounting|co-dian` proyecta el resultado sin releer el documento, con nombre y versión. Lo que falta queda `null` y se explica en `unfilled` (`absent`, `not_supported`, ...). No se inventan cuentas contables, resoluciones ni dígitos de verificación. `co-dian` no es una certificación DIAN. En carpeta escribe además `<nombre>.<perfil>.json`.
+- **Un solo formato:** el resultado trae `decision`, `reasons`, `failure`, `invoice` y `metadata`. `invoice` es igual para [todos los países](../schemas/invoice/README.md).
+- **País:** opcional, con `--country CO` o el campo `country` de la API. Sin él se detecta por el XML o la moneda; si no se puede, queda `null`. Lo propio del país va en `country_fields` (hoy solo CO: `cufe`, `cude`, `dian_resolution`). Si el país declarado no coincide con la factura, la decisión es `needs_review` con el motivo `country_mismatch`.
 
 - **Carpeta:** escribe `SALIDA/<ruta relativa>.json` y `SALIDA/batch-report.{json,csv}` con el recuento por decisión. Omite lo ya procesado con el mismo contenido y configuración; el mismo contenido con otro nombre es `duplicate`. Los fallos del modelo o la máquina se intentan hasta `--maximum-attempts` veces (2) por ejecución. Sale con 1 si hubo fallos, 3 si hay revisiones y 0 en otro caso.
 - **Procesados y errores:** sin `--processed DIR` / `--errors DIR` los originales no se tocan. Con ellos se mueven sin cambiar su contenido ni sobrescribir (`-2`, `-3`, ...); un documento nuevo con un nombre ya usado obtiene `<nombre>-2.json`. Sin modelo, el archivo se queda en la entrada.
-- **API:** `GET /v1/health` y `POST /v1/extractions` (un campo `file`), ambos con token. El token se crea al primer arranque con permisos 600. 200 para `accepted` y `needs_review`; 4xx para archivos no válidos; 503 sin modelo o con la cola llena (una ejecución y cuatro en espera).
+- **API:** `GET /v1/health` y `POST /v1/extractions` (un campo `file` y, opcional, `country`), ambos con token. El token se crea al primer arranque con permisos 600. 200 para `accepted` y `needs_review`; 4xx para archivos no válidos; 503 sin modelo o con la cola llena (una ejecución y cuatro en espera).
 
 Pendiente:
 
 - Modelo entrenado, evaluación de exactitud y calibración de confianza.
-- Sin evidencia por campo, coordenadas, perfiles de familia, de impuestos o SAT, `/v1/jobs`, idempotencia ni los demás recursos de la [API propuesta](../api/README.md).
+- Sin evidencia por campo, coordenadas, `/v1/jobs`, idempotencia ni los demás recursos de la [API propuesta](../api/README.md).
 - Sin límite de tiempo por documento ni aislamiento del decodificador en otro proceso.
-- XML: no se verifica la firma ni el CUFE, y un valor con formato inválido queda vacío sin motivo propio (solo lo detectan las comprobaciones). Las advertencias del lector van en `metadata.reading_warnings` y no cambian la decisión. La autorización de numeración no se lee.
+- XML: no se verifica la firma ni el CUFE, y un valor con formato inválido queda vacío sin motivo propio (solo lo detectan las comprobaciones). Las advertencias del lector van en `metadata.reading_warnings` y no cambian la decisión. En PDF e imágenes todavía no se leen los campos propios del país.
 - Carpeta: sin reservas entre procesos; use un solo proceso por carpeta de salida.
 
 El resto de este documento es la especificación propuesta.

@@ -14,3 +14,5 @@ class InvoiceReading:
     issuer_nit: str | None
     receiver_nit: str | None
     warnings: list[str] = field(default_factory=list)
+    country: str | None = None
+    country_values: dict = field(default_factory=dict)

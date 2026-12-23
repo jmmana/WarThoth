@@ -40,7 +40,10 @@ class FakeEngineHandler(BaseHTTPRequestHandler):
         is_right = (self.path == path and case["operation"] == operation
                     and self.headers.get("host") in (f"127.0.0.1:{port}", f"localhost:{port}"))
         if operation == "extract":
-            is_right = (is_right and body.count(b"Content-Disposition:") == 1 and b'name="file"' in body
+            country = case["country"]
+            field = b'name="country"\r\n\r\n' + (country or "").encode() + b"\r\n--"
+            is_right = (is_right and body.count(b"Content-Disposition:") == (2 if country else 1)
+                        and (field in body) == bool(country) and b'name="file"' in body
                         and b"\r\n\r\n" + _SAMPLE + b"\r\n--" in body)
         if not is_right:
             return self._send(418, {"error": {"code": "wrong_test_request"}})

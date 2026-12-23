@@ -221,7 +221,7 @@ class DocumentStore:
 
     def list_approved(self, document_id: str | None = None) -> list[dict]:
         """Approved documents with the approved revision, oldest first."""
-        sql = ("SELECT d.id, d.file_name, r.number, r.document, c.created_at AS approved_at, c.reason "
+        sql = ("SELECT d.id, d.file_name, d.metadata, r.number, r.document, c.created_at AS approved_at, c.reason "
                "FROM documents d JOIN revisions r ON r.document_id = d.id AND r.number = d.revision "
                "JOIN decisions c ON c.seq = (SELECT MAX(seq) FROM decisions WHERE document_id = d.id) "
                "WHERE d.status = 'approved'")
@@ -229,7 +229,7 @@ class DocumentStore:
                 else self._query(sql + " ORDER BY d.seq"))
         return [{"id": row["id"], "file_name": row["file_name"], "revision": row["number"],
                  "approved_at": row["approved_at"], "approval_reason": row["reason"],
-                 "document": json.loads(row["document"])} for row in rows]
+                 "document": json.loads(row["document"]), "metadata": json.loads(row["metadata"])} for row in rows]
 
     def _check_expected(self, document_id: str, expected: int) -> None:
         """Refuse a write made over another revision or before there is one."""

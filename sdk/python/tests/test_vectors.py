@@ -41,7 +41,7 @@ class VectorTest(unittest.TestCase):
         options = {"token": case["token"], "port": self.port, "timeout": case["timeout_seconds"]}
         if case["operation"] == "health":
             return check_health(**options)
-        return extract_document(VECTORS / "sample.xml", **options)
+        return extract_document(VECTORS / "sample.xml", country=case["country"], **options)
 
     def count_requests(self):
         with urllib.request.urlopen(f"http://127.0.0.1:{self.port}/_counts") as response:

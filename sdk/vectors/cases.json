@@ -4,6 +4,7 @@
   "operation": "health",
   "token": "invented-token-health_ok-xxxxxxxxxxxxxxxxxxxxxxxx",
   "timeout_seconds": 10,
+  "country": null,
   "response": {
    "status": 200,
    "body": {
@@ -27,26 +28,30 @@
   "operation": "extract",
   "token": "invented-token-extract_accepted-xxxxxxxxxxxxxxxxxxxxxxxx",
   "timeout_seconds": 10,
+  "country": null,
   "response": {
    "status": 200,
    "body": {
     "decision": "accepted",
     "reasons": [],
     "failure": null,
-    "document": {
-     "header": {
-      "number": "000017",
-      "currency": "COP",
-      "issue_date": "2026-01-15"
-     },
+    "invoice": {
+     "schema_version": "1.0",
+     "country": "CO",
+     "number": "000017",
+     "currency": "COP",
+     "issue_date": "2026-01-15",
      "issuer": {
       "name": "Proveedor Inventado",
       "tax_id": "999999999"
      },
      "totals": {
       "subtotal": "150000.00",
-      "tax_total": "21500.10",
-      "grand_total": "12345678901234567.89"
+      "tax": "21500.10",
+      "total": "12345678901234567.89"
+     },
+     "country_fields": {
+      "cufe": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
      }
     },
     "metadata": {
@@ -63,20 +68,23 @@
    "decision": "accepted",
    "reasons": [],
    "failure": null,
-   "document": {
-    "header": {
-     "number": "000017",
-     "currency": "COP",
-     "issue_date": "2026-01-15"
-    },
+   "invoice": {
+    "schema_version": "1.0",
+    "country": "CO",
+    "number": "000017",
+    "currency": "COP",
+    "issue_date": "2026-01-15",
     "issuer": {
      "name": "Proveedor Inventado",
      "tax_id": "999999999"
     },
     "totals": {
      "subtotal": "150000.00",
-     "tax_total": "21500.10",
-     "grand_total": "12345678901234567.89"
+     "tax": "21500.10",
+     "total": "12345678901234567.89"
+    },
+    "country_fields": {
+     "cufe": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
     }
    },
    "metadata": {
@@ -86,32 +94,134 @@
   }
  },
  {
-  "name": "extract_needs_review",
+  "name": "extract_with_country",
   "operation": "extract",
-  "token": "invented-token-extract_needs_review-xxxxxxxxxxxxxxxxxxxxxxxx",
+  "token": "invented-token-extract_with_country-xxxxxxxxxxxxxxxxxxxxxxxx",
   "timeout_seconds": 10,
+  "country": "CO",
   "response": {
    "status": 200,
    "body": {
-    "decision": "needs_review",
-    "reasons": [
-     "invented_reason"
-    ],
+    "decision": "accepted",
+    "reasons": [],
     "failure": null,
-    "document": {
-     "header": {
-      "number": "000017",
-      "currency": "COP",
-      "issue_date": "2026-01-15"
-     },
+    "invoice": {
+     "schema_version": "1.0",
+     "country": "CO",
+     "number": "000017",
+     "currency": "COP",
+     "issue_date": "2026-01-15",
      "issuer": {
       "name": "Proveedor Inventado",
       "tax_id": "999999999"
      },
      "totals": {
       "subtotal": "150000.00",
-      "tax_total": "21500.10",
-      "grand_total": "12345678901234567.89"
+      "tax": "21500.10",
+      "total": "12345678901234567.89"
+     },
+     "country_fields": {
+      "cufe": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+     }
+    },
+    "metadata": {
+     "input_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "seconds": 0.5
+    }
+   },
+   "headers": {},
+   "delay_seconds": 0,
+   "close_without_answer": false
+  },
+  "expected_error": null,
+  "expected_result": {
+   "decision": "accepted",
+   "reasons": [],
+   "failure": null,
+   "invoice": {
+    "schema_version": "1.0",
+    "country": "CO",
+    "number": "000017",
+    "currency": "COP",
+    "issue_date": "2026-01-15",
+    "issuer": {
+     "name": "Proveedor Inventado",
+     "tax_id": "999999999"
+    },
+    "totals": {
+     "subtotal": "150000.00",
+     "tax": "21500.10",
+     "total": "12345678901234567.89"
+    },
+    "country_fields": {
+     "cufe": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    }
+   },
+   "metadata": {
+    "input_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "seconds": 0.5
+   }
+  }
+ },
+ {
+  "name": "invalid_country",
+  "operation": "extract",
+  "token": "invented-token-invalid_country-xxxxxxxxxxxxxxxxxxxxxxxx",
+  "timeout_seconds": 10,
+  "country": "Colombia",
+  "response": {
+   "status": 400,
+   "body": {
+    "error": {
+     "code": "invalid_country"
+    }
+   },
+   "headers": {},
+   "delay_seconds": 0,
+   "close_without_answer": false
+  },
+  "expected_error": {
+   "type": "request_refused",
+   "code": "invalid_country",
+   "status": 400,
+   "stage": null,
+   "retry_after": null
+  },
+  "expected_result": null
+ },
+ {
+  "name": "extract_needs_review",
+  "operation": "extract",
+  "token": "invented-token-extract_needs_review-xxxxxxxxxxxxxxxxxxxxxxxx",
+  "timeout_seconds": 10,
+  "country": null,
+  "response": {
+   "status": 200,
+   "body": {
+    "decision": "needs_review",
+    "reasons": [
+     {
+      "code": "invented_reason"
+     }
+    ],
+    "failure": null,
+    "invoice": {
+     "schema_version": "1.0",
+     "country": "CO",
+     "number": "000017",
+     "currency": "COP",
+     "issue_date": "2026-01-15",
+     "issuer": {
+      "name": "Proveedor Inventado",
+      "tax_id": "999999999"
+     },
+     "totals": {
+      "subtotal": "150000.00",
+      "tax": "21500.10",
+      "total": "12345678901234567.89"
+     },
+     "country_fields": {
+      "cufe": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
      }
     },
     "metadata": {
@@ -127,23 +237,28 @@
   "expected_result": {
    "decision": "needs_review",
    "reasons": [
-    "invented_reason"
+    {
+     "code": "invented_reason"
+    }
    ],
    "failure": null,
-   "document": {
-    "header": {
-     "number": "000017",
-     "currency": "COP",
-     "issue_date": "2026-01-15"
-    },
+   "invoice": {
+    "schema_version": "1.0",
+    "country": "CO",
+    "number": "000017",
+    "currency": "COP",
+    "issue_date": "2026-01-15",
     "issuer": {
      "name": "Proveedor Inventado",
      "tax_id": "999999999"
     },
     "totals": {
      "subtotal": "150000.00",
-     "tax_total": "21500.10",
-     "grand_total": "12345678901234567.89"
+     "tax": "21500.10",
+     "total": "12345678901234567.89"
+    },
+    "country_fields": {
+     "cufe": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
     }
    },
    "metadata": {
@@ -157,6 +272,7 @@
   "operation": "health",
   "token": "invented-token-unauthorized-xxxxxxxxxxxxxxxxxxxxxxxx",
   "timeout_seconds": 10,
+  "country": null,
   "response": {
    "status": 401,
    "body": {
@@ -182,6 +298,7 @@
   "operation": "extract",
   "token": "invented-token-file_too_large-xxxxxxxxxxxxxxxxxxxxxxxx",
   "timeout_seconds": 10,
+  "country": null,
   "response": {
    "status": 413,
    "body": {
@@ -207,6 +324,7 @@
   "operation": "extract",
   "token": "invented-token-unsupported_format-xxxxxxxxxxxxxxxxxxxxxxxx",
   "timeout_seconds": 10,
+  "country": null,
   "response": {
    "status": 415,
    "body": {
@@ -235,6 +353,7 @@
   "operation": "extract",
   "token": "invented-token-busy-xxxxxxxxxxxxxxxxxxxxxxxx",
   "timeout_seconds": 10,
+  "country": null,
   "response": {
    "status": 503,
    "body": {
@@ -262,6 +381,7 @@
   "operation": "extract",
   "token": "invented-token-no_reader-xxxxxxxxxxxxxxxxxxxxxxxx",
   "timeout_seconds": 10,
+  "country": null,
   "response": {
    "status": 503,
    "body": {
@@ -290,6 +410,7 @@
   "operation": "extract",
   "token": "invented-token-internal_error-xxxxxxxxxxxxxxxxxxxxxxxx",
   "timeout_seconds": 10,
+  "country": null,
   "response": {
    "status": 500,
    "body": {
@@ -315,6 +436,7 @@
   "operation": "extract",
   "token": "invented-token-not_json-xxxxxxxxxxxxxxxxxxxxxxxx",
   "timeout_seconds": 10,
+  "country": null,
   "response": {
    "status": 200,
    "body": "not json",
@@ -336,6 +458,7 @@
   "operation": "extract",
   "token": "invented-token-redirect_not_followed-xxxxxxxxxxxxxxxxxxxxxxxx",
   "timeout_seconds": 10,
+  "country": null,
   "response": {
    "status": 302,
    "body": null,
@@ -359,26 +482,30 @@
   "operation": "extract",
   "token": "invented-token-timeout-xxxxxxxxxxxxxxxxxxxxxxxx",
   "timeout_seconds": 0.3,
+  "country": null,
   "response": {
    "status": 200,
    "body": {
     "decision": "accepted",
     "reasons": [],
     "failure": null,
-    "document": {
-     "header": {
-      "number": "000017",
-      "currency": "COP",
-      "issue_date": "2026-01-15"
-     },
+    "invoice": {
+     "schema_version": "1.0",
+     "country": "CO",
+     "number": "000017",
+     "currency": "COP",
+     "issue_date": "2026-01-15",
      "issuer": {
       "name": "Proveedor Inventado",
       "tax_id": "999999999"
      },
      "totals": {
       "subtotal": "150000.00",
-      "tax_total": "21500.10",
-      "grand_total": "12345678901234567.89"
+      "tax": "21500.10",
+      "total": "12345678901234567.89"
+     },
+     "country_fields": {
+      "cufe": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
      }
     },
     "metadata": {
@@ -404,6 +531,7 @@
   "operation": "extract",
   "token": "invented-token-connection_closed-xxxxxxxxxxxxxxxxxxxxxxxx",
   "timeout_seconds": 10,
+  "country": null,
   "response": {
    "status": 200,
    "body": null,

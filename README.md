@@ -105,75 +105,111 @@ WarThoth está diseñado para manejar varias familias documentales, no solamente
 | **Contrato** | Compras y operaciones | Partes, vigencia, obligaciones, valores y cláusulas | Futuro |
 | **Documento configurable** | Formularios empresariales | Campos y estructuras definidas por el usuario | Futuro |
 
-Estas familias forman parte del plan. Cada una tendrá su perfil JSON sobre el mismo contrato canónico.
+Estas familias forman parte del plan. Cada una tendrá su JSON con las mismas reglas.
 
-## Perfiles JSON
+## Un solo JSON para todos los países
 
-Un documento puede generar varias vistas estructuradas sin ser procesado nuevamente:
+Quien envía la factura puede decir el país (`CO`, `MX`…), o dejar que se detecte. La parte común es siempre igual. Lo que solo existe en un país va aparte, en `country_fields`: por ejemplo, el CUFE solo aparece en facturas de Colombia. Lo que no se pudo leer queda `null`; nunca se inventa.
 
-| Perfil | Para quién sirve |
-| --- | --- |
-| **Canónico** | Contrato neutral y estable para todas las familias |
-| **Factura** | Cabecera, detalle, impuestos, totales, pago y referencias |
-| **Orden de compra** | Comprador, proveedor, líneas solicitadas, entrega y condiciones |
-| **Recibo** | Comercio, artículos, pagos y total |
-| **Contabilidad** | Bases, impuestos, cuentas sugeridas y conciliación |
-| **Compras** | Proveedor, artículos, cantidades, precios y fechas |
-| **DIAN** | Identificadores y conceptos orientados a documentos colombianos |
-| **SAT** | Conceptos orientados a CFDI y documentos mexicanos |
-| **Evidencia** | OCR, coordenadas, confianza, modelo y trazabilidad |
-
-Los perfiles DIAN y SAT son mapeos de extracción. No representan certificación fiscal ni reemplazan la validación oficial de cada autoridad.
+Hoy solo Colombia tiene campos propios registrados, y se leen del XML electrónico, todavía no de un PDF o una foto. Añadir otro país es añadir su lista de campos y facturas de ejemplo para probarla. Esto no representa certificación fiscal ni reemplaza la validación de cada autoridad.
 
 ## Estructura JSON
 
-La misma factura puede alimentar varias vistas sin repetir la extracción. Este es el ejemplo F1 con los importes correctos. La validación aritmética y la aprobación de una persona se registrarán por separado.
+Este es el ejemplo F1 con los importes correctos, en el [formato 1.0](schemas/invoice/README.md) que devuelve el Engine. La decisión y los motivos de revisión van fuera de `invoice`. El CUFE y la resolución son inventados.
 
 <details>
-<summary><strong>Factura F-00017 · cabecera, detalle, impuestos y evidencia</strong></summary>
+<summary><strong>Factura F-00017 · cabecera, detalle, impuestos y campos del país</strong></summary>
 
 ~~~json
 {
-  "document": { "family": "invoice", "profile": "invoice" },
-  "issuer": { "name": "Proveedor Ejemplo" },
-  "receiver": { "name": "Cliente Ejemplo" },
-  "header": {
-    "number": "F-00017",
-    "currency": "COP",
-    "subtotal": 150000,
-    "discount_total": 0,
-    "charge_total": 0
+  "schema_version": "1.0",
+  "country": "CO",
+  "document_type": "invoice",
+  "number": "F-00017",
+  "issue_date": "2026-12-22",
+  "due_date": null,
+  "currency": "COP",
+  "purchase_order_reference": null,
+  "issuer": {
+    "name": "Proveedor Ejemplo",
+    "tax_id": null
+  },
+  "receiver": {
+    "name": "Cliente Ejemplo",
+    "tax_id": null
   },
   "lines": [
-    { "line_number": 1, "product_code": "A", "quantity": 2, "unit_price": 50000, "taxable_base": 100000, "line_total": 119000 },
-    { "line_number": 2, "product_code": "B", "quantity": 1, "unit_price": 50000, "taxable_base": 50000, "line_total": 52500 }
+    {
+      "line_number": null,
+      "product_code": "A",
+      "description": "Producto A",
+      "quantity": "2",
+      "unit": null,
+      "unit_price": "50000",
+      "discount": null,
+      "taxable_base": "100000",
+      "total": "119000",
+      "taxes": [
+        {
+          "type": "vat",
+          "name": "IVA",
+          "rate": "19",
+          "taxable_base": "100000",
+          "amount": "19000"
+        }
+      ]
+    },
+    {
+      "line_number": null,
+      "product_code": "B",
+      "description": "Producto B",
+      "quantity": "1",
+      "unit": null,
+      "unit_price": "50000",
+      "discount": null,
+      "taxable_base": "50000",
+      "total": "52500",
+      "taxes": [
+        {
+          "type": "vat",
+          "name": "IVA",
+          "rate": "5",
+          "taxable_base": "50000",
+          "amount": "2500"
+        }
+      ]
+    }
   ],
-  "taxes": {
-    "line": [
-      { "line_number": 1, "code": "IVA", "rate": 19, "taxable_base": 100000, "amount": 19000 },
-      { "line_number": 2, "code": "IVA", "rate": 5, "taxable_base": 50000, "amount": 2500 }
-    ],
-    "header": [
-      { "code": "IVA", "scope": "summary", "amount": 21500 }
-    ]
-  },
+  "taxes": [
+    {
+      "type": "vat",
+      "name": "IVA",
+      "rate": "19",
+      "taxable_base": "100000",
+      "amount": "19000"
+    },
+    {
+      "type": "vat",
+      "name": "IVA",
+      "rate": "5",
+      "taxable_base": "50000",
+      "amount": "2500"
+    }
+  ],
   "totals": {
-    "extracted_subtotal": 150000,
-    "calculated_subtotal": 150000,
-    "extracted_tax_total": 21500,
-    "calculated_tax_total": 21500,
-    "extracted_grand_total": 171500,
-    "calculated_grand_total": 171500,
-    "reconciliation_status": "matched"
+    "subtotal": "150000",
+    "discount": null,
+    "charges": null,
+    "tax": "21500",
+    "withholding": null,
+    "total": "171500"
   },
-  "evidence": {
-    "invoice_number": { "page": 1, "text": "F-00017", "bounding_box": [0.62, 0.08, 0.83, 0.12] }
-  },
-  "validation": { "status": "validated", "requires_review": true }
+  "country_fields": {
+    "cufe": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "dian_resolution": "99999999999999"
+  }
 }
 ~~~
-
-La cabecera resume el IVA ya incluido en las líneas. Sumárselo de nuevo al total duplicaría el impuesto. Este caso exige aprobación humana antes de exportar al ERP.
 
 </details>
 

@@ -9,6 +9,7 @@ from warthoth_lab.evaluation.build_case_result import build_case_result
 from warthoth_lab.inference.build_contract_document import build_contract_document
 from warthoth_lab.inference.build_extraction_prompt import build_extraction_prompt
 from warthoth_lab.inference.parse_model_json import parse_model_json
+from warthoth_lab.standard.detect_country import detect_country
 
 from .build_review_reasons import build_review_reasons
 from .build_run_identity import build_run_identity
@@ -25,22 +26,23 @@ from .render_input_pages import render_input_pages
 
 
 def extract_invoice(path: Path, reader: PageReader | None, tolerance: Decimal = Decimal(1),
-                    limits: InputLimits = InputLimits()) -> dict:
-    """Extract one invoice and decide whether it is accepted, needs review or failed."""
+                    limits: InputLimits = InputLimits(), country: str | None = None) -> dict:
+    """Extract one invoice, optionally of a declared country, and accept it, ask for review or fail."""
     started = time.perf_counter()
-    identity, fingerprint = build_run_identity(reader, tolerance, limits, is_xml=False)
+    identity, fingerprint = build_run_identity(reader, tolerance, limits, False, country)
     result = {"decision": "failed", "reasons": [], "failure": None, "raw_output": None, "is_cut": None,
               "document": None, "checks": None,
               "metadata": {"input_sha256": None, "page_count": None, **identity, "is_model_used": False,
-                           "reading_warnings": [], "settings_fingerprint": fingerprint, "seconds": None}}
+                           "reading_warnings": [], "country": country, "country_values": {},
+                           "settings_fingerprint": fingerprint, "seconds": None}}
     stage = "input"
     try:
         data = read_input_file(path, limits.max_bytes)
         result["metadata"]["input_sha256"] = hashlib.sha256(data).hexdigest()
-        lost_values, is_cut, package_reasons = [], False, []
+        lost_values, is_cut, package_reasons, found_country = [], False, [], None
         is_zip = is_zip_content(data)
         if is_zip or is_xml_content(data):
-            identity, fingerprint = build_run_identity(reader, tolerance, limits, is_xml=True)
+            identity, fingerprint = build_run_identity(reader, tolerance, limits, True, country)
             result["metadata"] |= identity | {"settings_fingerprint": fingerprint}
             if is_zip:
                 data, pdf_names = read_zip_package(data)
@@ -51,7 +53,8 @@ def extract_invoice(path: Path, reader: PageReader | None, tolerance: Decimal = 
             stage = "parse"
             reading = read_xml_document(data, limits)
             result["metadata"]["cufe"] = reading.cufe
-            document = reading.extraction
+            result["metadata"]["country_values"] = reading.country_values
+            document, found_country = reading.extraction, reading.country
             result["metadata"]["reading_warnings"] = reading.warnings
             lost_values = [warning.partition(":")[2] for warning in reading.warnings
                            if warning.startswith("invalid_value:")]
@@ -84,6 +87,12 @@ def extract_invoice(path: Path, reader: PageReader | None, tolerance: Decimal = 
                   "arithmetic": case["checks"]}
         reasons = build_review_reasons(checks, lost_values, is_cut, case["decision"] != "auto_accepted")
         reasons += package_reasons
+        found_country = found_country or detect_country(document)
+        # The declared country is kept, but a person must look when the invoice says otherwise.
+        if country and found_country and country != found_country:
+            reasons.append({"code": "country_mismatch", "path": "/country",
+                            "expected": country, "observed": found_country})
+        result["metadata"]["country"] = country or found_country
         result |= {"document": document, "checks": checks, "reasons": reasons,
                    "decision": "needs_review" if reasons else "accepted"}
     except EngineError as error:

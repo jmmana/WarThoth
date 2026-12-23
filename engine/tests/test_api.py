@@ -136,3 +136,24 @@ def test_token_file_is_private_and_stable(tmp_path):
     path.chmod(0o644)
     with pytest.raises(PermissionError):
         load_api_token(path)
+
+
+def post_with_fields(client: TestClient, fields: dict):
+    return client.post("/v1/extractions", files={"file": ("a.xml", build_invented_xml())}, data=fields)
+
+
+def test_country_is_optional_and_checked():
+    with build_client() as client:
+        plain = post(client, build_invented_xml()).json()
+        assert set(plain) == {"decision", "reasons", "failure", "invoice", "metadata"}
+        assert (plain["invoice"]["country"], plain["invoice"]["totals"]["total"]) == ("CO", "119000.00")
+        assert "country_values" not in plain["metadata"]
+        assert post_with_fields(client, {"country": "co"}).json()["decision"] == "accepted"
+        other = post_with_fields(client, {"country": "MX"}).json()
+        assert other["decision"] == "needs_review" and other["invoice"]["country_fields"] == {}
+        assert other["reasons"] == [{"code": "country_mismatch", "path": "/country", "expected": "MX", "observed": "CO"}]
+        refused = post_with_fields(client, {"country": "Colombia"})
+        assert (refused.status_code, refused.json()["error"]["code"]) == (400, "invalid_country")
+        assert post_with_fields(client, {"other": "x"}).status_code == 400
+        as_file = client.post("/v1/extractions", files=[("file", ("a", b"x")), ("country", ("b", b"CO"))])
+        assert as_file.status_code == 400

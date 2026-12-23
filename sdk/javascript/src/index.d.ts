@@ -12,6 +12,11 @@ export interface CallOptions {
   signal?: AbortSignal;
 }
 
+export interface ExtractOptions extends CallOptions {
+  /** Two-letter country of the invoice, such as "CO"; detected when omitted. */
+  country?: string;
+}
+
 export interface Health {
   status: string;
   engine_version: string;
@@ -24,15 +29,16 @@ export interface Party {
 }
 
 export interface Tax {
-  code: string;
+  type: "vat" | "consumption" | "withholding" | "other";
+  /** Local name, such as "IVA"; null when unknown. */
+  name: string | null;
   rate: DecimalString | null;
   taxable_base: DecimalString | null;
   amount: DecimalString | null;
-  is_withholding: boolean;
 }
 
 export interface Line {
-  printed_line_number: string | null;
+  line_number: string | null;
   product_code: string | null;
   description: string | null;
   quantity: DecimalString | null;
@@ -40,46 +46,49 @@ export interface Line {
   unit_price: DecimalString | null;
   discount: DecimalString | null;
   taxable_base: DecimalString | null;
+  total: DecimalString | null;
   taxes: Tax[];
-  line_total: DecimalString | null;
 }
 
-/** Schema invoice-extraction v0.1. */
-export interface InvoiceDocument {
-  schema_version: string;
-  family: string;
-  header: {
-    number: string | null;
-    issue_date: string | null;
-    due_date: string | null;
-    currency: string | null;
-    purchase_order_reference: string | null;
-  };
+/** Schema invoice v1.0, the same for every country. */
+export interface Invoice {
+  schema_version: "1.0";
+  country: string | null;
+  document_type: "invoice" | "credit_note" | "debit_note";
+  number: string | null;
+  issue_date: string | null;
+  due_date: string | null;
+  currency: string | null;
+  purchase_order_reference: string | null;
   issuer: Party;
   receiver: Party;
   lines: Line[];
-  header_taxes: Tax[];
-  totals: Record<
-    "subtotal" | "discount_total" | "charge_total" | "tax_total" | "withholding_total" | "grand_total",
-    DecimalString | null
-  >;
-  field_states: Record<string, string>;
+  taxes: Tax[];
+  totals: Record<"subtotal" | "discount" | "charges" | "tax" | "withholding" | "total", DecimalString | null>;
+  /** Fields only this country uses, such as cufe for CO. */
+  country_fields: Record<string, string | null>;
+}
+
+/** Why a person must look; path uses the names of Invoice. */
+export interface Reason {
+  code: string;
+  path?: string;
+  detail?: string;
+  expected?: string;
+  observed?: string;
 }
 
 export interface ExtractionResult {
   /** "accepted" or "needs_review"; treat any other value as not accepted. */
   decision: "accepted" | "needs_review" | (string & {});
-  reasons: string[];
+  reasons: Reason[];
   failure: null;
-  raw_output: string | null;
-  is_cut: boolean | null;
-  document: InvoiceDocument | null;
-  checks: Record<string, unknown> | null;
+  invoice: Invoice | null;
   metadata: Record<string, unknown>;
 }
 
 export function checkHealth(options?: CallOptions): Promise<Health>;
-export function extractDocument(path: string, options?: CallOptions): Promise<ExtractionResult>;
+export function extractDocument(path: string, options?: ExtractOptions): Promise<ExtractionResult>;
 
 export class WarThothError extends Error {
   code: string;

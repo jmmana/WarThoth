@@ -3,11 +3,11 @@
 import json
 from pathlib import Path
 
-_DOCUMENT = {"header": {"number": "000017", "currency": "COP", "issue_date": "2026-01-15"},
-             "issuer": {"name": "Proveedor Inventado", "tax_id": "999999999"},
-             "totals": {"subtotal": "150000.00", "tax_total": "21500.10",
-                        "grand_total": "12345678901234567.89"}}
-_ACCEPTED = {"decision": "accepted", "reasons": [], "failure": None, "document": _DOCUMENT,
+_INVOICE = {"schema_version": "1.0", "country": "CO", "number": "000017", "currency": "COP",
+            "issue_date": "2026-01-15", "issuer": {"name": "Proveedor Inventado", "tax_id": "999999999"},
+            "totals": {"subtotal": "150000.00", "tax": "21500.10", "total": "12345678901234567.89"},
+            "country_fields": {"cufe": "0" * 96}}
+_ACCEPTED = {"decision": "accepted", "reasons": [], "failure": None, "invoice": _INVOICE,
              "metadata": {"input_sha256": "0" * 64, "seconds": 0.5}}
 
 
@@ -17,10 +17,10 @@ def _engine_failure(stage: str, code: str) -> dict:
 
 
 def _case(name, operation="extract", status=200, body=None, headers=None, delay=0, timeout=10,
-          error=None, close=False):
+          error=None, close=False, country=None):
     """One request, the fake answer and what the client must report."""
     return {"name": name, "operation": operation, "token": f"invented-token-{name}-" + "x" * 24,
-            "timeout_seconds": timeout,
+            "timeout_seconds": timeout, "country": country,
             "response": {"status": status, "body": body, "headers": headers or {}, "delay_seconds": delay,
                          "close_without_answer": close},
             "expected_error": error, "expected_result": body if error is None else None}
@@ -34,7 +34,10 @@ def _error(type_name, code, status=None, stage=None, retry_after=None):
 CASES = [
     _case("health_ok", "health", body={"status": "ok", "engine_version": "0.0.0", "has_reader": False}),
     _case("extract_accepted", body=_ACCEPTED),
-    _case("extract_needs_review", body=_ACCEPTED | {"decision": "needs_review", "reasons": ["invented_reason"]}),
+    _case("extract_with_country", body=_ACCEPTED, country="CO"),
+    _case("invalid_country", status=400, body={"error": {"code": "invalid_country"}}, country="Colombia",
+          error=_error("request_refused", "invalid_country", 400)),
+    _case("extract_needs_review", body=_ACCEPTED | {"decision": "needs_review", "reasons": [{"code": "invented_reason"}]}),
     _case("unauthorized", "health", 401, {"error": {"code": "unauthorized"}},
           error=_error("request_refused", "unauthorized", 401)),
     _case("file_too_large", status=413, body={"error": {"code": "file_too_large"}},

@@ -26,7 +26,7 @@ Los errores tienen la forma `{"error": {"code", "message"}}`, sin contenido de d
 | `POST /v1/documents/{id}/revisions` | `{expected_revision, document, reason}`. 201 con `DocumentDetail`. 409 `revision_conflict` si cambió |
 | `POST /v1/documents/{id}/decisions` | `{expected_revision, decision: "approved" \| "returned", reason?}`. 422 `has_blocking_reasons` si hay errores de contrato o faltan datos esenciales. Un aviso aritmético se puede aprobar solo con `reason` |
 | `DELETE /v1/documents/{id}` | Borra la copia de la App y sus revisiones, nunca el archivo del usuario. 204 |
-| `GET /v1/documents/{id}/export` | JSON de la última revisión aprobada. 409 `not_approved` si no hay |
+| `GET /v1/documents/{id}/export` | JSON de la última revisión aprobada, en el [formato de factura 1.0](../schemas/invoice/README.md). 409 `not_approved` si no hay |
 | `GET /v1/export?format=csv` | Una fila por documento aprobado. Celdas protegidas contra fórmulas |
 
 ## Formas
@@ -62,6 +62,7 @@ Un ZIP trae un XML de factura y normalmente su PDF. Los datos salen del XML (`so
 | Campo | Contenido |
 | --- | --- |
 | `cufe` | CUFE o CUDE leído del XML (también en un XML suelto). La interfaz lo muestra y no permite editarlo |
+| `country`, `country_values` | País detectado y valores propios de ese país; salen en `country_fields` al exportar |
 | `container` | `"zip"` cuando el archivo era un ZIP |
 | `pdf_name` | Nombre del PDF, si el ZIP trae exactamente uno; si no, `null` |
 

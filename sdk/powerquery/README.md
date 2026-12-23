@@ -20,7 +20,7 @@ Cree cuatro consultas en blanco con **exactamente** estos nombres y pegue cada a
 
 ## Cuidados
 
-- Sume `grand_total` solo desde `Invoices`, separado por `currency`, y decida qué hacer con `decision` distinta de `accepted`.
+- Sume `total` solo desde `Invoices`, separado por `currency`, y decida qué hacer con `decision` distinta de `accepted`.
 - Los importes usan decimal fijo (4 decimales); una cifra con más decimales se redondea. `quantity` es número decimal. Excel guarda los números en coma flotante.
-- No incluye impuestos por renglón ni de cabecera como tablas, ni el estado por campo (`field_states`).
+- No incluye impuestos por renglón ni de cabecera como tablas, ni los campos propios del país (`country_fields`).
 - Los resultados y el libro contienen datos de facturas: guárdelos como tales y no los publique.

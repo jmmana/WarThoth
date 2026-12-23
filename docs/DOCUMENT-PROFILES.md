@@ -1,5 +1,7 @@
 # WarThoth JSON Profile Strategy
 
+> **Superseded for invoices.** Invoices and notes use [one format for every country](../schemas/invoice/README.md), with `country_fields` for what only one country uses. The profiles below are not implemented.
+
 ## Goal
 
 WarThoth must support several JSON structures without creating separate extraction engines for every consumer.

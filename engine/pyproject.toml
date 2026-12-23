@@ -1,6 +1,6 @@
 [project]
 name = "warthoth-engine"
-version = "0.1.0"
+version = "0.2.0"
 description = "Invoices in (file, folder or local API), verified JSON results out"
 requires-python = ">=3.11"
 license = "Apache-2.0"

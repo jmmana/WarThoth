@@ -51,7 +51,8 @@ def test_revision_conflict_approval_and_export(make_client):
     approved = decide(client, detail["id"], 4)
     assert (approved.status_code, approved.json()["status"]) == (201, "approved")
     export = client.get(f"{base}/export")
-    assert export.json()["header"]["number"] == "=HYPERLINK(1)"
+    invoice = export.json()
+    assert (invoice["number"], invoice["country"], invoice["totals"]["total"]) == ("=HYPERLINK(1)", "CO", "119000.00")
     table = client.get("/v1/export?format=csv").content
     assert table.startswith(b"\xef\xbb\xbf")
     row = next(csv.DictReader(io.StringIO(table.decode("utf-8-sig"))))

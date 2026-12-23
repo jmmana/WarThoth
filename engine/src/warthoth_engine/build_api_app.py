@@ -12,8 +12,10 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from starlette.datastructures import UploadFile
 from starlette.exceptions import HTTPException
+from warthoth_lab.standard.parse_country_code import parse_country_code
 
 from . import __version__
+from .build_public_result import build_public_result
 from .extract_invoice import extract_invoice
 from .input_limits import InputLimits
 from .page_reader import PageReader
@@ -31,7 +33,7 @@ def _build_answer(result: dict) -> JSONResponse:
     """Answer with the whole result, or for a failure with its code only."""
     failure = result["failure"]
     if failure is None:
-        return JSONResponse(result, headers={"cache-control": "no-store"})
+        return JSONResponse(build_public_result(result), headers={"cache-control": "no-store"})
     if failure["stage"] == "model":
         status = 503
     elif failure["stage"] == "input":
@@ -42,7 +44,7 @@ def _build_answer(result: dict) -> JSONResponse:
 
 
 def build_api_app(reader: PageReader | None, token: str, port: int, tolerance: Decimal = Decimal(1),
-                  limits: InputLimits = InputLimits()) -> RequestGuard:
+                  limits: InputLimits = InputLimits(), default_country: str | None = None) -> RequestGuard:
     """Build the guarded application; model runs happen one at a time on a single thread."""
     worker = ThreadPoolExecutor(max_workers=1)
 
@@ -54,12 +56,12 @@ def build_api_app(reader: PageReader | None, token: str, port: int, tolerance: D
 
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None, redirect_slashes=False, lifespan=run_lifespan)
 
-    def extract_upload(data: bytes) -> dict:
+    def extract_upload(data: bytes, country: str | None) -> dict:
         """Run the Engine on a private temporary copy that is removed on every outcome."""
         with tempfile.TemporaryDirectory(prefix="warthoth-") as directory:
             path = Path(directory, "upload")
             path.write_bytes(data)
-            return extract_invoice(path, reader, tolerance, limits)
+            return extract_invoice(path, reader, tolerance, limits, country)
 
     @app.exception_handler(HTTPException)
     async def format_http_error(_request: Request, error: HTTPException) -> JSONResponse:
@@ -79,15 +81,20 @@ def build_api_app(reader: PageReader | None, token: str, port: int, tolerance: D
 
     @app.post("/v1/extractions")
     async def create_extraction(request: Request) -> JSONResponse:
-        """Extract the single uploaded file; its client name is ignored."""
-        async with request.form(max_files=1, max_fields=0) as form:
+        """Extract the single uploaded file, with an optional country; its client name is ignored."""
+        async with request.form(max_files=1, max_fields=1) as form:
             upload = form.get("file")
-            if not isinstance(upload, UploadFile) or len(form.multi_items()) != 1:
+            if (not isinstance(upload, UploadFile) or len(form.getlist("file")) != 1
+                    or set(form) - {"file", "country"}):
                 return JSONResponse({"error": {"code": "one_file_required"}}, 400)
+            try:
+                country = parse_country_code(form["country"]) if form.get("country") else default_country
+            except (ValueError, AttributeError):
+                return JSONResponse({"error": {"code": "invalid_country"}}, 400)
             data = await upload.read()
         if len(data) > limits.max_bytes:
             return JSONResponse({"error": {"code": "file_too_large"}}, 413)
-        result = await asyncio.get_running_loop().run_in_executor(worker, extract_upload, data)
+        result = await asyncio.get_running_loop().run_in_executor(worker, extract_upload, data, country)
         failure = result["failure"]
         _LOGGER.info("extraction decision=%s code=%s seconds=%s", result["decision"],
                      failure and failure["code"], result["metadata"]["seconds"])

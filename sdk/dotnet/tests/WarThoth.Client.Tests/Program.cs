@@ -31,7 +31,7 @@ try
         {
             var result = item["operation"]!.GetValue<string>() == "health"
                 ? await client.CheckHealthAsync()
-                : await client.ExtractDocumentAsync(Path.Combine(vectors, "sample.xml"));
+                : await client.ExtractDocumentAsync(Path.Combine(vectors, "sample.xml"), item["country"]?.GetValue<string>());
             Check(expected is null, $"{name}: no error raised");
             Check(JsonNode.DeepEquals(JsonNode.Parse(result.GetRawText()), item["expected_result"]), name);
         }

@@ -6,6 +6,7 @@ from xml.etree.ElementTree import Element
 from .format_date import format_date
 from .invoice_reading import InvoiceReading
 from .list_invalid_values import list_invalid_values
+from .read_country_values import read_country_values
 from .read_element_text import read_element_text
 from .read_line import read_line
 from .read_party import read_party
@@ -65,6 +66,7 @@ def build_reading(root: Element, document_kind: str) -> InvoiceReading:
         "totals": read_totals(root, document_kind, warnings),
         "field_states": field_states,
     }
+    country, country_values = read_country_values(root, document_kind)
     return InvoiceReading(
         extraction=extraction,
         document_kind=document_kind,
@@ -73,4 +75,6 @@ def build_reading(root: Element, document_kind: str) -> InvoiceReading:
         issuer_nit=issuer["tax_id"],
         receiver_nit=receiver["tax_id"],
         warnings=list(dict.fromkeys(warnings)),
+        country=country,
+        country_values=country_values,
     )

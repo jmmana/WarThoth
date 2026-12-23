@@ -34,7 +34,7 @@ def run_serve_command(arguments: list[str]) -> int:
     logging.basicConfig(format="%(asctime)s %(message)s")
     logging.getLogger("warthoth_engine").setLevel(logging.INFO)
     print(f"Listening on http://{_HOST}:{options.port} ; token file: {options.token_file}", flush=True)
-    uvicorn.run(build_api_app(reader, token, options.port, options.tolerance, limits), host=_HOST,
+    uvicorn.run(build_api_app(reader, token, options.port, options.tolerance, limits, options.country), host=_HOST,
                 port=options.port, access_log=False, log_level="warning", server_header=False,
                 proxy_headers=False, ws="none")
     return 0

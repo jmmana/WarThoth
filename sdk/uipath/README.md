@@ -12,7 +12,7 @@
 | Method | `POST` |
 | Request URL | `http://127.0.0.1:8765/v1/extractions` |
 | Header | `Authorization` = `Bearer ` + token (un espacio) |
-| Body | multipart/form-data con **un solo** adjunto en el campo `file`, sin otros campos |
+| Body | multipart/form-data con **un solo** adjunto en el campo `file` y, si se conoce, el campo de texto `country` (`CO`) |
 | Timeout | 300000 ms (un modelo en CPU puede tardar) |
 | Reintentos | 0: no repita el POST automáticamente |
 | Redirecciones y proxy | desactivados |
@@ -32,4 +32,4 @@ El nombre del campo del adjunto y las opciones de reintento cambian según la ve
 
 ## Importes
 
-Vienen como texto (`"119000.00"`) en `document.totals` y `document.lines`. Conviértalos con `Decimal.Parse(valor, System.Globalization.CultureInfo.InvariantCulture)`, nunca con `Double`. Un `null` significa que no se leyó: no lo cambie por cero. Deje el número de factura y los NIT como `String` para conservar ceros iniciales.
+Vienen como texto (`"119000.00"`) en `invoice.totals` y `invoice.lines`. Conviértalos con `Decimal.Parse(valor, System.Globalization.CultureInfo.InvariantCulture)`, nunca con `Double`. Un `null` significa que no se leyó: no lo cambie por cero. Deje el número de factura y los NIT como `String` para conservar ceros iniciales.

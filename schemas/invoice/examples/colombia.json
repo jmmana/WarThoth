@@ -1,0 +1,88 @@
+{
+  "schema_version": "1.0",
+  "country": "CO",
+  "document_type": "invoice",
+  "number": "F-00017",
+  "issue_date": "2026-12-22",
+  "due_date": null,
+  "currency": "COP",
+  "purchase_order_reference": null,
+  "issuer": {
+    "name": "Proveedor Ejemplo",
+    "tax_id": null
+  },
+  "receiver": {
+    "name": "Cliente Ejemplo",
+    "tax_id": null
+  },
+  "lines": [
+    {
+      "line_number": null,
+      "product_code": "A",
+      "description": "Producto A",
+      "quantity": "2",
+      "unit": null,
+      "unit_price": "50000",
+      "discount": null,
+      "taxable_base": "100000",
+      "total": "119000",
+      "taxes": [
+        {
+          "type": "vat",
+          "name": "IVA",
+          "rate": "19",
+          "taxable_base": "100000",
+          "amount": "19000"
+        }
+      ]
+    },
+    {
+      "line_number": null,
+      "product_code": "B",
+      "description": "Producto B",
+      "quantity": "1",
+      "unit": null,
+      "unit_price": "50000",
+      "discount": null,
+      "taxable_base": "50000",
+      "total": "52500",
+      "taxes": [
+        {
+          "type": "vat",
+          "name": "IVA",
+          "rate": "5",
+          "taxable_base": "50000",
+          "amount": "2500"
+        }
+      ]
+    }
+  ],
+  "taxes": [
+    {
+      "type": "vat",
+      "name": "IVA",
+      "rate": "19",
+      "taxable_base": "100000",
+      "amount": "19000"
+    },
+    {
+      "type": "vat",
+      "name": "IVA",
+      "rate": "5",
+      "taxable_base": "50000",
+      "amount": "2500"
+    }
+  ],
+  "totals": {
+    "subtotal": "150000",
+    "discount": null,
+    "charges": null,
+    "tax": "21500",
+    "withholding": null,
+    "total": "171500"
+  },
+  "country_fields": {
+    "cufe": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "dian_resolution": "99999999999999"
+  }
+}
