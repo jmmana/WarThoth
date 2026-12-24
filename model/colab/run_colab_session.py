@@ -115,6 +115,7 @@ def run_colab_session(manifest: Path, store: Path, output: Path, minutes: float 
         (store / "trained.txt").write_text(f"{steps}\n", encoding="utf-8")
     adapter = _find_newest_copy(store)[0] / "adapter"
     predictions = output.with_name(output.name + "-validation")
+    predictions.mkdir(exist_ok=True)
     subprocess.run([sys.executable, "-m", "warthoth_lab.inference", "predict", MODEL, str(manifest), str(predictions),
                     "--adapter", str(adapter), "--split", "validation", "--limit", str(limit or VALIDATION_LIMIT),
                     "--tasks", "extract", "--standard"], env=environment, check=True)

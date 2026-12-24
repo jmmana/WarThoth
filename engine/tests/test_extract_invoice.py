@@ -8,6 +8,7 @@ from PIL import Image
 from warthoth_engine.build_public_result import build_public_result
 from warthoth_engine.extract_invoice import extract_invoice
 from warthoth_engine.input_limits import InputLimits
+from warthoth_engine.is_tax_authority import is_tax_authority
 from warthoth_engine.page_reader import Reading
 from warthoth_engine.replay_reader import ReplayReader
 from warthoth_engine.run_engine_command import run_engine_command
@@ -170,3 +171,16 @@ def test_long_invoice_keeps_the_reading_that_adds_up(tmp_path):
 
     result = extract_invoice(save_image(tmp_path / "long.pdf", "PDF", pages=2), PagedReader("{}"))
     assert (result["decision"], result["document"]) == ("accepted", single["document"])
+
+
+@pytest.mark.parametrize("issuer", [{"name": "Dirección de Impuestos y Aduanas Nacionales", "tax_id": "999999999"},
+                                    {"name": "Proveedor Ejemplo", "tax_id": "800.197.268-4"}])
+def test_the_tax_office_is_never_accepted_as_the_issuer(tmp_path, issuer):
+    result = extract_invoice(save_image(tmp_path / "page.png"), ReplayReader(json.dumps(json.loads(F1) | {"issuer": issuer})))
+    assert result["decision"] == "needs_review"
+    assert {"code": "issuer_is_tax_authority", "path": "/issuer/tax_id"} in result["reasons"]
+
+
+@pytest.mark.parametrize("name", ["Asesores de Aduanas del Norte", "Diana Moda", "SAT Repuestos", None])
+def test_similar_company_names_are_not_the_tax_office(name):
+    assert not is_tax_authority({"name": name, "tax_id": "999999999"})

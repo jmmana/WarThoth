@@ -6,9 +6,13 @@ All notable changes to WarThoth will be documented here.
 
 ### Model
 
-- Trained and measured v0.1 and v0.2, LoRA fine-tunes of GLM-OCR, and started v0.3. [What each version contains](docs/VERSIONS.md) · [Results](research/RESULTS.md)
+- Trained and measured v0.1, v0.2 and v0.3, LoRA fine-tunes of GLM-OCR. v0.3 meets 7 of its 9 targets: it still takes the tax office for the issuer in some real invoices. [What each version contains](docs/VERSIONS.md) · [Results](research/RESULTS.md)
 - Added a trainer that resumes after a cut on Kaggle and Google Colab.
 - Updated both landing pages, which still described the project as design only.
+
+### Engine
+
+- An invoice whose issuer was read as the tax office now needs review. In 48 real invoices, v0.3 named the tax office as the issuer 18 times, and 16 of those had been accepted.
 
 ### Repository presentation
 

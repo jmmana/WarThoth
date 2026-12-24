@@ -2,7 +2,7 @@
 
 [English overview](../README.en.md#model-family) · [Versiones](../docs/VERSIONS.md) · [Entrenamiento](../docs/ML-TRAINING.md) · [Épica #4](https://github.com/jmmana/WarThoth/issues/4) · [Resultados](../research/RESULTS.md) · [Hugging Face y descarga sin conexión](../docs/HUGGING-FACE.md)
 
-**Estado.** De **WarThoth 0.9B** hay dos versiones medidas, v0.1 y v0.2, y la v0.3 está en entrenamiento. Son ajustes finos de GLM-OCR. [Qué tiene cada versión y qué es un peso](../docs/VERSIONS.md). Nano, 2B y 4B siguen en planificación y no tienen base elegida. Todavía no hay pesos publicados.
+**Estado.** De **WarThoth 0.9B** hay tres versiones medidas: v0.1, v0.2 y v0.3. Son ajustes finos de GLM-OCR. [Qué tiene cada versión y qué es un peso](../docs/VERSIONS.md). Nano, 2B y 4B siguen en planificación y no tienen base elegida. Todavía no hay pesos publicados.
 
 ## Cuándo tendría sentido cada variante
 
