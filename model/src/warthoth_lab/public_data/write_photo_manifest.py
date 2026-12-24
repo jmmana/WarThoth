@@ -17,20 +17,21 @@ def _choose_split(seller: str) -> str:
 
 
 def write_photo_manifest(documents: Iterable[dict], output: Path) -> dict[str, int]:
-    """Write one image and one manifest row per document; unreadable or repeated images are left out."""
+    """Write the images and one manifest row per document; unreadable or repeated images are left out."""
     from PIL import Image, ImageOps
 
     counts, seen, uses = {}, set(), Counter()
     (output / "images").mkdir(parents=True, exist_ok=True)
     with (output / "manifest.jsonl").open("w", encoding="utf-8") as manifest:
         for document in documents:
-            data = document["read_image"]()
-            digest = hashlib.sha256(data).hexdigest()
+            # A document of several pages gives all of them at once.
+            pages = document["read_pages"]() if "read_pages" in document else [document["read_image"]()]
+            digest = hashlib.sha256(b"".join(pages)).hexdigest()
             try:
-                image = ImageOps.exif_transpose(Image.open(io.BytesIO(data))).convert("RGB")
+                images = [ImageOps.exif_transpose(Image.open(io.BytesIO(data))).convert("RGB") for data in pages]
             except (OSError, ValueError, Image.DecompressionBombError):
-                image = None
-            reason = "repeated" if digest in seen else "unreadable" if image is None else None
+                images = []
+            reason = "repeated" if digest in seen else "unreadable" if not images else None
             if reason:
                 counts[reason] = counts.get(reason, 0) + 1
                 continue
@@ -38,12 +39,13 @@ def write_photo_manifest(documents: Iterable[dict], output: Path) -> dict[str, i
             # Two source files may share a name, and the second image would replace the first one.
             uses[document["id"]] += 1
             key = document["id"] + (f"-{uses[document['id']]}" if uses[document["id"]] > 1 else "")
-            image.thumbnail((_MAXIMUM_SIDE, _MAXIMUM_SIDE))
             split = document.get("split") or _choose_split(document["seller"])
-            name = f"images/{key}-p1.jpg"
-            image.save(output / name, quality=90)
+            names = [f"images/{key}-p{number}.jpg" for number in range(1, len(images) + 1)]
+            for image, name in zip(images, names):
+                image.thumbnail((_MAXIMUM_SIDE, _MAXIMUM_SIDE))
+                image.save(output / name, quality=90)
             manifest.write(json.dumps({
-                "id": key, "images": [name], "reference": document["reference"],
+                "id": key, "images": names, "reference": document["reference"],
                 "omitted_fields": document["omitted_fields"], "country": document["country"], "split": split,
                 **({"tax_name": document["tax_name"]} if document.get("tax_name") else {}),
                 "layout": document["layout"], "groups": {"document": key, "issuer": document["seller"]},
