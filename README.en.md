@@ -25,7 +25,7 @@ One data structure for documents from different suppliers. WarThoth aims to pres
 
 ---
 
-> **Model in training.** Two versions are finished and v0.3 is being trained. The [engine](engine/README.md) already turns PDFs, photos and XML into JSON in local tests. There are no installers or downloadable weights yet. [What each version contains (Spanish)](docs/VERSIONS.md) · [Results](research/RESULTS.md)
+> **Model in training.** Three versions have been measured and v0.4 is being prepared. The [engine](engine/README.md) already turns PDFs, photos and XML into JSON in local tests. There are no installers or downloadable weights yet. [What each version contains (Spanish)](docs/VERSIONS.md) · [Results](research/RESULTS.md)
 
 ## Invoice example
 
@@ -281,7 +281,7 @@ Paired XML can help verify visible fields where available. The visual test will 
 | Proposed variant | Goal | Priority |
 | --- | --- | --- |
 | **WarThoth Nano** | Process documents on CPUs with limited memory | Future |
-| **WarThoth 0.9B** | Balance accuracy, speed and memory use on local hardware | [v0.2 finished, v0.3 in training](docs/VERSIONS.md) |
+| **WarThoth 0.9B** | Balance accuracy, speed and memory use on local hardware | [v0.3 finished, v0.4 in preparation](docs/VERSIONS.md) |
 | **WarThoth 2B** | Reconstruct complex tables and line items that span pages | Future |
 | **WarThoth 4B** | Reduce critical errors in business documents with multiple taxes and withholdings | Future |
 
@@ -298,7 +298,7 @@ Sizes are approximate targets. No weights have been released. The [family plan](
 | Work | Status and evidence |
 | --- | --- |
 | Product and contracts | [15 specifications](docs/COMPONENTS.md) and [planned acceptance tests](docs/ACCEPTANCE.md) documented |
-| Data and training | [v0.1 and v0.2 measured, v0.3 in training](docs/VERSIONS.md). v0.2 met 3 of its 6 targets |
+| Data and training | [v0.1, v0.2 and v0.3 measured](docs/VERSIONS.md). v0.3 met 7 of its 9 targets |
 | Engine | [PDF, photo, XML and folder reading with a local API](engine/README.md), in testing |
 | Apps and integrations | [Implementation plan](https://github.com/jmmana/WarThoth/issues/24) |
 | Packages and weights | [Distribution planned](docs/components/DISTRIBUTION.md) on Hugging Face, PyPI, npm and NuGet |

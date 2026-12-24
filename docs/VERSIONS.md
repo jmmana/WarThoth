@@ -35,17 +35,18 @@ El nombre 0.9B indica la clase de tamaño. El recuento real, con la base complet
 
 | | v0.1 | v0.2 | v0.3 |
 | --- | --- | --- | --- |
-| Estado | Terminada | Terminada, es la que usa el motor | **Entrenando desde el 23 de diciembre de 2026** |
+| Estado | Terminada | Terminada | **Terminada el 24 de diciembre de 2026** |
 | Qué aprende | Facturas en español con formato colombiano | Un mismo JSON para varios países y fotos reales | Facturas largas, códigos de unidad y país sin declarar |
 | Documentos de entrenamiento | 2.317 | 4.185 | 7.764 |
 | Ficticios | 2.317 | 2.830 | 5.443 |
 | Fotos reales de fuentes públicas | 0 | 1.355 | 2.321 |
-| Campos correctos (F1) | 0,917 | 0,863 | Meta: 0,917 |
-| Líneas correctas (F1) | 0,626 | 0,809 | Meta: 0,85 |
-| Metas cumplidas | 3 de 4 | 3 de 6 | Por medir |
+| Campos correctos (F1) | 0,917 | 0,863 | **0,974** |
+| Líneas correctas (F1) | 0,626 | 0,809 | **0,975** |
+| Emisor correcto en facturas reales | 1 de 12 | 20 de 24 | 16 de 24 |
+| Metas cumplidas | 3 de 4 | 3 de 6 | 7 de 9 |
 | Ficha completa | [001](../research/runs/001-v0.1.md) | [002](../research/runs/002-v0.2.md) | [004](../research/runs/004-v0.3.md) |
 
-La v0.1 y la v0.2 se midieron con documentos distintos, y los de la v0.2 son más variados. Sus cifras no se comparan directamente. La meta de la v0.3 sí usa los documentos de la v0.2.
+La v0.1 y la v0.2 se midieron con documentos distintos, y los de la v0.2 son más variados. Sus cifras no se comparan directamente. Las de la v0.2 y la v0.3 sí: salen de los mismos 80 documentos ficticios. Las facturas reales son otra muestra en cada columna; en la de la v0.3, la v0.2 acierta el emisor en 21 de 24.
 
 F1 resume en un número de 0 a 1 cuántos datos encuentra el modelo y cuántos de los que da son correctos. 1 es perfecto.
 
@@ -57,6 +58,7 @@ F1 resume en un número de 0 a 1 cuántos datos encuentra el modelo y cuántos d
 | v0.2 | Leía el código de unidad 94 como si fuera la cantidad | La v0.3 aprende con esos códigos |
 | v0.2 | Perdía líneas en facturas de varias páginas | La v0.3 incluye facturas de hasta 60 líneas. El motor ya lee dos veces esas facturas |
 | v0.2 | No reconocía facturas colombianas si no se decía el país | La v0.3 oculta el país en el 30 % de los ejemplos |
+| v0.3 | Vuelve a tomar a la entidad tributaria como emisor en algunas facturas reales | El motor ya las manda a revisión. La v0.4 lo corregirá en el entrenamiento |
 
 La [prueba con modelos maestros](../research/runs/003-teachers.md) no alcanzó su meta, así que la v0.3 no usa sus respuestas.
 
@@ -66,11 +68,11 @@ El contenido puede cambiar según lo que falle en la anterior.
 
 | Versión | Qué tendrá | Cuándo termina |
 | --- | --- | --- |
-| **v0.4** | Correcciones de lo que falle en la v0.3 y más formatos reales | Cuando cumpla las metas que la v0.3 no alcance |
+| **v0.4** | Emisor frente a entidad tributaria, retenciones y más diseños | Cuando cumpla las dos metas que la v0.3 no alcanzó |
 | **v0.5** | Candidata final: se repite el entrenamiento para comprobar que el resultado no fue suerte y se ajusta cuándo aceptar una factura sin revisión | Cuando ninguna factura aceptada tenga un error crítico en validación |
 | **v1.0** | La v0.5 medida con los 770 documentos reservados, que nunca se han usado | Cuando se revisen resultados, licencias y privacidad para publicarla |
 
-Si la v0.3 cumple todas sus metas, la v0.4 se puede omitir. Si la v0.5 falla, habrá otra versión antes de la 1.0.
+Si la v0.5 falla, habrá otra versión antes de la 1.0.
 
 Los otros tamaños, [Nano, 2B y 4B](../model/README.md), tendrán su propia numeración y empezarían después.
 
@@ -78,4 +80,4 @@ Los otros tamaños, [Nano, 2B y 4B](../model/README.md), tendrán su propia nume
 
 Ninguna factura privada se ha usado para entrenar la v0.1, la v0.2 ni la v0.3. Algunas se usan solo para probar, en máquinas propias, y aquí se publican únicamente recuentos.
 
-Si una versión se entrena con facturas privadas, se hará en máquinas propias. Un modelo puede memorizar datos de sus ejemplos, así que esa versión no se publicará sin comprobarlo antes. [Gobernanza de datos](DATASET-GOVERNANCE.md)
+La v0.4 podría usar copias anonimizadas, con todos los datos sustituidos por otros ficticios, en una sesión privada de Google Colab. Un modelo puede memorizar datos de sus ejemplos, así que esa versión no se publicará sin comprobarlo antes. [Gobernanza de datos](DATASET-GOVERNANCE.md)

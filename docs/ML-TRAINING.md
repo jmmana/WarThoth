@@ -2,7 +2,7 @@
 
 **Proposed experiment.** Train a compact, specialized document model that can run locally without teacher models or paid inference services. [Own-model experiment](https://github.com/jmmana/WarThoth/issues/22) · [Study protocol](../research/README.md) · [Candidate matrix](../research/MODELS.md)
 
-**Status.** v0.1 and v0.2 are LoRA fine-tunes of GLM-OCR and v0.3 is in training. [Contents of each version (Spanish)](VERSIONS.md). The base was chosen before the comparison between candidates was finished, so that comparison is still open.
+**Status.** v0.1, v0.2 and v0.3 are LoRA fine-tunes of GLM-OCR, all measured. [Contents of each version (Spanish)](VERSIONS.md). The base was chosen before the comparison between candidates was finished, so that comparison is still open.
 
 The first [WarThoth family](../model/README.md) pilot targets the 0.9B size class. Confirm its actual size before naming a release. Keep Nano, 2B and 4B as future options. Each needs its own evidence of a benefit over the reference configuration.
 

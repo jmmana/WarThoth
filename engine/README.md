@@ -6,7 +6,7 @@ El Engine concentra la extracción y las reglas. El objetivo es que la misma ent
 
 ## Qué funciona hoy
 
-Primera versión local del Engine: un archivo, una carpeta o una API en este equipo. **Todavía no existe un modelo entrenado por WarThoth.** Para PDF e imágenes los resultados son solo tan buenos como el modelo que se indique, y no se ha medido su exactitud. Los XML DIAN (factura, nota crédito, nota débito o `AttachedDocument`), sueltos o en un ZIP con su PDF, se leen directamente, sin modelo.
+Primera versión local del Engine: un archivo, una carpeta o una API en este equipo. Para PDF e imágenes usa el modelo que se indique. Los de WarThoth son ajustes finos de GLM-OCR y sus pesos no están publicados: [resultados medidos](../research/RESULTS.md). Los XML DIAN (factura, nota crédito, nota débito o `AttachedDocument`), sueltos o en un ZIP con su PDF, se leen directamente, sin modelo.
 
 Instalación, desde `engine/` (con `transformers` en lugar de `api`, o ambos, para usar un modelo):
 
