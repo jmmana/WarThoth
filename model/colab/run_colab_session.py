@@ -13,7 +13,8 @@ MODEL = "glm-ocr"
 # One GPU with 4 documents per step makes the same steps as the two GPUs of Kaggle with 2 each.
 TRAINING_OPTIONS = ["--standard", "--accumulation", "4", "--epochs", "1", "--token-limit", "18432",
                     "--time-limit", "64800"]
-VALIDATION_LIMIT = 100
+# Four readers at once ran out of memory on a 24 GB GPU.
+READERS = 2
 CHECK_SECONDS = 20
 
 
@@ -68,6 +69,22 @@ def _print_estimate(output: Path) -> None:
           f"Faltan unas {speed * (steps - last['step']) / 3600:.1f} h. Memoria: {last['peak_gpu_gb']} GB", flush=True)
 
 
+def _read_validation(manifest: Path, adapter: Path, predictions: Path, limit: int | None, environment: dict) -> None:
+    """Read the validation documents with several processes and stop if any of them was not read."""
+    chosen = ["--limit", str(limit)] if limit else []
+    readers = [subprocess.Popen([sys.executable, "-m", "warthoth_lab.inference", "predict", MODEL, str(manifest),
+                                 str(predictions), "--adapter", str(adapter), "--split", "validation", *chosen,
+                                 "--tasks", "extract", "--standard", "--shard", str(index), str(READERS)],
+                                env=environment) for index in range(READERS)]
+    codes = [reader.wait() for reader in readers]
+    rows = [json.loads(line) for path in predictions.glob("*-extract-*.jsonl")
+            for line in path.read_text(encoding="utf-8").splitlines()]
+    failed = sum(bool(row.get("error")) for row in rows)
+    print(f"Lecturas: {len(rows)}, con error: {failed}", flush=True)
+    if any(codes) or failed:
+        raise RuntimeError("Hay documentos de validación sin leer.")
+
+
 def run_colab_session(manifest: Path, store: Path, output: Path, minutes: float | None, limit: int | None) -> None:
     """Train from the newest copy, for some minutes or to the end, and then read the validation split."""
     environment = os.environ | {"PYTHONPATH": str(Path(__file__).resolve().parent.parent / "src"),
@@ -116,9 +133,7 @@ def run_colab_session(manifest: Path, store: Path, output: Path, minutes: float 
     adapter = _find_newest_copy(store)[0] / "adapter"
     predictions = output.with_name(output.name + "-validation")
     predictions.mkdir(exist_ok=True)
-    subprocess.run([sys.executable, "-m", "warthoth_lab.inference", "predict", MODEL, str(manifest), str(predictions),
-                    "--adapter", str(adapter), "--split", "validation", "--limit", str(limit or VALIDATION_LIMIT),
-                    "--tasks", "extract", "--standard"], env=environment, check=True)
+    _read_validation(manifest, adapter, predictions, limit, environment)
     shutil.copytree(predictions, store / "validation", dirs_exist_ok=True)
     print("LISTO: modelo y lecturas de validación guardados.", flush=True)
 
