@@ -6,15 +6,11 @@ from collections.abc import Iterator
 from pathlib import Path
 from zipfile import ZipFile
 
+from .choose_fatura_split import choose_fatura_split
 from .convert_fatura_label import convert_fatura_label
 
 _ROOT = "invoices_dataset_final"
 _PER_TEMPLATE = 25
-
-
-def _choose_split(template: int) -> str:
-    """Keep every invoice of one template in the same split: 40 train, 5 validation and 5 test templates."""
-    return {0: "test", 5: "validation"}.get(template % 10, "train")
 
 
 def list_fatura_invoices(source: Path) -> Iterator[dict]:
@@ -34,5 +30,5 @@ def list_fatura_invoices(source: Path) -> Iterator[dict]:
             folder = "images" if counts[template] % 2 else "colored_images"
             yield {"id": f"fatura-{match[1]}", "reference": converted[0], "omitted_fields": converted[1],
                    "read_image": lambda name=f"{_ROOT}/{folder}/{match[1]}.jpg": archive.read(name),
-                   "country": None, "seller": converted[0]["issuer"]["name"] or f"fatura-{template}", "split": _choose_split(template),
+                   "country": None, "seller": converted[0]["issuer"]["name"] or f"fatura-{template}", "split": choose_fatura_split(template),
                    "layout": f"fatura:{template}"}

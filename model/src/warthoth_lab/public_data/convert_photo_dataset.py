@@ -9,15 +9,21 @@ from zipfile import ZipFile
 from .convert_portuguese_label import convert_portuguese_label
 from .convert_receiptbench_label import convert_receiptbench_label
 from .list_argentine_invoices import list_argentine_invoices
+from .list_brazilian_receipts import list_brazilian_receipts
 from .list_fatura_invoices import list_fatura_invoices
+from .list_fatura_missing_templates import list_fatura_missing_templates
+from .list_idsem_invoices import list_idsem_invoices
+from .list_katanaml_invoices import list_katanaml_invoices
 from .list_parquet_receipts import list_parquet_receipts
+from .list_sroie_receipts import list_sroie_receipts
 from .list_template_invoices import list_template_invoices
 from .list_web_images import list_web_images
 from .list_wildreceipts import list_wildreceipts
 from .write_photo_manifest import write_photo_manifest
 
 PHOTO_DATASETS = ("receiptbench", "invoices-receipts-pt", "receipts-ocr", "parquet-receipts", "fatura", "web-images",
-                  "facturas-argentinas", "wildreceipt")
+                  "facturas-argentinas", "wildreceipt", "idsem", "fatura-missing", "katanaml", "sroie",
+                  "notas-fiscais")
 
 
 def _map_members(archive: ZipFile) -> dict[str, str]:
@@ -69,5 +75,8 @@ def convert_photo_dataset(name: str, source: Path, output: Path, limit: int | No
     list_documents = {"receiptbench": _list_receiptbench, "invoices-receipts-pt": _list_portuguese,
                       "receipts-ocr": list_template_invoices, "parquet-receipts": list_parquet_receipts,
                       "fatura": list_fatura_invoices, "web-images": list_web_images,
-                      "facturas-argentinas": list_argentine_invoices, "wildreceipt": list_wildreceipts}[name]
+                      "facturas-argentinas": list_argentine_invoices, "wildreceipt": list_wildreceipts,
+                      "idsem": list_idsem_invoices, "fatura-missing": list_fatura_missing_templates,
+                      "katanaml": list_katanaml_invoices, "sroie": list_sroie_receipts,
+                      "notas-fiscais": list_brazilian_receipts}[name]
     return write_photo_manifest(islice(list_documents(source), limit), output)
