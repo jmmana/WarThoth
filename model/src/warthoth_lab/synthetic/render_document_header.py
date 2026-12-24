@@ -37,13 +37,17 @@ def render_document_header(printed: set[str], layout: dict, wording: dict, facts
                 f'<div class="number">{wording["number"]} {number}</div><div class="data">{rows}</div></div>')
     issuer = _render_party(printed, wording, facts, "issuer")
     receiver = _render_party(printed, wording, facts, "receiver")
-    if layout["parties"] == "receiver_first":
-        parties = [receiver, issuer]
+    if layout["parties"] in ("receiver_first", "paired"):
+        parties = [receiver, issuer] if layout["parties"] == "receiver_first" else [issuer, receiver]
         heading = f'<div class="heading {layout["header"]} keep">{document}</div>'
     else:
         parties = [receiver]
         heading = f'<div class="heading {layout["header"]} keep">{issuer}{document}</div>'
     return {
+        "issuer": issuer,
+        "receiver": receiver,
+        "receiver_box": f'<div class="receiver_box keep">{receiver}</div>',
+        "document": document,
         "header": heading,
         "parties": f'<div class="parties {layout["parties"]} keep">{"".join(parties)}</div>',
     }

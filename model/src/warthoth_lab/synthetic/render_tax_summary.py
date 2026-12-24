@@ -15,7 +15,7 @@ def render_tax_summary(printed: set[str], layout: dict, wording: dict, taxes: li
     rows = []
     for index, tax in selected:
         pointer = f"/header_taxes/{index}"
-        name = render_field(printed, f"{pointer}/code", wording.get(tax["code"], tax["code"]))
+        name = render_field(printed, f"{pointer}/code", tax.get("name") or wording.get(tax["code"], tax["code"]))
         if tax["per_thousand"]:
             per_thousand = format_decimal(tax["per_thousand"], layout["number_style"])
             rate = f"{render_field(printed, f'{pointer}/rate', per_thousand)} x mil"

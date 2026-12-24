@@ -22,7 +22,8 @@ _MEASURE = """() => {
   const body = document.querySelector('.lines');
   return {height: Math.ceil(document.body.getBoundingClientRect().height),
           blocks: [...document.querySelectorAll('.keep')].map(box),
-          head: head && box(head), body: body && box(body)};
+          head: head && box(head), body: body && box(body),
+          forced: [...document.querySelectorAll('.new-page')].map(element => box(element)[0])};
 }"""
 
 
@@ -37,7 +38,7 @@ def render_page_images(page, html: str, layout: dict, scale: float) -> list[Imag
     head = sizes["head"]
     margin = 34 + (head[1] - head[0] if head else 0)
     blocks = [(top, bottom) for top, bottom, _, _ in sizes["blocks"]]
-    slices = compute_page_breaks(sizes["height"], height, blocks, margin)
+    slices = compute_page_breaks(sizes["height"], height, blocks, margin, tuple(sizes["forced"]))
     images = []
     for number, (start, end) in enumerate(slices):
         canvas_height = height or sizes["height"]
