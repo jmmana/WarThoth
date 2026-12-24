@@ -8,6 +8,7 @@ All notable changes to WarThoth will be documented here.
 
 - Trained and measured v0.1, v0.2 and v0.3, LoRA fine-tunes of GLM-OCR. v0.3 meets 7 of its 9 targets: it still takes the tax office for the issuer in some real invoices. [What each version contains](docs/VERSIONS.md) · [Results](research/RESULTS.md)
 - Added a trainer that resumes after a cut on Kaggle and Google Colab.
+- Added `--contrast-cases` to the generator for v0.4: tax ids of invented authorities and software makers that are never the issuer, printed, zero, blank and absent withholdings, and 15 new designs, 3 of them for validation only. Without the option the output does not change.
 - Updated both landing pages, which still described the project as design only.
 
 ### Engine
