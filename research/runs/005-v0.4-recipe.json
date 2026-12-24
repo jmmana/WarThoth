@@ -1,0 +1,137 @@
+[
+ {
+  "name": "cord-v2",
+  "manifest": "~/Documents/WarlockCode/warthoth-work/v02-sources/cord-v2/manifest.jsonl",
+  "train": 155
+ },
+ {
+  "name": "generated-201",
+  "manifest": "~/Documents/WarlockCode/warthoth-work/v02-sources/generated-201/manifest.jsonl",
+  "train": 100,
+  "validation": 40
+ },
+ {
+  "name": "generated-202",
+  "manifest": "~/Documents/WarlockCode/warthoth-work/v02-sources/generated-202/manifest.jsonl",
+  "train": 100,
+  "validation": 40
+ },
+ {
+  "name": "generated-203",
+  "manifest": "~/Documents/WarlockCode/warthoth-work/v02-sources/generated-203/manifest.jsonl",
+  "train": 100,
+  "validation": 40
+ },
+ {
+  "name": "invoices-es-synthetic",
+  "manifest": "~/Documents/WarlockCode/warthoth-work/v02-sources/invoices-es-synthetic/manifest.jsonl",
+  "train": 600
+ },
+ {
+  "name": "invoices-es-synthetic-validation",
+  "manifest": "~/Documents/WarlockCode/warthoth-work/v02-sources/invoices-es-synthetic-validation/manifest.jsonl",
+  "validation": 30
+ },
+ {
+  "name": "invoices-receipts-pt",
+  "manifest": "~/Documents/WarlockCode/warthoth-work/v02-sources/invoices-receipts-pt/manifest.jsonl",
+  "train": 300
+ },
+ {
+  "name": "receiptbench",
+  "manifest": "~/Documents/WarlockCode/warthoth-work/v02-sources/receiptbench/manifest.jsonl",
+  "train": 900,
+  "validation": 40
+ },
+ {
+  "name": "synthetic-receipts-ocr",
+  "manifest": "~/Documents/WarlockCode/warthoth-work/v02-sources/synthetic-receipts-ocr/manifest.jsonl",
+  "train": 300,
+  "validation": 15
+ },
+ {
+  "name": "generated-401",
+  "manifest": "~/Documents/WarlockCode/warthoth-work/gen401/manifest.jsonl",
+  "train": 350,
+  "validation": 20
+ },
+ {
+  "name": "generated-402",
+  "manifest": "~/Documents/WarlockCode/warthoth-work/gen402/manifest.jsonl",
+  "train": 350,
+  "validation": 20
+ },
+ {
+  "name": "generated-403",
+  "manifest": "~/Documents/WarlockCode/warthoth-work/gen403/manifest.jsonl",
+  "train": 350,
+  "validation": 20
+ },
+ {
+  "name": "facturas-argentinas",
+  "manifest": "~/Documents/WarlockCode/warthoth-work/pub3/argentinas/manifest.jsonl",
+  "train": 300,
+  "validation": 10
+ },
+ {
+  "name": "fatura",
+  "manifest": "~/Documents/WarlockCode/warthoth-work/pub3/fatura/manifest.jsonl",
+  "train": 900,
+  "validation": 15
+ },
+ {
+  "name": "wildreceipt",
+  "manifest": "~/Documents/WarlockCode/warthoth-work/pub3/wildreceipt/manifest.jsonl",
+  "train": 603
+ },
+ {
+  "name": "web-images",
+  "manifest": "~/Documents/WarlockCode/warthoth-work/pub3/web-real-2/manifest.jsonl",
+  "train": 379
+ },
+ {
+  "name": "contrast-501",
+  "manifest": "~/Documents/WarlockCode/warthoth-work/gen501/manifest.jsonl",
+  "train": 835,
+  "validation": 35
+ },
+ {
+  "name": "contrast-502",
+  "manifest": "~/Documents/WarlockCode/warthoth-work/gen502/manifest.jsonl",
+  "train": 835,
+  "validation": 35
+ },
+ {
+  "name": "contrast-503",
+  "manifest": "~/Documents/WarlockCode/warthoth-work/gen503/manifest.jsonl",
+  "train": 835,
+  "validation": 35
+ },
+ {
+  "name": "idsem",
+  "manifest": "~/Documents/WarlockCode/warthoth-work/pub4/idsem/manifest.jsonl",
+  "train": 485,
+  "validation": 30
+ },
+ {
+  "name": "sroie",
+  "manifest": "~/Documents/WarlockCode/warthoth-work/pub4/sroie/manifest-unique.jsonl",
+  "train": 424,
+  "validation": 30
+ },
+ {
+  "name": "katanaml",
+  "manifest": "~/Documents/WarlockCode/warthoth-work/pub4/katanaml/manifest.jsonl",
+  "train": 150
+ },
+ {
+  "name": "fatura-missing",
+  "manifest": "~/Documents/WarlockCode/warthoth-work/pub4/fatura-missing/manifest.jsonl",
+  "train": 80
+ },
+ {
+  "name": "notas-fiscais",
+  "manifest": "~/Documents/WarlockCode/warthoth-work/pub4/notas-fiscais/manifest-unique.jsonl",
+  "train": 19
+ }
+]
