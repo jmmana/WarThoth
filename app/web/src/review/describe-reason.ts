@@ -19,6 +19,8 @@ export function describeReason(reason: Reason): { text: string; path: string | n
       };
     case 'missing_issuer_id':
       return { text: 'No se leyó el NIT o identificación del emisor. Escríbalo, o apruebe con un motivo si la factura no lo trae.', path };
+    case 'issuer_is_tax_authority':
+      return { text: 'Se leyó como emisor a la entidad de impuestos. Escriba el nombre y la identificación de quien vende.', path };
     case 'country_mismatch':
       return { text: 'El país indicado no coincide con el de la factura.', path: null };
     case 'value_not_normalized':

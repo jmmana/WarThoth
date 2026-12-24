@@ -10,6 +10,10 @@ All notable changes to WarThoth will be documented here.
 - Added a trainer that resumes after a cut on Kaggle and Google Colab.
 - Updated both landing pages, which still described the project as design only.
 
+### Engine
+
+- An invoice whose issuer was read as the tax office now needs review. In 48 real invoices, v0.3 named the tax office as the issuer 18 times, and 16 of those had been accepted.
+
 ### Repository presentation
 
 - Added the [social preview](art/warthoth-social.jpg) signed by Juan Castillo, [GitHub Sponsors](https://github.com/sponsors/jmmana) and [bilingual support](.github/SUPPORT.md) with separate forms for questions and ideas.

@@ -16,6 +16,7 @@ from .build_review_reasons import build_review_reasons
 from .build_run_identity import build_run_identity
 from .engine_error import EngineError
 from .input_limits import InputLimits
+from .is_tax_authority import is_tax_authority
 from .is_xml_content import is_xml_content
 from .is_zip_content import is_zip_content
 from .list_lost_values import list_lost_values
@@ -49,7 +50,7 @@ def extract_invoice(path: Path, reader: PageReader | None, tolerance: Decimal = 
     try:
         data = read_input_file(path, limits.max_bytes)
         result["metadata"]["input_sha256"] = hashlib.sha256(data).hexdigest()
-        lost_values, is_cut, package_reasons = [], False, []
+        lost_values, is_cut, package_reasons, model_reasons = [], False, [], []
         found_country = model_country = None
         is_zip = is_zip_content(data)
         if is_zip or is_xml_content(data):
@@ -92,6 +93,9 @@ def extract_invoice(path: Path, reader: PageReader | None, tolerance: Decimal = 
                 answer = rename_standard_answer(answer)
             document = build_contract_document(answer, has_contract_format=reader.adapter is not None)
             lost_values = list_lost_values(answer, document)
+            # The page names the tax office, and the model may take it for the seller. An XML cannot be misread so.
+            if is_tax_authority(document.get("issuer") or {}):
+                model_reasons = [{"code": "issuer_is_tax_authority", "path": "/issuer/tax_id"}]
 
         stage = "verify"
         # The lab decides a case against a reference; an empty one leaves only the reference-free rules.
@@ -99,7 +103,7 @@ def extract_invoice(path: Path, reader: PageReader | None, tolerance: Decimal = 
         checks = {"contract_errors": case["contract_errors"], "missing_essentials": case["missing_essentials"],
                   "arithmetic": case["checks"]}
         reasons = build_review_reasons(checks, lost_values, is_cut, case["decision"] != "auto_accepted")
-        reasons += package_reasons
+        reasons += package_reasons + model_reasons
         # A currency of a single country is printed evidence; the model sometimes guesses another one.
         found_country = found_country or detect_country(document) or model_country
         # The declared country is kept, but a person must look when the invoice says otherwise.
