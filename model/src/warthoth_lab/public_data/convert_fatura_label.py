@@ -37,21 +37,25 @@ def _read_lines(text: str, subtotal: str | None) -> list[dict]:
     return lines if subtotal and lines and total == Decimal(subtotal) else []
 
 
-def convert_fatura_label(label: dict) -> tuple[dict, list[str]] | None:
+def convert_fatura_label(label: dict, is_header_enough: bool = False) -> tuple[dict, list[str]] | None:
     """Return the contract reference and its unannotated fields, or None without a date or any total.
+
+    With is_header_enough, a template that prints no date or no total is kept when it has a number.
 
     The page text of the source lacks the seller, which was printed later; the images do show it.
     """
     number = (_read_text(label, "NUMBER") or "").split(" ")[-1]
     subtotal, total = _read_amount(_read_text(label, "SUB_TOTAL")), _read_amount(_read_text(label, "TOTAL"))
     issue_date = _read_date(_read_text(label, "DATE"))
-    if issue_date is None or (subtotal is None and total is None):
+    is_incomplete = issue_date is None or (subtotal is None and total is None)
+    if is_incomplete and not (is_header_enough and re.search("[0-9]", number)):
         return None
     buyer = re.sub(r"^\s*(bill[ _]to|buyer)\s*:\s*", "", _read_text(label, "BUYER", "BILL_TO") or "", flags=re.I)
     tax_text = _read_text(label, "TAX") or ""
     rate, tax = re.search(r"\(([0-9.]+)%\)", tax_text), _read_amount(tax_text)
     currency = re.search(r"\b(USD|EUR)\b", _read_text(label, "TOTAL") or "")
     values = {
+        "header.issue_date": issue_date,
         "header.number": number if re.search("[0-9]", number) else None,
         "issuer.name": _read_text(label, "SELLER_NAME"),
         "header.due_date": _read_date(_read_text(label, "DUE_DATE")),
@@ -65,7 +69,7 @@ def convert_fatura_label(label: dict) -> tuple[dict, list[str]] | None:
         "header_taxes": [{"code": "IVA", "rate": rate[1], "amount": tax}] if rate and tax else None,
     }
     lines = _read_lines(_read_text(label, "OTHER") or "", subtotal)
-    document = {"header": {"issue_date": issue_date}, "issuer": {}, "receiver": {}, "totals": {}, "lines": lines}
+    document = {"header": {}, "issuer": {}, "receiver": {}, "totals": {}, "lines": lines}
     for field, value in values.items():
         parent, _, name = field.rpartition(".")
         (document[parent] if parent else document)[name] = value
