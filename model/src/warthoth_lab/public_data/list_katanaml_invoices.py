@@ -27,7 +27,8 @@ def list_katanaml_invoices(source: Path) -> Iterator[dict]:
         for batch in pyarrow.parquet.ParquetFile(path).iter_batches(batch_size=50, columns=["image", "ground_truth"]):
             for row in batch.to_pylist():
                 label = json.loads(row["ground_truth"])["gt_parse"]
-                converted = convert_template_invoice(label)
+                is_complete = {"header", "items", "summary"} <= set(label)
+                converted = convert_template_invoice(label) if is_complete else None
                 if converted is None or not _check_arithmetic(converted[0]):
                     continue
                 reference, omitted = converted
